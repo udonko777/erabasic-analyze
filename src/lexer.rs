@@ -37,6 +37,10 @@ pub enum Token {
     Identifier,
     #[regex(r"[0-9]+")]
     DecimalConst,
+    #[token("=")]
+    Eq,
+    #[token("'=")]
+    SQuoteEq,
     #[token("++")]
     PlusPlus,
     #[token("--")]
@@ -67,10 +71,8 @@ pub enum Token {
     Leq,
     #[token(">=")]
     Geq,
-    #[token("=")]
-    Assign,
     #[token("==")]
-    Eq,
+    EqEq,
     #[token("!=")]
     Neq,
     #[token("&")]
