@@ -27,12 +27,83 @@ pub enum Token {
     EOF,
     #[regex(r"[^\s\x21-\x2f\x3a-\x40\x5b-\x5e\x7b-\x7e]+")]
     Identifier,
-    #[token("=")]
-    Assign,
+    DecimalConst,
+    #[token("++")]
+    PlusPlus,
+    #[token("--")]
+    MinusMinus,
+    #[token("!")]
+    Excl,
+    #[token("~")]
+    Tilde,
+    #[token("*")]
+    Star,
+    #[token("/")]
+    Slash,
+    #[token("%")]
+    Percent,
+    #[token("+")]
+    Plus,
+    #[token("-")]
+    Minus,
+    #[token("<<")]
+    LtLt,
+    #[token(">>")]
+    GtGt,
+    #[token("<")]
+    Lt,
+    #[token(">")]
+    Gt,
+    #[token("<=")]
+    Leq,
+    #[token(">=")]
+    Geq,
+    #[token("==")]
+    Eq,
+    #[token("!=")]
+    Neq,
+    #[token("&")]
+    And,
+    #[token("|")]
+    Pipe,
+    #[token("^")]
+    Hat,
+    #[token("&&")]
+    AndAnd,
+    #[token("||")]
+    PipePipe,
+    #[token("^^")]
+    HatHat,
+    #[token("!&")]
+    ExclAnd,
+    #[token("!|")]
+    ExclPipe,
+    #[token("?")]
+    Quest,
+    #[token("#")]
+    Hash,
     #[token("#DIM")]
     DimInteger,
     #[token("#DIMS")]
     DimString,
+    #[token("#SINGLE")]
+    HashSINGLE,
+    #[token("#PRI")]
+    HashPRI,
+    #[token("#LATER")]
+    HashLATER,
+    #[token("#ONLY")]
+    HashONLY,
+    #[token("#FUNCTION")]
+    HashFUNCTION,
+    #[token("#FUNCTIONS")]
+    HashFUNCTIONS,
+    #[token("#LOCALSIZE")]
+    HashLOCALSIZE,
+    #[token("#LOCALSSIZE")]
+    HashLOCALS2IZE,
+    #[token("#DEFINE")]
+    HashDEFINE,
     #[token("SAVEDATA")]
     SaveDataSpecifier,
     #[token("CHARADATA")]
