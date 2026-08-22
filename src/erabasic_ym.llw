@@ -1,0 +1,60 @@
+token Identifier='<identifier>';
+token DecimalConst='<dechimal literal>';
+token PlusPlus='++' MinusMinus='--' Excl='!' Tilde='~' Star='*' Slash='/' Percent='%' Plus='+'
+      Minus='-' LtLt='<<' GtGt='>>' Lt='<' Gt='>' Leq='<=' Geq='>=' Eq='==' Neq='!=' And='&'
+      Pipe='|' Hat='^' AndAnd='&&' PipePipe='||' HatHat='^^' ExclAnd='!&' ExclPipe='!|' Quest='?'
+      Hash='#';
+token DimInteger='#DIM' DimString='#DIMS';
+token HashSINGLE='#SINGLE' HashPRI='#PRI' HashLATER='#LATER' HashONLY='#ONLY'
+      HashFUNCTION='#FUNCTION' HashFUNCTIONS='#FUNCTIONS' HashLOCALSIZE='#LOCALSIZE'
+      HashLOCALS2IZE='#LOCALSSIZE' HashDEFINE='#DEFINE';
+token SaveDataSpecifier='SAVEDATA' CharaDataSpecifier='CHARADATA' GlobalSpecifier='GLOBAL'
+      DynamicSpecifier='DYNAMIC' StaticSpecifier='STATIC' ConstSpecifier='CONST' RefSpecifier='REF';
+token Whitespace LineTerminator='<lineTerminator>';
+
+skip Whitespace;
+
+start file;
+
+file: definition*;
+
+definition^:
+  pre_processor
+  // | statement
+| expression
+| line_termination
+;
+
+pre_processor: pre_processor_attribute;
+
+/* TODO */
+pre_processor_attribute:
+  ('#DIM' | '#DIMS') storage_specifier* [pre_processor_arguments] LineTerminator
+| (
+    '#SINGLE'
+  | '#PRI'
+  | '#LATER'
+  | '#ONLY'
+  | '#FUNCTION'
+  | '#FUNCTIONS'
+  | '#LOCALSIZE'
+  | '#LOCALSSIZE'
+  | '#DEFINE'
+  ) [pre_processor_arguments] LineTerminator
+;
+
+pre_processor_arguments: Identifier;
+
+storage_specifier:
+  'SAVEDATA'
+| 'CHARADATA'
+| 'GLOBAL'
+| 'DYNAMIC'
+| 'STATIC'
+| 'CONST'
+| 'REF'
+;
+
+expression: '++';
+
+line_termination: LineTerminator;
