@@ -25,8 +25,17 @@ impl LexerError {
 #[logos(error = LexerError)]
 pub enum Token {
     EOF,
-    #[regex(r"[^\s\x21-\x2f\x3a-\x40\x5b-\x5e\x7b-\x7e]+")]
+    // A sequence of characters that excludes whitespace and ASCII punctuation/symbols
+    // (i.e. only letters, underscores, backticks, or non-ASCII characters are allowed)
+    // and does not begin with a digit.
+    #[regex(r"(?x)
+        [^\s               # no whitespace
+         !-/ :-@ \[-^ {-~  # no ASCII punctuation/symbols (covers every printable ASCII char except letters, digits, underscore, backtick)
+         0-9]              # can't start with a digit
+        [^\s !-/ :-@ \[-^ {-~]*
+    ")]
     Identifier,
+    #[regex(r"[0-9]+")]
     DecimalConst,
     #[token("++")]
     PlusPlus,
@@ -58,6 +67,8 @@ pub enum Token {
     Leq,
     #[token(">=")]
     Geq,
+    #[token("=")]
+    Assign,
     #[token("==")]
     Eq,
     #[token("!=")]
@@ -126,10 +137,7 @@ pub enum Token {
 }
 
 // TODO: extend tokenization (e.g. check for mismatched parentheses)
-pub fn tokenize(
-    source: &str,
-    diags: &mut Vec<Diagnostic>,
-) -> (Vec<Token>, Vec<Span>) {
+pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic>) -> (Vec<Token>, Vec<Span>) {
     let lexer = Token::lexer(source);
     let mut tokens = vec![];
     let mut spans = vec![];
