@@ -2,7 +2,7 @@ token Identifier='<identifier>';
 token DecimalConst='<dechimal literal>';
 token Eq='=' SQuoteEq='<single quote equal>';
 token PlusPlus='++' MinusMinus='--' Excl='!' Tilde='~' Star='*' Slash='/' Percent='%' Plus='+'
-      Minus='-' LtLt='<<' GtGt='>>' Lt='<' Gt='>' Leq='<=' Geq='>=' Eq='==' Neq='!=' And='&'
+      Minus='-' LtLt='<<' GtGt='>>' Lt='<' Gt='>' Leq='<=' Geq='>=' EqEq='==' Neq='!=' And='&'
       Pipe='|' Hat='^' AndAnd='&&' PipePipe='||' HatHat='^^' ExclAnd='!&' ExclPipe='!|' Quest='?'
       Hash='#';
 token DimInteger='#DIM' DimString='#DIMS';
@@ -30,7 +30,7 @@ pre_processor: pre_processor_attribute;
 
 /* TODO */
 pre_processor_attribute:
-  ('#DIM' | '#DIMS') storage_specifier* [pre_processor_arguments] LineTerminator
+  ('#DIM' | '#DIMS') storage_specifier* [pre_processor_arguments ['=' expression]] LineTerminator
 | (
     '#SINGLE'
   | '#PRI'
@@ -56,6 +56,22 @@ storage_specifier:
 | 'REF'
 ;
 
-expression: '++';
+expression:
+  DecimalConst
+  // TODO increment,decrement
+| Excl expression
+| Tilde expression
+| expression ('*' | '/' | '%') expression
+| expression ('+' | '-') expression
+| expression ('<<' | '>>') expression
+| expression ('>' | '<' | '>=' | '<=') expression
+| expression ('==' | '!=') expression
+| expression ('&' | '^') expression
+| expression ('&&' | '||' | '^^' | '!&' | '!|') expression
+| expression ('?' | '#') expression
+;
 
-line_termination: LineTerminator;
+// FIXME: 実際にはEOFの可能性もあるのだが、EOFは予約済みtokenの為使用できない。どうすべきだろうか？
+line_termination:
+  LineTerminator
+;
