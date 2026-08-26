@@ -22,7 +22,7 @@ file: definition*;
 definition^:
   pre_processor
   // | statement
-| expression
+| expression line_termination
 | line_termination
 ;
 
@@ -57,10 +57,7 @@ storage_specifier:
 ;
 
 expression:
-  DecimalConst
-  // TODO increment,decrement
-| Excl expression
-| Tilde expression
+  ('+' | '-' | '!' | '~') expression @unary_expression
 | expression ('*' | '/' | '%') expression
 | expression ('+' | '-') expression
 | expression ('<<' | '>>') expression
