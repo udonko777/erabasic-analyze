@@ -71,7 +71,10 @@ expression:
 | expression ('?' | '#') expression
 ;
 
-// FIXME: 実際にはEOFの可能性もあるのだが、EOFは予約済みtokenの為使用できない。どうすべきだろうか？
+// lelwel reserves the EOF token, so it cannot be referenced from grammar rules.
+// Instead, the lexer synthesizes a zero-width LineTerminator right before EOF
+// whenever the source doesn't already end with one, so this rule can still
+// match a statement line that ends at end of input. See `tokenize` in lexer.rs.
 line_termination:
   LineTerminator
 ;

@@ -156,5 +156,17 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic>) -> (Vec<Token>, Vec<S
         }
         spans.push(span);
     }
+
+    // lelwel does not allow EOF to be referenced from within the grammar, but
+    // this language requires every line (including the last one) to be
+    // terminated. If the source does not already end with a LineTerminator,
+    // synthesize one right before the implicit EOF so `line_termination` can
+    // still match at the end of input.
+    if tokens.last() != Some(&Token::LineTerminator) {
+        let end = source.len();
+        tokens.push(Token::LineTerminator);
+        spans.push(end..end);
+    }
+
     (tokens, spans)
 }
