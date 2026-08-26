@@ -4,7 +4,7 @@ token Eq='=' SQuoteEq='<single quote equal>';
 token PlusPlus='++' MinusMinus='--' Excl='!' Tilde='~' Star='*' Slash='/' Percent='%' Plus='+'
       Minus='-' LtLt='<<' GtGt='>>' Lt='<' Gt='>' Leq='<=' Geq='>=' EqEq='==' Neq='!=' And='&'
       Pipe='|' Hat='^' AndAnd='&&' PipePipe='||' HatHat='^^' ExclAnd='!&' ExclPipe='!|' Quest='?'
-      Hash='#';
+      Hash='#' LPar='(' RPar=')';
 token DimInteger='#DIM' DimString='#DIMS';
 token HashSINGLE='#SINGLE' HashPRI='#PRI' HashLATER='#LATER' HashONLY='#ONLY'
       HashFUNCTION='#FUNCTION' HashFUNCTIONS='#FUNCTIONS' HashLOCALSIZE='#LOCALSIZE'
@@ -66,6 +66,8 @@ expression:
 | expression ('&' | '^') expression
 | expression ('&&' | '||' | '^^' | '!&' | '!|') expression
 | expression ('?' | '#') expression
+| DecimalConst
+| '(' expression ')'
 ;
 
 // lelwel reserves the EOF token, so it cannot be referenced from grammar rules.
