@@ -75,6 +75,4 @@ expression:
 // Instead, the lexer synthesizes a zero-width LineTerminator right before EOF
 // whenever the source doesn't already end with one, so this rule can still
 // match a statement line that ends at end of input. See `tokenize` in lexer.rs.
-line_termination:
-  LineTerminator
-;
+line_termination: LineTerminator;
