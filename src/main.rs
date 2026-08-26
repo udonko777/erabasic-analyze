@@ -1,12 +1,9 @@
-mod lexer;
-mod parser;
-
-use lexer::Token;
+use lelwel_erabasic_ym::lexer::Token;
+use lelwel_erabasic_ym::parser::*;
 
 use codespan_reporting::files::SimpleFile;
 use codespan_reporting::term::termcolor::{ColorChoice, StandardStream};
 use codespan_reporting::term::{self, Config};
-use parser::*;
 
 fn print_cst(cst: &Cst<'_>, hide_skip: bool) {
     const DEPTH: &str = "    ";

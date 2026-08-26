@@ -9,3 +9,6 @@ codespan-reporting = "0.13"
 
 [build-dependencies]
 lelwel = "0.10"
+
+[dev-dependencies]
+insta = { version = "1", features = ["glob"] }
