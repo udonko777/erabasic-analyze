@@ -10,7 +10,11 @@ impl<'a> ParserCallbacks<'a> for Parser<'a> {
     type Diagnostic = Diagnostic;
     type Context = (); // TODO: add context information to the parser if required
 
-    fn create_tokens(_context: &mut Self::Context, source: &'a str, diags: &mut Vec<Self::Diagnostic>) -> (Vec<Token>, Vec<Span>) {
+    fn create_tokens(
+        _context: &mut Self::Context,
+        source: &'a str,
+        diags: &mut Vec<Self::Diagnostic>,
+    ) -> (Vec<Token>, Vec<Span>) {
         tokenize(source, diags)
     }
     fn create_diagnostic(&self, span: Span, message: String) -> Self::Diagnostic {
