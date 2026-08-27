@@ -60,14 +60,14 @@ storage_specifier:
 
 expression:
   ('+' | '-' | '!' | '~') expression @unary_expression
-| expression ('*' | '/' | '%') expression
-| expression ('+' | '-') expression
-| expression ('<<' | '>>') expression
-| expression ('>' | '<' | '>=' | '<=') expression
-| expression ('==' | '!=') expression
-| expression ('&' | '^') expression
-| expression ('&&' | '||' | '^^' | '!&' | '!|') expression
-| expression ('?' | '#') expression
+| expression ('*' | '/' | '%') expression @binary_expression
+| expression ('+' | '-') expression @binary_expression
+| expression ('<<' | '>>') expression @binary_expression
+| expression ('>' | '<' | '>=' | '<=') expression @binary_expression
+| expression ('==' | '!=') expression @binary_expression
+| expression ('&' | '^') expression @binary_expression
+| expression ('&&' | '||' | '^^' | '!&' | '!|') expression @binary_expression
+| expression ('?' | '#') expression @binary_expression
 | numeric_const
 | '(' expression ')'
 ;
