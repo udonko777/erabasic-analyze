@@ -1,18 +1,15 @@
 ---
 source: tests/snapshot.rs
-assertion_line: 29
 expression: render(&source)
 input_file: tests/fixtures/lexer_error.erb
 ---
 file [0..6]
-    expression [0..1]
-        DecimalConst "1" [0..1]
+    DecimalConst "1" [0..1]
     Whitespace " " [1..2]
     Error "@" [2..3]
     Whitespace " " [3..4]
     line_termination [4..4]
-    expression [4..5]
-        DecimalConst "2" [4..5]
+    DecimalConst "2" [4..5]
     line_termination [5..6]
         LineTerminator "\n" [5..6]
 

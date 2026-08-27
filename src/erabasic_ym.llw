@@ -68,7 +68,7 @@ expression:
 | expression ('&' | '^') expression @binary_expression
 | expression ('&&' | '||' | '^^' | '!&' | '!|') expression @binary_expression
 | expression ('?' | '#') expression @binary_expression
-| numeric_const
+| numeric_const ^
 | '(' expression ')'
 ;
 
