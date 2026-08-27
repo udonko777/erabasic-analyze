@@ -37,6 +37,14 @@ pub enum Token {
     Identifier,
     #[regex(r"[0-9]+")]
     DecimalConst,
+    #[regex(r"0(x|X)[0-9a-fA-F]+")]
+    HexConst,
+    #[regex(r"0(b|B)[01]+")]
+    BinaryConst,
+    #[regex(r"[0-9]+(p|P)[0-9]+")]
+    ScaledPowerOfTwoConst,
+    #[regex(r"[0-9]+(e|E)[0-9]+")]
+    ExponentIntegerConst,
     #[token("=")]
     Eq,
     #[token("'=")]

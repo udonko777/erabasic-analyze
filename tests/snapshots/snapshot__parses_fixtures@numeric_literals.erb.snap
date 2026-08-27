@@ -1,0 +1,26 @@
+---
+source: tests/snapshot.rs
+expression: render(&source)
+input_file: tests/fixtures/numeric_literals.erb
+---
+file [0..24]
+    expression [0..2]
+        DecimalConst "42" [0..2]
+    line_termination [2..3]
+        LineTerminator "\n" [2..3]
+    expression [3..7]
+        HexConst "0xFF" [3..7]
+    line_termination [7..8]
+        LineTerminator "\n" [7..8]
+    expression [8..14]
+        BinaryConst "0b1010" [8..14]
+    line_termination [14..15]
+        LineTerminator "\n" [14..15]
+    expression [15..18]
+        ScaledPowerOfTwoConst "1p5" [15..18]
+    line_termination [18..19]
+        LineTerminator "\n" [18..19]
+    expression [19..23]
+        ExponentIntegerConst "13e3" [19..23]
+    line_termination [23..24]
+        LineTerminator "\n" [23..24]

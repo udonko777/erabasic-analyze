@@ -1,5 +1,7 @@
 token Identifier='<identifier>';
-token DecimalConst='<decimal literal>';
+token DecimalConst='<decimal literal>' HexConst='<hex literal>' BinaryConst='<binary literal>'
+      ScaledPowerOfTwoConst='<power of two literal>'
+      ExponentIntegerConst='<exponent integer literal>';
 token Eq='=' SQuoteEq='<single quote equal>';
 token PlusPlus='++' MinusMinus='--' Excl='!' Tilde='~' Star='*' Slash='/' Percent='%' Plus='+'
       Minus='-' LtLt='<<' GtGt='>>' Lt='<' Gt='>' Leq='<=' Geq='>=' EqEq='==' Neq='!=' And='&'
@@ -66,8 +68,16 @@ expression:
 | expression ('&' | '^') expression
 | expression ('&&' | '||' | '^^' | '!&' | '!|') expression
 | expression ('?' | '#') expression
-| DecimalConst  
+| numeric_const
 | '(' expression ')'
+;
+
+numeric_const^:
+  DecimalConst
+| HexConst
+| BinaryConst
+| ScaledPowerOfTwoConst
+| ExponentIntegerConst
 ;
 
 // lelwel reserves the EOF token, so it cannot be referenced from grammar rules.
