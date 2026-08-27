@@ -95,6 +95,10 @@ pub enum Token {
     Quest,
     #[token("#")]
     Hash,
+    #[token("(")]
+    LPar,
+    #[token(")")]
+    RPar,
     #[token("#DIM")]
     DimInteger,
     #[token("#DIMS")]
