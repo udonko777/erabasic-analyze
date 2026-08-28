@@ -4,7 +4,7 @@ expression: render(&source)
 input_file: tests/fixtures/no_trailing_newline.erb
 ---
 file [0..5]
-    binary_expression [0..5]
+    expression_binary [0..5]
         DecimalConst "1" [0..1]
         Whitespace " " [1..2]
         Plus "+" [2..3]

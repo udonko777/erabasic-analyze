@@ -32,8 +32,8 @@ pre_processor: pre_processor_attribute;
 
 /* TODO */
 pre_processor_attribute:
-  '#DIM' storage_specifier* [pre_processor_arguments ['=' expression]] LineTerminator @dim_numeric_attribute
-| '#DIMS' storage_specifier* [pre_processor_arguments [SQuoteEq expression]] LineTerminator @dim_string_attribute
+  '#DIM' storage_specifier* [pre_processor_arguments ['=' expression]] LineTerminator @dim_numeric
+| '#DIMS' storage_specifier* [pre_processor_arguments [SQuoteEq expression]] LineTerminator @dim_string
 | event_modifiers [pre_processor_arguments] LineTerminator
 ;
 
@@ -62,17 +62,17 @@ storage_specifier:
 ;
 
 expression:
-  ('+' | '-' | '!' | '~') expression @unary_expression
-| expression ('*' | '/' | '%') expression @binary_expression
-| expression ('+' | '-') expression @binary_expression
-| expression ('<<' | '>>') expression @binary_expression
-| expression ('>' | '<' | '>=' | '<=') expression @binary_expression
-| expression ('==' | '!=') expression @binary_expression
-| expression ('&' | '^') expression @binary_expression
-| expression ('&&' | '||' | '^^' | '!&' | '!|') expression @binary_expression
-| expression ('?' | '#') expression @binary_expression
+  ('+' | '-' | '!' | '~') expression @expression_unary
+| expression ('*' | '/' | '%') expression @expression_binary
+| expression ('+' | '-') expression @expression_binary
+| expression ('<<' | '>>') expression @expression_binary
+| expression ('>' | '<' | '>=' | '<=') expression @expression_binary
+| expression ('==' | '!=') expression @expression_binary
+| expression ('&' | '^') expression @expression_binary
+| expression ('&&' | '||' | '^^' | '!&' | '!|') expression @expression_binary
+| expression ('?' | '#') expression @expression_binary
 | numeric_const ^
-| '(' expression ')' @parenthesis_expression
+| '(' expression ')' @expression_parenthesis
 ;
 
 numeric_const^:
