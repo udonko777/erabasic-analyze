@@ -32,7 +32,8 @@ pre_processor: pre_processor_attribute;
 
 /* TODO */
 pre_processor_attribute:
-  ('#DIM' | '#DIMS') storage_specifier* [pre_processor_arguments ['=' expression]] LineTerminator
+  '#DIM' storage_specifier* [pre_processor_arguments ['=' expression]] LineTerminator @dim_numeric_attribute
+| '#DIMS' storage_specifier* [pre_processor_arguments [SQuoteEq expression]] LineTerminator @dim_string_attribute
 | event_modifiers [pre_processor_arguments] LineTerminator
 ;
 
