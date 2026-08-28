@@ -69,7 +69,7 @@ expression:
 | expression ('&&' | '||' | '^^' | '!&' | '!|') expression @binary_expression
 | expression ('?' | '#') expression @binary_expression
 | numeric_const ^
-| '(' expression ')'
+| '(' expression ')' @parenthesis_expression
 ;
 
 numeric_const^:
