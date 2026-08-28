@@ -33,20 +33,22 @@ pre_processor: pre_processor_attribute;
 /* TODO */
 pre_processor_attribute:
   ('#DIM' | '#DIMS') storage_specifier* [pre_processor_arguments ['=' expression]] LineTerminator
-| (
-    '#SINGLE'
-  | '#PRI'
-  | '#LATER'
-  | '#ONLY'
-  | '#FUNCTION'
-  | '#FUNCTIONS'
-  | '#LOCALSIZE'
-  | '#LOCALSSIZE'
-  | '#DEFINE'
-  ) [pre_processor_arguments] LineTerminator
+| event_modifiers [pre_processor_arguments] LineTerminator
 ;
 
 pre_processor_arguments: Identifier;
+
+event_modifiers^:
+  '#SINGLE'
+| '#PRI'
+| '#LATER'
+| '#ONLY'
+| '#FUNCTION'
+| '#FUNCTIONS'
+| '#LOCALSIZE'
+| '#LOCALSSIZE'
+| '#DEFINE'
+;
 
 storage_specifier:
   'SAVEDATA'
