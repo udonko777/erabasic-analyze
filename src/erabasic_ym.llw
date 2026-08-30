@@ -70,7 +70,7 @@ expression:
 | expression ('==' | '!=') expression @expression_binary
 | expression ('&' | '^') expression @expression_binary
 | expression ('&&' | '||' | '^^' | '!&' | '!|') expression @expression_binary
-| expression ('?' | '#') expression @expression_binary
+| expression '?' expression '#' expression  @expression_ternary
 | numeric_const ^
 | '(' expression ')' @expression_parenthesis
 ;
