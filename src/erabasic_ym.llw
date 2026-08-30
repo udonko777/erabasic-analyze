@@ -2,17 +2,19 @@ token Identifier='<identifier>';
 token DecimalConst='<decimal literal>' HexConst='<hex literal>' BinaryConst='<binary literal>'
       ScaledPowerOfTwoConst='<power of two literal>'
       ExponentIntegerConst='<exponent integer literal>';
-token Eq='=' SQuoteEq='<single quote equal>';
+token Eq='=' SQuoteEq='<single quote equal>' Comma=',';
 token PlusPlus='++' MinusMinus='--' Excl='!' Tilde='~' Star='*' Slash='/' Percent='%' Plus='+'
       Minus='-' LtLt='<<' GtGt='>>' Lt='<' Gt='>' Leq='<=' Geq='>=' EqEq='==' Neq='!=' And='&'
       Pipe='|' Hat='^' AndAnd='&&' PipePipe='||' HatHat='^^' ExclAnd='!&' ExclPipe='!|' Quest='?'
       Hash='#' LPar='(' RPar=')';
+token At='@' Argument='<argument>' ArgumentString='<argument string>';
 token DimInteger='#DIM' DimString='#DIMS';
 token HashSINGLE='#SINGLE' HashPRI='#PRI' HashLATER='#LATER' HashONLY='#ONLY'
       HashFUNCTION='#FUNCTION' HashFUNCTIONS='#FUNCTIONS' HashLOCALSIZE='#LOCALSIZE'
       HashLOCALS2IZE='#LOCALSSIZE' HashDEFINE='#DEFINE';
 token SaveDataSpecifier='SAVEDATA' CharaDataSpecifier='CHARADATA' GlobalSpecifier='GLOBAL'
       DynamicSpecifier='DYNAMIC' StaticSpecifier='STATIC' ConstSpecifier='CONST' RefSpecifier='REF';
+token Return='RETURN' ReturnF='RETURNF' ReturnForm='RETURNFORM';
 token Whitespace LineTerminator='<lineTerminator>';
 
 skip Whitespace;
@@ -24,6 +26,7 @@ file: definition*;
 definition^:
   pre_processor
   // | statement
+| function
 | expression line_termination
 | line_termination
 ;
@@ -33,7 +36,8 @@ pre_processor: pre_processor_attribute;
 /* TODO */
 pre_processor_attribute:
   '#DIM' storage_specifier* [pre_processor_arguments ['=' expression]] LineTerminator @dim_numeric
-| '#DIMS' storage_specifier* [pre_processor_arguments [SQuoteEq expression]] LineTerminator @dim_string
+| '#DIMS' storage_specifier* [pre_processor_arguments [SQuoteEq expression]] LineTerminator
+  @dim_string
 | event_modifiers [pre_processor_arguments] LineTerminator
 ;
 
@@ -61,6 +65,28 @@ storage_specifier:
 | 'REF'
 ;
 
+function: '@' Identifier [arguments] LineTerminator function_body;
+
+arguments^:
+  (',' argument_type ['=' expression])+
+| LPar argument_type ['=' expression] (argument_type ['=' expression] ',')* RPar
+;
+
+argument_type^:
+  Argument
+| ArgumentString
+;
+
+function_body: (?t inner_definition)* [end_function];
+
+inner_definition: pre_processor;
+
+end_function:
+  'RETURN' expression LineTerminator
+| 'RETURNF' expression LineTerminator
+| 'RETURNFORM' expression LineTerminator
+;
+
 expression:
   ('+' | '-' | '!' | '~') expression @expression_unary
 | expression ('*' | '/' | '%') expression @expression_binary
@@ -70,8 +96,9 @@ expression:
 | expression ('==' | '!=') expression @expression_binary
 | expression ('&' | '^') expression @expression_binary
 | expression ('&&' | '||' | '^^' | '!&' | '!|') expression @expression_binary
-| expression '?' expression '#' expression  @expression_ternary
+| expression '?' expression '#' expression @expression_ternary
 | numeric_const ^
+| argument_type ^
 | '(' expression ')' @expression_parenthesis
 ;
 

@@ -49,6 +49,8 @@ pub enum Token {
     Eq,
     #[token("'=")]
     SQuoteEq,
+    #[token(",")]
+    Comma,
     #[token("++")]
     PlusPlus,
     #[token("--")]
@@ -107,6 +109,12 @@ pub enum Token {
     LPar,
     #[token(")")]
     RPar,
+    #[token("@")]
+    At,
+    #[regex(r"ARG\:[0-9]+")]
+    Argument,
+    #[regex(r"ARGS\:[0-9]+")]
+    ArgumentString,
     #[token("#DIM")]
     DimInteger,
     #[token("#DIMS")]
@@ -145,6 +153,12 @@ pub enum Token {
     RefSpecifier,
     #[regex(r"[ \t\f\u00A0]+")]
     Whitespace,
+    #[token("RETURN", ignore(case))]
+    Return,
+    #[token("RETURNF", ignore(case))]
+    ReturnF,
+    #[token("RETURNFORM", ignore(case))]
+    ReturnForm,
     #[regex(r"\r?\n")]
     LineTerminator,
     Error,
