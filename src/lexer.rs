@@ -1,12 +1,13 @@
 use super::parser::{Diagnostic, Span};
 use codespan_reporting::diagnostic::Label;
-use logos::Logos;
+use logos::{Lexer, Logos};
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub enum LexerError {
     #[default]
     Invalid,
-    // TODO: add more errors if required
+    UnterminatedString,
+    MissingCharacterAfterEscape, // TODO: add more errors if required
 }
 
 impl LexerError {
@@ -15,8 +16,44 @@ impl LexerError {
             Self::Invalid => Diagnostic::error()
                 .with_message("invalid token")
                 .with_label(Label::primary((), span)),
+            Self::UnterminatedString => Diagnostic::error()
+                .with_message("unterminated string")
+                .with_label(Label::primary((), span)),
+            Self::MissingCharacterAfterEscape => Diagnostic::error()
+                .with_message("missing character after escape character")
+                .with_label(Label::primary((), span)),
         }
     }
+}
+
+// unescaped line break always ends the string as unterminated, 
+// since erabasic string literals never span physical lines.
+fn parse_string(lexer: &mut Lexer<'_, Token>) -> Result<(), LexerError> {
+    let literal_sign = lexer.slice().chars().next().unwrap();
+    let mut text = lexer.remainder().chars();
+    while let Some(c) = text.next() {
+        match c {
+            '\\' => {
+                lexer.bump(1);
+                match text.next() {
+                    None => return Err(LexerError::MissingCharacterAfterEscape),
+                    Some(escaped) if matches!(escaped, '\n' | '\r') => {
+                        return Err(LexerError::UnterminatedString);
+                    }
+                    Some(escaped) => lexer.bump(escaped.len_utf8()),
+                }
+            }
+            _ if c == literal_sign => {
+                lexer.bump(1);
+                return Ok(());
+            }
+            _ if matches!(c, '\n' | '\r') => {
+                return Err(LexerError::UnterminatedString);
+            }
+            _ => lexer.bump(c.len_utf8()),
+        }
+    }
+    Err(LexerError::UnterminatedString)
 }
 
 // TODO: implement lexer
@@ -45,6 +82,8 @@ pub enum Token {
     ScaledPowerOfTwoConst,
     #[regex(r"[0-9]+(e|E)[0-9]+")]
     ExponentIntegerConst,
+    #[regex("\"", parse_string)]
+    StringConst,
     #[token("=")]
     Eq,
     #[token("'=")]

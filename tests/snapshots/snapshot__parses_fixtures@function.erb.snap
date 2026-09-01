@@ -77,7 +77,7 @@ error: invalid token
 2 │     PRINTL EraBasic ready.
   │                          ^
 
-error: invalid syntax, expected one of: <argument>, <argument string>, '@', <binary literal>, <decimal literal>, '#DIM', '#DIMS', <end of file>, '!', <exponent integer literal>, '#DEFINE', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSSIZE', '#LOCALSIZE', '#ONLY', '#PRI', '#SINGLE', <hex literal>, '(', <lineTerminator>, '-', '+', 'RETURN', 'RETURNF', 'RETURNFORM', <power of two literal>, '~'
+error: invalid syntax, expected one of: <argument>, <argument string>, '@', <binary literal>, <decimal literal>, '#DIM', '#DIMS', <end of file>, '!', <exponent integer literal>, '#DEFINE', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSSIZE', '#LOCALSIZE', '#ONLY', '#PRI', '#SINGLE', <hex literal>, '(', <lineTerminator>, '-', '+', 'RETURN', 'RETURNF', 'RETURNFORM', <power of two literal>, <string literal>, '~'
   ┌─ fixture.erb:2:5
   │
 2 │     PRINTL EraBasic ready.

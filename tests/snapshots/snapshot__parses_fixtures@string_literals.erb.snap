@@ -1,0 +1,29 @@
+---
+source: tests/snapshot.rs
+expression: render(&source)
+input_file: tests/fixtures/string_literals.erb
+---
+file [0..27]
+    expression [0..21]
+        StringConst "\"hello \\r era basic!\"" [0..21]
+    line_termination [21..22]
+        LineTerminator "\n" [21..22]
+    Error "\"" [22..23]
+    line_termination [23..24]
+        LineTerminator "\n" [23..24]
+    Error "\"\\\"" [24..27]
+    line_termination [27..27]
+        LineTerminator "" [27..27]
+
+--- diagnostics ---
+error: unterminated string
+  ┌─ fixture.erb:2:1
+  │
+2 │ "
+  │ ^
+
+error: unterminated string
+  ┌─ fixture.erb:3:1
+  │
+3 │ "\"
+  │ ^^^
