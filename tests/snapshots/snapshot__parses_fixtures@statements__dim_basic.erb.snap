@@ -1,7 +1,7 @@
 ---
 source: tests/snapshot.rs
 expression: render(&source)
-input_file: tests/fixtures/dim_basic.erb
+input_file: tests/fixtures/statements/dim_basic.erb
 ---
 file [0..31]
     pre_processor [0..21]

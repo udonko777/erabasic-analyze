@@ -1,7 +1,7 @@
 ---
 source: tests/snapshot.rs
 expression: render(&source)
-input_file: tests/fixtures/lexer_error.erb
+input_file: tests/fixtures/errors/lexer_error.erb
 ---
 file [0..6]
     DecimalConst "1" [0..1]

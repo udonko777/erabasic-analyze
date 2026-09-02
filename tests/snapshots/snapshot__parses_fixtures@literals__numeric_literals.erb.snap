@@ -1,7 +1,7 @@
 ---
 source: tests/snapshot.rs
 expression: render(&source)
-input_file: tests/fixtures/numeric_literals.erb
+input_file: tests/fixtures/literals/numeric_literals.erb
 ---
 file [0..24]
     DecimalConst "42" [0..2]

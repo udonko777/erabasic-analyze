@@ -1,7 +1,7 @@
 ---
 source: tests/snapshot.rs
 expression: render(&source)
-input_file: tests/fixtures/expression_precedence.erb
+input_file: tests/fixtures/expressions/precedence.erb
 ---
 file [0..113]
     expression_binary [0..21]

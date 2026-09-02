@@ -1,7 +1,7 @@
 ---
 source: tests/snapshot.rs
 expression: render(&source)
-input_file: tests/fixtures/function.erb
+input_file: tests/fixtures/functions/function.erb
 ---
 file [0..155]
     function [0..39]

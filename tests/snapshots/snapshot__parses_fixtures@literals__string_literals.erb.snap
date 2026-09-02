@@ -1,7 +1,7 @@
 ---
 source: tests/snapshot.rs
 expression: render(&source)
-input_file: tests/fixtures/string_literals.erb
+input_file: tests/fixtures/literals/string_literals.erb
 ---
 file [0..27]
     expression [0..21]

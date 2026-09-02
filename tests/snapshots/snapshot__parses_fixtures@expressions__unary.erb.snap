@@ -1,7 +1,7 @@
 ---
 source: tests/snapshot.rs
 expression: render(&source)
-input_file: tests/fixtures/expression_unary.erb
+input_file: tests/fixtures/expressions/unary.erb
 ---
 file [0..18]
     expression_unary [0..2]

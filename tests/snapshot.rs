@@ -24,7 +24,7 @@ fn render(source: &str) -> String {
 
 #[test]
 fn parses_fixtures() {
-    insta::glob!("fixtures/*.erb", |path| {
+    insta::glob!("fixtures/**/*.erb", |path| {
         let source = std::fs::read_to_string(path).unwrap();
         insta::assert_snapshot!(render(&source));
     });
