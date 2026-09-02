@@ -37,7 +37,7 @@ fn parse_string(lexer: &mut Lexer<'_, Token>) -> Result<(), LexerError> {
                 lexer.bump(1);
                 match text.next() {
                     None => return Err(LexerError::MissingCharacterAfterEscape),
-                    Some(escaped) if matches!(escaped, '\n' | '\r') => {
+                    Some('\n' | '\r') => {
                         return Err(LexerError::UnterminatedString);
                     }
                     Some(escaped) => lexer.bump(escaped.len_utf8()),
