@@ -1,0 +1,13 @@
+[IF HOGE]  
+    PRINTL HOGE is defined
+[ELSEIF PUYO]  
+    PRINTL HOGE is not defined
+    PRINTL PUYO is defind  
+[ELSE]  
+    PRINTL Neither HOGE nor PUYO is defined.
+[ENDIF]
+
+[SKIPSTART]
+    @not_defined_function (ARG:0)
+    RETURN ARG:0
+[SKIPEND]

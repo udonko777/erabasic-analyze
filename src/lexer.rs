@@ -190,6 +190,24 @@ pub enum Token {
     ConstSpecifier,
     #[token("REF")]
     RefSpecifier,
+    #[token("[SKIPSTART]")]
+    MetaSkipStart,
+    #[token("[SKIPEND]")]
+    MetaSkipEnd,
+    #[token("[IF")]
+    MetaIfDef,
+    #[token("[IF_DEBUG]")]
+    MetaIfDebug,
+    #[token("[IF_NDEBUG]")]
+    MetaIfNotDebug,
+    #[token("[ELSEIF")]
+    MetaElseIf,
+    #[token("[ELSE]")]
+    MetaElse,
+    #[token("[ENDIF]")]
+    MetaEndIf,
+    #[token("]")]
+    RBrak,
     #[regex(r"[ \t\f\u00A0]+")]
     Whitespace,
     #[token("RETURN", ignore(case))]
