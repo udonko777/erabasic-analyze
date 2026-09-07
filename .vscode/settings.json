@@ -1,0 +1,13 @@
+{
+  "cSpell.words": [
+    "CHARADATA",
+    "lelwel",
+    "LOCALSIZE",
+    "LOCALSSIZE",
+    "RETURNFORM",
+    "SKIPEND"
+  ],
+  "files.associations": {
+    "*.erb": "erabasic"
+  }
+}
