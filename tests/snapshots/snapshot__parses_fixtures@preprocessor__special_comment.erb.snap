@@ -1,0 +1,137 @@
+---
+source: tests/snapshot.rs
+expression: render(&source)
+input_file: tests/fixtures/preprocessor/special_comment.erb
+---
+file [0..240]
+    pre_processor [0..3]
+        pre_processor_special_comment [0..3]
+            NotCommentMarker ";!;" [0..3]
+    Whitespace " " [3..4]
+    error [4..78]
+        Identifier "PRINTL" [4..10]
+        Whitespace " " [10..11]
+        Identifier "This" [11..15]
+        Whitespace " " [15..16]
+        Identifier "line" [16..20]
+        Whitespace " " [20..21]
+        Identifier "is" [21..23]
+        Whitespace " " [23..24]
+        Identifier "treated" [24..31]
+        Whitespace " " [31..32]
+        Identifier "as" [32..34]
+        Whitespace " " [34..35]
+        Identifier "a" [35..36]
+        Whitespace " " [36..37]
+        Identifier "comment" [37..44]
+        Whitespace " " [44..45]
+        Identifier "in" [45..47]
+        Whitespace " " [47..48]
+        Identifier "systems" [48..55]
+        Whitespace " " [55..56]
+        Identifier "that" [56..60]
+        Whitespace " " [60..61]
+        Identifier "do" [61..63]
+        Whitespace " " [63..64]
+        Identifier "not" [64..67]
+        Whitespace " " [67..68]
+        Identifier "support" [68..75]
+        Whitespace " " [75..76]
+        Identifier "it" [76..78]
+    Error "." [78..79]
+    line_termination [79..80]
+        LineTerminator "\n" [79..80]
+    line_termination [80..81]
+        LineTerminator "\n" [80..81]
+    pre_processor [81..84]
+        pre_processor_special_comment [81..84]
+            DebugCommentMarker ";#;" [81..84]
+    Whitespace " " [84..85]
+    error [85..132]
+        Identifier "PRINTL" [85..91]
+        Whitespace " " [91..92]
+        Identifier "This" [92..96]
+        Whitespace " " [96..97]
+        Identifier "line" [97..101]
+        Whitespace " " [101..102]
+        Identifier "is" [102..104]
+        Whitespace " " [104..105]
+        Identifier "executed" [105..113]
+        Whitespace " " [113..114]
+        Identifier "only" [114..118]
+        Whitespace " " [118..119]
+        Identifier "in" [119..121]
+        Whitespace " " [121..122]
+        Identifier "debug" [122..127]
+        Whitespace " " [127..128]
+        Identifier "mode" [128..132]
+    Error "." [132..133]
+    line_termination [133..134]
+        LineTerminator "\n" [133..134]
+    line_termination [134..135]
+        LineTerminator "\n" [134..135]
+    pre_processor [135..138]
+        pre_processor_special_comment [135..138]
+            NotCommentMarker ";!;" [135..138]
+    pre_processor [138..164]
+        pre_processor_block [138..164]
+            MetaSkipStart "[SKIPSTART]" [138..149]
+            line_termination [149..150]
+                LineTerminator "\n" [149..150]
+            line_termination [150..151]
+                LineTerminator "\n" [150..151]
+            pre_processor [151..154]
+                pre_processor_special_comment [151..154]
+                    NotCommentMarker ";!;" [151..154]
+            Whitespace " " [154..155]
+            MetaSkipEnd "[SKIPEND]" [155..164]
+    line_termination [164..165]
+        LineTerminator "\n" [164..165]
+    line_termination [165..166]
+        LineTerminator "\n" [165..166]
+    function [166..240]
+        At "@" [166..167]
+        Identifier "valid_function_definition" [167..192]
+        Whitespace " " [192..193]
+        LPar "(" [193..194]
+        Argument "ARG:0" [194..199]
+        RPar ")" [199..200]
+        LineTerminator "\n" [200..201]
+        Whitespace "  " [201..203]
+        function_body [203..240]
+            inner_definition [203..226]
+                line_termination [203..226]
+                    Comment "; comment on function!" [203..225]
+                    LineTerminator "\n" [225..226]
+            Whitespace "  " [226..228]
+            end_function [228..240]
+                Return "RETURN" [228..234]
+                Whitespace " " [234..235]
+                Argument "ARG:0" [235..240]
+                line_termination [240..240]
+                    LineTerminator "" [240..240]
+
+--- diagnostics ---
+error: invalid token
+  ┌─ fixture.erb:1:79
+  │
+1 │ ;!; PRINTL This line is treated as a comment in systems that do not support it.
+  │                                                                               ^
+
+error: invalid token
+  ┌─ fixture.erb:3:52
+  │
+3 │ ;#; PRINTL This line is executed only in debug mode.
+  │                                                    ^
+
+error: invalid syntax, expected one of: <argument>, <argument string>, '@', <binary literal>, <comment>, ';#;', <decimal literal>, '#DIM', '#DIMS', <end of file>, '!', <exponent integer literal>, '#DEFINE', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSSIZE', '#LOCALSIZE', '#ONLY', '#PRI', '#SINGLE', <hex literal>, '(', <lineTerminator>, '[IF', '[SKIPSTART]', '-', ';!;', '+', <power of two literal>, <string literal>, '~'
+  ┌─ fixture.erb:1:5
+  │
+1 │ ;!; PRINTL This line is treated as a comment in systems that do not support it.
+  │     ^^^^^^
+
+error: invalid syntax, expected one of: <argument>, <argument string>, '@', <binary literal>, <comment>, ';#;', <decimal literal>, '#DIM', '#DIMS', <end of file>, '!', <exponent integer literal>, '#DEFINE', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSSIZE', '#LOCALSIZE', '#ONLY', '#PRI', '#SINGLE', <hex literal>, '(', <lineTerminator>, '[IF', '[SKIPSTART]', '-', ';!;', '+', <power of two literal>, <string literal>, '~'
+  ┌─ fixture.erb:3:5
+  │
+3 │ ;#; PRINTL This line is executed only in debug mode.
+  │     ^^^^^^

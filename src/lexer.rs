@@ -26,7 +26,7 @@ impl LexerError {
     }
 }
 
-// unescaped line break always ends the string as unterminated, 
+// unescaped line break always ends the string as unterminated,
 // since erabasic string literals never span physical lines.
 fn parse_string(lexer: &mut Lexer<'_, Token>) -> Result<(), LexerError> {
     let literal_sign = lexer.slice().chars().next().unwrap();
@@ -56,12 +56,27 @@ fn parse_string(lexer: &mut Lexer<'_, Token>) -> Result<(), LexerError> {
     Err(LexerError::UnterminatedString)
 }
 
+fn lex_comment(lexer: &mut Lexer<'_, Token>) -> Result<(), LexerError> {
+    let rest = lexer.remainder();
+    for c in rest.chars() {
+        if matches!(c, '\n' | '\r') {
+            break;
+        }
+        lexer.bump(c.len_utf8());
+    }
+    Ok(())
+}
+
 // TODO: implement lexer
 #[allow(clippy::upper_case_acronyms)]
 #[derive(Logos, Debug, PartialEq, Copy, Clone)]
 #[logos(error = LexerError)]
 pub enum Token {
     EOF,
+    #[token(";!;")]
+    NotCommentMarker,
+    #[token(";#;")]
+    DebugCommentMarker,
     // A sequence of characters that excludes whitespace and ASCII punctuation/symbols
     // (i.e. only letters, underscores, backticks, or non-ASCII characters are allowed)
     // and does not begin with a digit.
@@ -218,6 +233,8 @@ pub enum Token {
     ReturnForm,
     #[regex(r"\r?\n")]
     LineTerminator,
+    #[regex(";", lex_comment)]
+    Comment,
     Error,
 }
 

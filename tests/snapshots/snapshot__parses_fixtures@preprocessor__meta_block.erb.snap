@@ -3,7 +3,7 @@ source: tests/snapshot.rs
 expression: render(&source)
 input_file: tests/fixtures/preprocessor/meta_block.erb
 ---
-file [0..175]
+file [0..249]
     pre_processor [0..175]
         pre_processor_block [0..175]
             meta_if_def [0..9]
@@ -81,8 +81,35 @@ file [0..175]
             line_termination [167..168]
                 LineTerminator "\n" [167..168]
             MetaEndIf "[ENDIF]" [168..175]
-    line_termination [175..175]
-        LineTerminator "" [175..175]
+    line_termination [175..176]
+        LineTerminator "\n" [175..176]
+    line_termination [176..177]
+        LineTerminator "\n" [176..177]
+    pre_processor [177..249]
+        pre_processor_block [177..249]
+            MetaSkipStart "[SKIPSTART]" [177..188]
+            line_termination [188..189]
+                LineTerminator "\n" [188..189]
+            Whitespace "    " [189..193]
+            function [193..240]
+                At "@" [193..194]
+                Identifier "not_defined_function" [194..214]
+                Whitespace " " [214..215]
+                LPar "(" [215..216]
+                Argument "ARG:0" [216..221]
+                RPar ")" [221..222]
+                LineTerminator "\n" [222..223]
+                Whitespace "    " [223..227]
+                function_body [227..240]
+                    end_function [227..240]
+                        Return "RETURN" [227..233]
+                        Whitespace " " [233..234]
+                        Argument "ARG:0" [234..239]
+                        line_termination [239..240]
+                            LineTerminator "\n" [239..240]
+            MetaSkipEnd "[SKIPEND]" [240..249]
+    line_termination [249..249]
+        LineTerminator "" [249..249]
 
 --- diagnostics ---
 error: invalid token
@@ -91,25 +118,25 @@ error: invalid token
 7 │     PRINTL Neither HOGE nor PUYO is defined.
   │                                            ^
 
-error: invalid syntax, expected one of: <argument>, <argument string>, '@', <binary literal>, <decimal literal>, '#DIM', '#DIMS', '!', <exponent integer literal>, '#DEFINE', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSSIZE', '#LOCALSIZE', '#ONLY', '#PRI', '#SINGLE', <hex literal>, '(', <lineTerminator>, '[ELSE]', '[ELSEIF', '[ENDIF]', '[IF', '[SKIPSTART]', '-', '+', <power of two literal>, <string literal>, '~'
+error: invalid syntax, expected one of: <argument>, <argument string>, '@', <binary literal>, <comment>, ';#;', <decimal literal>, '#DIM', '#DIMS', '!', <exponent integer literal>, '#DEFINE', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSSIZE', '#LOCALSIZE', '#ONLY', '#PRI', '#SINGLE', <hex literal>, '(', <lineTerminator>, '[ELSE]', '[ELSEIF', '[ENDIF]', '[IF', '[SKIPSTART]', '-', ';!;', '+', <power of two literal>, <string literal>, '~'
   ┌─ fixture.erb:2:5
   │
 2 │     PRINTL HOGE is defined
   │     ^^^^^^
 
-error: invalid syntax, expected one of: <argument>, <argument string>, '@', <binary literal>, <decimal literal>, '#DIM', '#DIMS', '!', <exponent integer literal>, '#DEFINE', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSSIZE', '#LOCALSIZE', '#ONLY', '#PRI', '#SINGLE', <hex literal>, '(', <lineTerminator>, '[ELSE]', '[ELSEIF', '[ENDIF]', '[IF', '[SKIPSTART]', '-', '+', <power of two literal>, <string literal>, '~'
+error: invalid syntax, expected one of: <argument>, <argument string>, '@', <binary literal>, <comment>, ';#;', <decimal literal>, '#DIM', '#DIMS', '!', <exponent integer literal>, '#DEFINE', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSSIZE', '#LOCALSIZE', '#ONLY', '#PRI', '#SINGLE', <hex literal>, '(', <lineTerminator>, '[ELSE]', '[ELSEIF', '[ENDIF]', '[IF', '[SKIPSTART]', '-', ';!;', '+', <power of two literal>, <string literal>, '~'
   ┌─ fixture.erb:4:5
   │
 4 │     PRINTL HOGE is not defined
   │     ^^^^^^
 
-error: invalid syntax, expected one of: <argument>, <argument string>, '@', <binary literal>, <decimal literal>, '#DIM', '#DIMS', '!', <exponent integer literal>, '#DEFINE', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSSIZE', '#LOCALSIZE', '#ONLY', '#PRI', '#SINGLE', <hex literal>, '(', <lineTerminator>, '[ELSE]', '[ELSEIF', '[ENDIF]', '[IF', '[SKIPSTART]', '-', '+', <power of two literal>, <string literal>, '~'
+error: invalid syntax, expected one of: <argument>, <argument string>, '@', <binary literal>, <comment>, ';#;', <decimal literal>, '#DIM', '#DIMS', '!', <exponent integer literal>, '#DEFINE', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSSIZE', '#LOCALSIZE', '#ONLY', '#PRI', '#SINGLE', <hex literal>, '(', <lineTerminator>, '[ELSE]', '[ELSEIF', '[ENDIF]', '[IF', '[SKIPSTART]', '-', ';!;', '+', <power of two literal>, <string literal>, '~'
   ┌─ fixture.erb:5:5
   │
 5 │     PRINTL PUYO is defind  
   │     ^^^^^^
 
-error: invalid syntax, expected one of: <argument>, <argument string>, '@', <binary literal>, <decimal literal>, '#DIM', '#DIMS', '!', <exponent integer literal>, '#DEFINE', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSSIZE', '#LOCALSIZE', '#ONLY', '#PRI', '#SINGLE', <hex literal>, '(', <lineTerminator>, '[ENDIF]', '[IF', '[SKIPSTART]', '-', '+', <power of two literal>, <string literal>, '~'
+error: invalid syntax, expected one of: <argument>, <argument string>, '@', <binary literal>, <comment>, ';#;', <decimal literal>, '#DIM', '#DIMS', '!', <exponent integer literal>, '#DEFINE', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSSIZE', '#LOCALSIZE', '#ONLY', '#PRI', '#SINGLE', <hex literal>, '(', <lineTerminator>, '[ENDIF]', '[IF', '[SKIPSTART]', '-', ';!;', '+', <power of two literal>, <string literal>, '~'
   ┌─ fixture.erb:7:5
   │
 7 │     PRINTL Neither HOGE nor PUYO is defined.

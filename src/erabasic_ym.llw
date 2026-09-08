@@ -20,6 +20,8 @@ token MetaSkipStart='[SKIPSTART]' MetaSkipEnd='[SKIPEND]' MetaIfDef='[IF' MetaIf
       RBrak=']';
 token Return='RETURN' ReturnF='RETURNF' ReturnForm='RETURNFORM';
 token Whitespace LineTerminator='<lineTerminator>';
+token NotCommentMarker=';!;' DebugCommentMarker=';#;';
+token Comment='<comment>';
 
 skip Whitespace;
 
@@ -38,14 +40,15 @@ definition^:
 pre_processor:
   pre_processor_attribute
 | pre_processor_block
+| pre_processor_special_comment
 ;
 
 /* TODO */
 pre_processor_attribute:
-  '#DIM' storage_specifier* [pre_processor_arguments ['=' expression]] LineTerminator @dim_numeric
-| '#DIMS' storage_specifier* [pre_processor_arguments [SQuoteEq expression]] LineTerminator
+  '#DIM' storage_specifier* [pre_processor_arguments ['=' expression]] line_termination @dim_numeric
+| '#DIMS' storage_specifier* [pre_processor_arguments [SQuoteEq expression]] line_termination
   @dim_string
-| event_modifiers [pre_processor_arguments] LineTerminator
+| event_modifiers [pre_processor_arguments] line_termination
 ;
 
 pre_processor_arguments: Identifier;
@@ -74,12 +77,18 @@ storage_specifier:
 
 pre_processor_block:
   MetaSkipStart definition* MetaSkipEnd
-| meta_if_def (?t definition)* (meta_else_if (?t definition)*)* [MetaElse (?t definition)*] MetaEndIf
+| meta_if_def (?t definition)* (meta_else_if (?t definition)*)* [MetaElse (?t definition)*]
+  MetaEndIf
 ;
 
 meta_if_def: MetaIfDef Identifier ']';
 
 meta_else_if: MetaElseIf Identifier ']';
+
+pre_processor_special_comment:
+  ';!;'
+| ';#;'
+;
 
 function: '@' Identifier [arguments] LineTerminator function_body;
 
@@ -95,12 +104,15 @@ argument_type^:
 
 function_body: (?t inner_definition)* [end_function];
 
-inner_definition: pre_processor;
+inner_definition:
+  pre_processor
+| line_termination
+;
 
 end_function:
-  'RETURN' expression LineTerminator
-| 'RETURNF' expression LineTerminator
-| 'RETURNFORM' expression LineTerminator
+  'RETURN' expression line_termination
+| 'RETURNF' expression line_termination
+| 'RETURNFORM' expression line_termination
 ;
 
 expression:
@@ -131,4 +143,4 @@ numeric_const^:
 // Instead, the lexer synthesizes a zero-width LineTerminator right before EOF
 // whenever the source doesn't already end with one, so this rule can still
 // match a statement line that ends at end of input. See `tokenize` in lexer.rs.
-line_termination: LineTerminator;
+line_termination: [Comment] LineTerminator;
