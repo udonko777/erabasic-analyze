@@ -1,7 +1,7 @@
 ---
-source: tests/snapshot.rs
+source: crates/lelwel-erabasic-ym/tests/snapshot.rs
 expression: render(&source)
-input_file: tests/fixtures/preprocessor/meta_block.erb
+input_file: crates/lelwel-erabasic-ym/tests/fixtures/preprocessor/meta_block.erb
 ---
 file [0..249]
     pre_processor [0..175]
@@ -101,12 +101,13 @@ file [0..249]
                 LineTerminator "\n" [222..223]
                 Whitespace "    " [223..227]
                 function_body [227..240]
-                    end_function [227..240]
-                        Return "RETURN" [227..233]
-                        Whitespace " " [233..234]
-                        Argument "ARG:0" [234..239]
-                        line_termination [239..240]
-                            LineTerminator "\n" [239..240]
+                    inner_definition [227..240]
+                        return_statement [227..240]
+                            Return "RETURN" [227..233]
+                            Whitespace " " [233..234]
+                            Argument "ARG:0" [234..239]
+                            line_termination [239..240]
+                                LineTerminator "\n" [239..240]
             MetaSkipEnd "[SKIPEND]" [240..249]
     line_termination [249..249]
         LineTerminator "" [249..249]

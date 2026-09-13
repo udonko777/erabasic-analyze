@@ -1,7 +1,7 @@
 ---
-source: tests/snapshot.rs
+source: crates/lelwel-erabasic-ym/tests/snapshot.rs
 expression: render(&source)
-input_file: tests/fixtures/preprocessor/special_comment.erb
+input_file: crates/lelwel-erabasic-ym/tests/fixtures/preprocessor/special_comment.erb
 ---
 file [0..240]
     pre_processor [0..3]
@@ -104,12 +104,13 @@ file [0..240]
                     Comment "; comment on function!" [203..225]
                     LineTerminator "\n" [225..226]
             Whitespace "  " [226..228]
-            end_function [228..240]
-                Return "RETURN" [228..234]
-                Whitespace " " [234..235]
-                Argument "ARG:0" [235..240]
-                line_termination [240..240]
-                    LineTerminator "" [240..240]
+            inner_definition [228..240]
+                return_statement [228..240]
+                    Return "RETURN" [228..234]
+                    Whitespace " " [234..235]
+                    Argument "ARG:0" [235..240]
+                    line_termination [240..240]
+                        LineTerminator "" [240..240]
 
 --- diagnostics ---
 error: invalid token
