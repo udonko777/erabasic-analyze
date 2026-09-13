@@ -1,0 +1,16 @@
+[package]
+name = "lelwel-erabasic-ym"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+logos = "0.16"
+codespan-reporting = "0.13"
+clap = { version = "4", features = ["derive"] }
+
+[build-dependencies]
+lelwel = "0.10"
+
+[dev-dependencies]
+insta = { version = "1", features = ["glob"] }
