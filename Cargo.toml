@@ -1,17 +1,11 @@
-[package]
-name = "lelwel-erabasic-ym"
-version = "0.1.0"
-edition = "2024"
-license = "MIT OR Apache-2.0"
+[workspace]
+resolver = "3"
+members = ["crates/lelwel-erabasic-ym", "crates/ast"]
 
-[dependencies]
+[workspace.dependencies]
 logos = "0.16"
 codespan-reporting = "0.13"
-
-[build-dependencies]
 lelwel = "0.10"
-
-[dev-dependencies]
 insta = { version = "1", features = ["glob"] }
 
 [profile.dev.package]

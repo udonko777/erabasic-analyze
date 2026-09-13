@@ -1,0 +1,27 @@
+//! A typed AST layer over the `lelwel-erabasic-ym` CST, in the spirit of
+//! rust-analyzer's `ast` module: every typed node is a thin, `Copy` wrapper
+//! around a `NodeRef` plus a borrow of the underlying `Cst`, and every
+//! accessor returns `Option` so callers degrade gracefully wherever the
+//! grammar is still incomplete (unrecognized content surfaces as
+//! [`node::ErrorNode`]/[`file::Definition::Error`] instead of panicking).
+
+mod expression;
+mod file;
+mod function;
+mod node;
+mod pre_processor;
+
+pub use expression::{
+    ArgumentRef, BinaryExpr, Expression, NumericLiteral, OperatorToken, ParenExpr, StringLiteral,
+    TernaryExpr, UnaryExpr,
+};
+pub use file::{Definition, File};
+pub use function::{
+    Argument, EndFunction, EndFunctionKeyword, Function, FunctionBody, InnerDefinition,
+    InnerDefinitionKind, LineTermination,
+};
+pub use node::{AstNode, ErrorNode};
+pub use pre_processor::{
+    DimNumeric, DimString, EventModifierLine, PreProcessor, PreProcessorArguments,
+    PreProcessorBlock, PreProcessorKind, PreProcessorSpecialComment, StorageSpecifier,
+};
