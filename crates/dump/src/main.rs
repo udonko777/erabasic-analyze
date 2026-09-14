@@ -1,9 +1,22 @@
 use lelwel_erabasic_ym::lexer::Token;
 use lelwel_erabasic_ym::parser::*;
 
+
+use clap::Parser as _;
 use codespan_reporting::files::SimpleFile;
 use codespan_reporting::term::termcolor::{ColorChoice, StandardStream};
 use codespan_reporting::term::{self, Config};
+
+/// Parses an erabasic script and prints its concrete syntax tree.
+#[derive(clap::Parser)]
+struct Cli {
+    /// Path to the erabasic source file
+    path: String,
+
+    /// Hide whitespace/skip tokens in the CST output
+    #[arg(long)]
+    hide_skip: bool,
+}
 
 fn print_cst(cst: &Cst<'_>, hide_skip: bool) {
     const DEPTH: &str = "    ";
@@ -29,30 +42,23 @@ fn print_cst(cst: &Cst<'_>, hide_skip: bool) {
     rec(cst, NodeRef::ROOT, 0, hide_skip);
 }
 
-fn main() -> std::io::Result<()> {
-    let mut path = None;
-    let mut hide_skip = false;
-    for arg in std::env::args().skip(1) {
-        if arg == "--hide-skip" {
-            hide_skip = true;
-        } else {
-            path = Some(arg);
-        }
-    }
-    let Some(path) = path else {
-        std::process::exit(1);
-    };
-
-    let source = std::fs::read_to_string(&path)?;
-    let mut diags = vec![];
-    let cst = Parser::new(&source, &mut diags).parse(&mut diags);
-    print_cst(&cst, hide_skip);
-
+fn report_diagnostics(path: &str, source: &str, diags: &[Diagnostic]) {
     let writer = StandardStream::stderr(ColorChoice::Auto);
     let config = Config::default();
-    let file = SimpleFile::new(&path, &source);
-    for diag in diags.iter() {
+    let file = SimpleFile::new(path, source);
+    for diag in diags {
         term::emit_to_write_style(&mut writer.lock(), &config, &file, diag).unwrap();
     }
+}
+
+fn main() -> std::io::Result<()> {
+    let cli = Cli::parse();
+
+    let source = std::fs::read_to_string(&cli.path)?;
+    let mut diags = vec![];
+    let cst = Parser::new(&source, &mut diags).parse(&mut diags);
+    print_cst(&cst, cli.hide_skip);
+    report_diagnostics(&cli.path, &source, &diags);
+
     Ok(())
 }

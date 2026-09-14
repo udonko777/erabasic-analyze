@@ -102,14 +102,15 @@ argument_type^:
 | ArgumentString
 ;
 
-function_body: (?t inner_definition)* [end_function];
+function_body: (?t inner_definition)*;
 
 inner_definition:
   pre_processor
+| return_statement
 | line_termination
 ;
 
-end_function:
+return_statement:
   'RETURN' expression line_termination
 | 'RETURNF' expression line_termination
 | 'RETURNFORM' expression line_termination
