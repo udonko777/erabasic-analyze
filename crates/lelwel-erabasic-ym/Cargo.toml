@@ -7,7 +7,6 @@ license = "MIT OR Apache-2.0"
 [dependencies]
 logos = "0.16"
 codespan-reporting = "0.13"
-clap = { version = "4", features = ["derive"] }
 
 [build-dependencies]
 lelwel = "0.10"

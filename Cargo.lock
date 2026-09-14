@@ -152,6 +152,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "dump"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "codespan-reporting",
+ "lelwel-erabasic-ym",
+]
+
+[[package]]
 name = "encode_unicode"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -244,7 +253,6 @@ dependencies = [
 name = "lelwel-erabasic-ym"
 version = "0.1.0"
 dependencies = [
- "clap",
  "codespan-reporting",
  "insta",
  "lelwel",

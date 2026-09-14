@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/lelwel-erabasic-ym"]
+members = ["crates/lelwel-erabasic-ym", "crates/dump"]
 
 [profile.dev.package]
 insta.opt-level = 3
