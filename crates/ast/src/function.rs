@@ -8,7 +8,7 @@ use crate::pre_processor::PreProcessor;
 ast_node!(Function, Rule::Function);
 ast_node!(FunctionBody, Rule::FunctionBody);
 ast_node!(InnerDefinition, Rule::InnerDefinition);
-ast_node!(EndFunction, Rule::EndFunction);
+ast_node!(ReturnStatement, Rule::ReturnStatement);
 ast_node!(LineTermination, Rule::LineTermination);
 
 impl<'t> Function<'t> {
@@ -78,8 +78,14 @@ impl<'t> FunctionBody<'t> {
         self.children()
     }
 
-    pub fn end_function(&self) -> Option<EndFunction<'t>> {
-        self.child()
+    /// The function's `RETURN`/`RETURNF`/`RETURNFORM` statement, if any.
+    /// Nested under an `inner_definition`, so this searches the body's
+    /// children rather than taking the first direct child.
+    pub fn end_function(&self) -> Option<ReturnStatement<'t>> {
+        self.inner_definitions().find_map(|def| match def.kind()? {
+            InnerDefinitionKind::ReturnStatement(ret) => Some(ret),
+            _ => None,
+        })
     }
 }
 
@@ -92,6 +98,7 @@ impl<'t> InnerDefinition<'t> {
 #[derive(Debug, Clone, Copy)]
 pub enum InnerDefinitionKind<'t> {
     PreProcessor(PreProcessor<'t>),
+    ReturnStatement(ReturnStatement<'t>),
     LineTermination(LineTermination<'t>),
 }
 
@@ -99,6 +106,7 @@ impl<'t> InnerDefinitionKind<'t> {
     fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
         PreProcessor::cast(node, cst)
             .map(Self::PreProcessor)
+            .or_else(|| ReturnStatement::cast(node, cst).map(Self::ReturnStatement))
             .or_else(|| LineTermination::cast(node, cst).map(Self::LineTermination))
     }
 }
@@ -110,7 +118,7 @@ pub enum EndFunctionKeyword {
     ReturnForm,
 }
 
-impl<'t> EndFunction<'t> {
+impl<'t> ReturnStatement<'t> {
     pub fn keyword(&self) -> Option<EndFunctionKeyword> {
         let first = non_trivia_children(self.cst(), self.syntax()).next()?;
         if self.cst().match_token(first, Token::Return).is_some() {

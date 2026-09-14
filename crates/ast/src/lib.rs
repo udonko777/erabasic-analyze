@@ -17,8 +17,8 @@ pub use expression::{
 };
 pub use file::{Definition, File};
 pub use function::{
-    Argument, EndFunction, EndFunctionKeyword, Function, FunctionBody, InnerDefinition,
-    InnerDefinitionKind, LineTermination,
+    Argument, EndFunctionKeyword, Function, FunctionBody, InnerDefinition,
+    InnerDefinitionKind, LineTermination, ReturnStatement,
 };
 pub use node::{AstNode, ErrorNode};
 pub use pre_processor::{

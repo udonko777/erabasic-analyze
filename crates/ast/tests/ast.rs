@@ -104,10 +104,14 @@ fn function_bodies_survive_unrecognized_statements() {
     let body = expr_func.body().unwrap();
     assert_eq!(body.errors().count(), 0);
     let inner: Vec<_> = body.inner_definitions().collect();
-    assert_eq!(inner.len(), 1);
+    assert_eq!(inner.len(), 2);
     assert!(matches!(
         inner[0].kind(),
         Some(ast::InnerDefinitionKind::PreProcessor(_))
+    ));
+    assert!(matches!(
+        inner[1].kind(),
+        Some(ast::InnerDefinitionKind::ReturnStatement(_))
     ));
 
     let end = body.end_function().unwrap();

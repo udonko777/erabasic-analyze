@@ -89,6 +89,17 @@ fn print_function_body(body: &ast::FunctionBody<'_>, indent: usize) {
     for inner in body.inner_definitions() {
         match inner.kind() {
             Some(InnerDefinitionKind::PreProcessor(pp)) => print_pre_processor(&pp, indent + 1),
+            Some(InnerDefinitionKind::ReturnStatement(ret)) => {
+                println!(
+                    "{}ReturnStatement {:?} [{:?}]",
+                    DEPTH.repeat(indent + 1),
+                    ret.keyword(),
+                    ret.span()
+                );
+                if let Some(e) = ret.expression() {
+                    print_expression(&e, indent + 2);
+                }
+            }
             Some(InnerDefinitionKind::LineTermination(lt)) => println!(
                 "{}LineTermination [{:?}]",
                 DEPTH.repeat(indent + 1),
@@ -108,17 +119,6 @@ fn print_function_body(body: &ast::FunctionBody<'_>, indent: usize) {
             err.text(),
             err.span()
         );
-    }
-    if let Some(end) = body.end_function() {
-        println!(
-            "{}EndFunction {:?} [{:?}]",
-            DEPTH.repeat(indent + 1),
-            end.keyword(),
-            end.span()
-        );
-        if let Some(e) = end.expression() {
-            print_expression(&e, indent + 2);
-        }
     }
 }
 
