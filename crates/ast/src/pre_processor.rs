@@ -79,12 +79,11 @@ impl<'t> PreProcessorKind<'t> {
 
 impl<'t> DimNumeric<'t> {
     pub fn storage_specifiers(&self) -> impl Iterator<Item = StorageSpecifier<'t>> + 't {
-        let cst = self.cst();
-        non_trivia_children(cst, self.syntax()).filter_map(move |n| StorageSpecifier::cast(n, cst))
+        self.children()
     }
 
     pub fn name(&self) -> Option<PreProcessorArguments<'t>> {
-        non_trivia_children(self.cst(), self.syntax()).find_map(|n| PreProcessorArguments::cast(n, self.cst()))
+        self.child()
     }
 
     pub fn initializer(&self) -> Option<Expression<'t>> {
@@ -92,18 +91,17 @@ impl<'t> DimNumeric<'t> {
     }
 
     pub fn line_termination(&self) -> Option<LineTermination<'t>> {
-        non_trivia_children(self.cst(), self.syntax()).find_map(|n| LineTermination::cast(n, self.cst()))
+        self.child()
     }
 }
 
 impl<'t> DimString<'t> {
     pub fn storage_specifiers(&self) -> impl Iterator<Item = StorageSpecifier<'t>> + 't {
-        let cst = self.cst();
-        non_trivia_children(cst, self.syntax()).filter_map(move |n| StorageSpecifier::cast(n, cst))
+        self.children()
     }
 
     pub fn name(&self) -> Option<PreProcessorArguments<'t>> {
-        non_trivia_children(self.cst(), self.syntax()).find_map(|n| PreProcessorArguments::cast(n, self.cst()))
+        self.child()
     }
 
     pub fn initializer(&self) -> Option<Expression<'t>> {
@@ -111,7 +109,7 @@ impl<'t> DimString<'t> {
     }
 
     pub fn line_termination(&self) -> Option<LineTermination<'t>> {
-        non_trivia_children(self.cst(), self.syntax()).find_map(|n| LineTermination::cast(n, self.cst()))
+        self.child()
     }
 }
 
@@ -141,7 +139,7 @@ impl<'t> EventModifierLine<'t> {
     }
 
     pub fn argument(&self) -> Option<PreProcessorArguments<'t>> {
-        non_trivia_children(self.cst(), self.syntax()).find_map(|n| PreProcessorArguments::cast(n, self.cst()))
+        self.child()
     }
 }
 

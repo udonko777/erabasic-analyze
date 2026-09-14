@@ -41,7 +41,7 @@ impl<'t> Function<'t> {
     }
 
     pub fn body(&self) -> Option<FunctionBody<'t>> {
-        non_trivia_children(self.cst(), self.syntax()).find_map(|n| FunctionBody::cast(n, self.cst()))
+        self.child()
     }
 }
 
@@ -67,8 +67,7 @@ impl<'t> Argument<'t> {
 
 impl<'t> FunctionBody<'t> {
     pub fn inner_definitions(&self) -> impl Iterator<Item = InnerDefinition<'t>> + 't {
-        let cst = self.cst();
-        non_trivia_children(cst, self.syntax()).filter_map(move |n| InnerDefinition::cast(n, cst))
+        self.children()
     }
 
     /// `Rule::Error` nodes recovered directly inside the body — e.g. an
@@ -76,12 +75,11 @@ impl<'t> FunctionBody<'t> {
     /// exists yet. Exposed separately from `inner_definitions` so callers
     /// can tell "understood" content apart from "recovered but opaque".
     pub fn errors(&self) -> impl Iterator<Item = ErrorNode<'t>> + 't {
-        let cst = self.cst();
-        non_trivia_children(cst, self.syntax()).filter_map(move |n| ErrorNode::cast(n, cst))
+        self.children()
     }
 
     pub fn end_function(&self) -> Option<EndFunction<'t>> {
-        non_trivia_children(self.cst(), self.syntax()).find_map(|n| EndFunction::cast(n, self.cst()))
+        self.child()
     }
 }
 
@@ -131,7 +129,7 @@ impl<'t> EndFunction<'t> {
     }
 
     pub fn line_termination(&self) -> Option<LineTermination<'t>> {
-        non_trivia_children(self.cst(), self.syntax()).find_map(|n| LineTermination::cast(n, self.cst()))
+        self.child()
     }
 }
 

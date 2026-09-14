@@ -19,6 +19,17 @@ pub trait AstNode<'t>: Sized {
     fn text(&self) -> &'t str {
         &self.cst().source()[self.span()]
     }
+
+    /// The first child castable to `T`, in document order, skipping trivia.
+    fn child<T: AstNode<'t>>(&self) -> Option<T> {
+        non_trivia_children(self.cst(), self.syntax()).find_map(|n| T::cast(n, self.cst()))
+    }
+
+    /// All children castable to `T`, in document order, skipping trivia.
+    fn children<T: AstNode<'t>>(&self) -> impl Iterator<Item = T> + 't {
+        let cst = self.cst();
+        non_trivia_children(cst, self.syntax()).filter_map(move |n| T::cast(n, cst))
+    }
 }
 
 fn is_trivia_token(token: Token) -> bool {
