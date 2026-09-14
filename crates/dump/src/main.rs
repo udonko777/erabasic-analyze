@@ -1,17 +1,31 @@
+mod ast_tree;
+
 use lelwel_erabasic_ym::lexer::Token;
 use lelwel_erabasic_ym::parser::*;
-
 
 use clap::Parser as _;
 use codespan_reporting::files::SimpleFile;
 use codespan_reporting::term::termcolor::{ColorChoice, StandardStream};
 use codespan_reporting::term::{self, Config};
 
-/// Parses an erabasic script and prints its concrete syntax tree.
+/// Which tree to print.
+#[derive(Clone, Copy, Debug, clap::ValueEnum)]
+enum TreeKind {
+    /// The raw concrete syntax tree.
+    Cst,
+    /// The typed AST.
+    Ast,
+}
+
+/// Parses an erabasic script and prints its concrete syntax tree or typed AST.
 #[derive(clap::Parser)]
 struct Cli {
     /// Path to the erabasic source file
     path: String,
+
+    /// Which tree to print
+    #[arg(long, value_enum, default_value = "cst")]
+    tree: TreeKind,
 
     /// Hide whitespace/skip tokens in the CST output
     #[arg(long)]
@@ -57,7 +71,10 @@ fn main() -> std::io::Result<()> {
     let source = std::fs::read_to_string(&cli.path)?;
     let mut diags = vec![];
     let cst = Parser::new(&source, &mut diags).parse(&mut diags);
-    print_cst(&cst, cli.hide_skip);
+    match cli.tree {
+        TreeKind::Cst => print_cst(&cst, cli.hide_skip),
+        TreeKind::Ast => ast_tree::print(&cst),
+    }
     report_diagnostics(&cli.path, &source, &diags);
 
     Ok(())
