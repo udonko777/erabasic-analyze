@@ -103,6 +103,26 @@ pub enum Token {
     Eq,
     #[token("'=")]
     SQuoteEq,
+    #[token("+=")]
+    PlusEq,
+    #[token("-=")]
+    MinusEq,
+    #[token("*=")]
+    StarEq,
+    #[token("/=")]
+    SlashEq,
+    #[token("%=")]
+    PercentEq,
+    #[token("<<=")]
+    LtLtEq,
+    #[token(">>=")]
+    GtGtEq,
+    #[token("&=")]
+    AndEq,
+    #[token("|=")]
+    PipeEq,
+    #[token("^=")]
+    HatEq,
     #[token(",")]
     Comma,
     #[token("++")]

@@ -4,25 +4,25 @@ expression: render(&source)
 input_file: crates/lelwel-erabasic-ym/tests/fixtures/functions/function.erb
 ---
 file [0..155]
-    function [0..42]
+    function [0..18]
         At "@" [0..1]
         Identifier "SYSTEM_TITLE" [1..13]
         LineTerminator "\n" [13..14]
         Whitespace "    " [14..18]
-        function_body [18..42]
-            error [18..39]
-                Identifier "PRINTL" [18..24]
-                Whitespace " " [24..25]
-                Identifier "EraBasic" [25..33]
-                Whitespace " " [33..34]
-                Identifier "ready" [34..39]
-            Error "." [39..40]
-            inner_definition [40..41]
-                line_termination [40..41]
-                    LineTerminator "\n" [40..41]
-            inner_definition [41..42]
-                line_termination [41..42]
-                    LineTerminator "\n" [41..42]
+        function_body [18..18]
+    assignment_statement [18..24]
+        Identifier "PRINTL" [18..24]
+    Whitespace " " [24..25]
+    assignment_statement [25..33]
+        Identifier "EraBasic" [25..33]
+    Whitespace " " [33..34]
+    assignment_statement [34..39]
+        Identifier "ready" [34..39]
+    Error "." [39..40]
+    line_termination [40..41]
+        LineTerminator "\n" [40..41]
+    line_termination [41..42]
+        LineTerminator "\n" [41..42]
     function [42..77]
         At "@" [42..43]
         Identifier "my_func" [43..50]
@@ -85,8 +85,22 @@ error: invalid token
 2 │     PRINTL EraBasic ready.
   │                          ^
 
-error: invalid syntax, expected one of: <argument>, <argument string>, '@', <binary literal>, <comment>, ';#;', <decimal literal>, '#DIM', '#DIMS', <end of file>, '!', <exponent integer literal>, '#DEFINE', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSSIZE', '#LOCALSIZE', '#ONLY', '#PRI', '#SINGLE', <hex literal>, '(', <lineTerminator>, '[ELSE]', '[ELSEIF', '[ENDIF]', '[IF', '[SKIPEND]', '[SKIPSTART]', '-', ';!;', '+', 'RETURN', 'RETURNF', 'RETURNFORM', <power of two literal>, <string literal>, '~'
-  ┌─ fixture.erb:2:5
+error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
+  ┌─ fixture.erb:2:12
   │
 2 │     PRINTL EraBasic ready.
-  │     ^^^^^^
+  │            ^^^^^^^^
+
+error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
+  ┌─ fixture.erb:2:21
+  │
+2 │     PRINTL EraBasic ready.
+  │                     ^^^^^
+
+error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
+  ┌─ fixture.erb:2:27
+  │  
+2 │       PRINTL EraBasic ready.
+  │ ╭──────────────────────────^
+3 │ │ 
+  │ ╰^

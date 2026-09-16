@@ -3,7 +3,8 @@ token DecimalConst='<decimal literal>' HexConst='<hex literal>' BinaryConst='<bi
       ScaledPowerOfTwoConst='<power of two literal>'
       ExponentIntegerConst='<exponent integer literal>';
 token StringConst='<string literal>';
-token Eq='=' SQuoteEq='<single quote equal>' Comma=',';
+token Eq='=' SQuoteEq='<single quote equal>' PlusEq='+=' MinusEq='-=' StarEq='*=' SlashEq='/='
+      PercentEq='%=' LtLtEq='<<=' GtGtEq='>>=' AndEq='&=' PipeEq='|=' HatEq='^=' Comma=',';
 token PlusPlus='++' MinusMinus='--' Excl='!' Tilde='~' Star='*' Slash='/' Percent='%' Plus='+'
       Minus='-' LtLt='<<' GtGt='>>' Lt='<' Gt='>' Leq='<=' Geq='>=' EqEq='==' Neq='!=' And='&'
       Pipe='|' Hat='^' AndAnd='&&' PipePipe='||' HatHat='^^' ExclAnd='!&' ExclPipe='!|' Quest='?'
@@ -31,9 +32,8 @@ file: definition*;
 
 definition^:
   pre_processor
-  // | statement
+| statement
 | function
-| expression line_termination
 | line_termination
 ;
 
@@ -89,6 +89,26 @@ pre_processor_special_comment:
   ';!;'
 | ';#;'
 ;
+
+statement^: assignment_statement; //and more
+
+assignment_statement: Identifier assignment_operator expression;
+
+assignment_operator^:
+  '='
+| SQuoteEq
+| StarEq
+| SlashEq
+| PercentEq
+| PlusEq
+| MinusEq
+| LtLtEq
+| GtGtEq
+| AndEq
+| PipeEq
+| HatEq
+;
+
 
 function: '@' Identifier [arguments] LineTerminator function_body;
 
