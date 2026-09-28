@@ -112,9 +112,12 @@ assignment_operator^:
 
 function: '@' Identifier [arguments] LineTerminator function_body;
 
+// The first argument must be preceded by a comma (or wrapped in parentheses):
+//   OK: `@func, ARG:1`, `@func(ARG:1)`
+//   NG: `@func ARG:1`
 arguments^:
   (',' argument_type ['=' expression])+
-| LPar argument_type ['=' expression] (argument_type ['=' expression] ',')* RPar
+| LPar argument_type ['=' expression] (',' argument_type ['=' expression])* RPar
 ;
 
 argument_type^:
