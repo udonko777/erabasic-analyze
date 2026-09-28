@@ -1,7 +1,7 @@
 ---
-source: tests/snapshot.rs
+source: crates/lelwel-erabasic-ym/tests/snapshot.rs
 expression: render(&source)
-input_file: tests/fixtures/preprocessor/flags.erb
+input_file: crates/lelwel-erabasic-ym/tests/fixtures/preprocessor/flags.erb
 ---
 file [0..107]
     pre_processor [0..8]
@@ -47,7 +47,7 @@ file [0..107]
                 LineTerminator "\n" [77..78]
     pre_processor [78..90]
         pre_processor_attribute [78..90]
-            HashLOCALS2IZE "#LOCALSSIZE" [78..89]
+            HashLOCALSSIZE "#LOCALSSIZE" [78..89]
             line_termination [89..90]
                 LineTerminator "\n" [89..90]
     pre_processor [90..107]

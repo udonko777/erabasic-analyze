@@ -208,7 +208,7 @@ pub enum Token {
     #[token("#LOCALSIZE")]
     HashLOCALSIZE,
     #[token("#LOCALSSIZE")]
-    HashLOCALS2IZE,
+    HashLOCALSSIZE,
     #[token("#DEFINE")]
     HashDEFINE,
     #[token("SAVEDATA")]

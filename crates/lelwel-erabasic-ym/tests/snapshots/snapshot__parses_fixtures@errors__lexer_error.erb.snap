@@ -16,7 +16,7 @@ file [0..6]
         function_body [6..6]
 
 --- diagnostics ---
-error: invalid syntax, expected one of: '@', <comment>, ';#;', '#DIM', '#DIMS', <end of file>, '#DEFINE', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSSIZE', '#LOCALSIZE', '#ONLY', '#PRI', '#SINGLE', <identifier>, <lineTerminator>, '[IF', '[SKIPSTART]', ';!;'
+error: invalid syntax, expected one of: '@', <comment>, ';#;', '#DIM', '#DIMS', <end of file>, '#DEFINE', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSIZE', '#LOCALSSIZE', '#ONLY', '#PRI', '#SINGLE', <identifier>, <lineTerminator>, '[IF', '[SKIPSTART]', ';!;'
   ┌─ fixture.erb:1:1
   │
 1 │ 1 @ 2
