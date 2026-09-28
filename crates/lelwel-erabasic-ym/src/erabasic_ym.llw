@@ -48,12 +48,12 @@ pre_processor_attribute:
   '#DIM' storage_specifier* [pre_processor_arguments ['=' expression]] line_termination @dim_numeric
 | '#DIMS' storage_specifier* [pre_processor_arguments [SQuoteEq expression]] line_termination
   @dim_string
-| event_modifiers [pre_processor_arguments] line_termination
+| event_modifier [pre_processor_arguments] line_termination
 ;
 
 pre_processor_arguments: Identifier;
 
-event_modifiers^:
+event_modifier^:
   '#SINGLE'
 | '#PRI'
 | '#LATER'
