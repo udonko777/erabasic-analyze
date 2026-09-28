@@ -65,7 +65,7 @@ event_modifier^:
 | '#DEFINE'
 ;
 
-storage_specifier:
+storage_specifier^:
   'SAVEDATA'
 | 'CHARADATA'
 | 'GLOBAL'
