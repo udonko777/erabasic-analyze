@@ -1,3 +1,4 @@
+token RawStringCommand='<Raw String Command>' RawString='<Raw String>';
 token Identifier='<identifier>';
 token DecimalConst='<decimal literal>' HexConst='<hex literal>' BinaryConst='<binary literal>'
       ScaledPowerOfTwoConst='<power of two literal>'
@@ -90,7 +91,10 @@ pre_processor_special_comment:
 | ';#;'
 ;
 
-statement^: assignment_statement; //and more
+statement^: 
+  assignment_statement
+| command_unquoted_string
+; //and more
 
 assignment_statement: Identifier assignment_operator expression;
 
@@ -109,6 +113,8 @@ assignment_operator^:
 | HatEq
 ;
 
+// RawString consumes `;` literally, so no line comment here
+command_unquoted_string: RawStringCommand RawString LineTerminator;
 
 function: '@' Identifier [arguments] LineTerminator function_body;
 
@@ -129,6 +135,7 @@ function_body: (?t inner_definition)*;
 
 inner_definition:
   pre_processor
+| statement
 | return_statement
 | line_termination
 ;

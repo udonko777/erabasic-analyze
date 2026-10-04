@@ -1,3 +1,5 @@
+use std::ops::Range;
+
 use super::parser::{Diagnostic, Span};
 use codespan_reporting::diagnostic::Label;
 use logos::{Lexer, Logos};
@@ -73,6 +75,9 @@ fn lex_comment(lexer: &mut Lexer<'_, Token>) -> Result<(), LexerError> {
 #[logos(error = LexerError)]
 pub enum Token {
     EOF,
+    #[regex( r"(PRINTSINGLE[KD]?|PRINTPLAIN|PRINTL?C[KD]?|PRINT[KD]?[LW]?|DATA|CUSTOMDRAWLINE|SETCOLORBYNAME|SETBGCOLORBYNAME|STRLENU?|ESCAPE|DEBUGPRINTL?)")]
+    RawStringCommand,
+    RawString,
     #[token(";!;")]
     NotCommentMarker,
     #[token(";#;")]
@@ -258,23 +263,84 @@ pub enum Token {
     Error,
 }
 
+fn is_inline_ws(c: char) -> bool {
+    // Excludes full-width space (U+3000)
+    matches!(c, ' ' | '\t' | '\x0C' | '\u{00A0}')
+}
+
+#[derive(Default, Debug)]
+struct TokenSink {
+    tokens: Vec<Token>,
+    spans: Vec<Range<usize>>,
+}
+
+impl TokenSink {
+    fn push(&mut self, token: Token, span: Range<usize>) {
+        self.tokens.push(token);
+        self.spans.push(span);
+    }
+}
+
+/// Tokenizes the tail of a raw-string command line.
+///
+/// Everything after the command up to the end of the line is raw text and is
+/// not tokenized further. Only a *single* leading inline whitespace character
+/// is split off as the separator (`Token::Whitespace`); any further whitespace
+/// is part of the string and stays in `Token::RawString`.
+///
+/// ```text
+/// PRINT␣␣foo   →  RawStringCommand, Whitespace("␣"), RawString("␣foo")
+/// PRINT␣foo   →  RawStringCommand, Whitespace("␣"), RawString("foo")
+/// PRINT      →  RawStringCommand
+/// ```
+///
+/// # Arguments
+///
+/// * `out` - Sink that receives the produced tokens and their spans.
+/// * `line` - Text from immediately after the `RawStringCommand` token up to
+///   (but not including) the line terminator.
+/// * `start` - Absolute byte offset of `line` within the source.
+fn push_raw_string_tail(out: &mut TokenSink, line: &str, start: usize) {
+    let ws_len = line
+        .chars()
+        .next()
+        .filter(|&c| is_inline_ws(c))
+        .map_or(0, char::len_utf8);
+    let body_start = start + ws_len;
+
+    if ws_len > 0 {
+        out.push(Token::Whitespace, start..body_start);
+    }
+    if ws_len < line.len() {
+        out.push(Token::RawString, body_start..start + line.len());
+    }
+}
+
 // TODO: extend tokenization (e.g. check for mismatched parentheses)
 pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic>) -> (Vec<Token>, Vec<Span>) {
-    let lexer = Token::lexer(source);
-    let mut tokens = vec![];
-    let mut spans = vec![];
+    let mut lexer = Token::lexer(source);
+    let mut out = TokenSink::default();
+    while let Some(result) = lexer.next() {
+        let span = lexer.span();
 
-    for (token, span) in lexer.spanned() {
-        match token {
+        match result {
+            Ok(Token::RawStringCommand) => {
+                let start = span.end;
+                out.push(Token::RawStringCommand, span);
+
+                let rest = lexer.remainder();
+                let line_len = rest.find(['\r', '\n']).unwrap_or(rest.len());
+                push_raw_string_tail(&mut out, &rest[..line_len], start);
+                lexer.bump(line_len);
+            }
             Ok(token) => {
-                tokens.push(token);
+                out.push(token, span);
             }
             Err(err) => {
                 diags.push(err.into_diagnostic(span.clone()));
-                tokens.push(Token::Error);
+                out.push(Token::Error, span);
             }
         }
-        spans.push(span);
     }
 
     // lelwel does not allow EOF to be referenced from within the grammar, but
@@ -282,11 +348,10 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic>) -> (Vec<Token>, Vec<S
     // terminated. If the source does not already end with a LineTerminator,
     // synthesize one right before the implicit EOF so `line_termination` can
     // still match at the end of input.
-    if tokens.last() != Some(&Token::LineTerminator) {
+    if out.tokens.last() != Some(&Token::LineTerminator) {
         let end = source.len();
-        tokens.push(Token::LineTerminator);
-        spans.push(end..end);
+        out.push(Token::LineTerminator, end..end);
     }
 
-    (tokens, spans)
+    (out.tokens, out.spans)
 }

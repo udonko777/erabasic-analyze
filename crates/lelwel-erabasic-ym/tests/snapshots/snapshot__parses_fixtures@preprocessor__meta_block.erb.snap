@@ -15,18 +15,10 @@ file [0..249]
             line_termination [11..12]
                 LineTerminator "\n" [11..12]
             Whitespace "    " [12..16]
-            assignment_statement [16..22]
-                Identifier "PRINTL" [16..22]
-            Whitespace " " [22..23]
-            assignment_statement [23..27]
-                Identifier "HOGE" [23..27]
-            Whitespace " " [27..28]
-            assignment_statement [28..30]
-                Identifier "is" [28..30]
-            Whitespace " " [30..31]
-            assignment_statement [31..38]
-                Identifier "defined" [31..38]
-            line_termination [38..39]
+            command_unquoted_string [16..39]
+                RawStringCommand "PRINTL" [16..22]
+                Whitespace " " [22..23]
+                RawString "HOGE is defined" [23..38]
                 LineTerminator "\n" [38..39]
             meta_else_if [39..52]
                 MetaElseIf "[ELSEIF" [39..46]
@@ -37,64 +29,26 @@ file [0..249]
             line_termination [54..55]
                 LineTerminator "\n" [54..55]
             Whitespace "    " [55..59]
-            assignment_statement [59..65]
-                Identifier "PRINTL" [59..65]
-            Whitespace " " [65..66]
-            assignment_statement [66..70]
-                Identifier "HOGE" [66..70]
-            Whitespace " " [70..71]
-            assignment_statement [71..73]
-                Identifier "is" [71..73]
-            Whitespace " " [73..74]
-            assignment_statement [74..77]
-                Identifier "not" [74..77]
-            Whitespace " " [77..78]
-            assignment_statement [78..85]
-                Identifier "defined" [78..85]
-            line_termination [85..86]
+            command_unquoted_string [59..86]
+                RawStringCommand "PRINTL" [59..65]
+                Whitespace " " [65..66]
+                RawString "HOGE is not defined" [66..85]
                 LineTerminator "\n" [85..86]
             Whitespace "    " [86..90]
-            assignment_statement [90..96]
-                Identifier "PRINTL" [90..96]
-            Whitespace " " [96..97]
-            assignment_statement [97..101]
-                Identifier "PUYO" [97..101]
-            Whitespace " " [101..102]
-            assignment_statement [102..104]
-                Identifier "is" [102..104]
-            Whitespace " " [104..105]
-            assignment_statement [105..111]
-                Identifier "defind" [105..111]
-            Whitespace "  " [111..113]
-            line_termination [113..114]
+            command_unquoted_string [90..114]
+                RawStringCommand "PRINTL" [90..96]
+                Whitespace " " [96..97]
+                RawString "PUYO is defind  " [97..113]
                 LineTerminator "\n" [113..114]
             MetaElse "[ELSE]" [114..120]
             Whitespace "  " [120..122]
             line_termination [122..123]
                 LineTerminator "\n" [122..123]
             Whitespace "    " [123..127]
-            assignment_statement [127..133]
-                Identifier "PRINTL" [127..133]
-            Whitespace " " [133..134]
-            assignment_statement [134..141]
-                Identifier "Neither" [134..141]
-            Whitespace " " [141..142]
-            assignment_statement [142..146]
-                Identifier "HOGE" [142..146]
-            Whitespace " " [146..147]
-            assignment_statement [147..150]
-                Identifier "nor" [147..150]
-            Whitespace " " [150..151]
-            assignment_statement [151..155]
-                Identifier "PUYO" [151..155]
-            Whitespace " " [155..156]
-            assignment_statement [156..158]
-                Identifier "is" [156..158]
-            Whitespace " " [158..159]
-            assignment_statement [159..166]
-                Identifier "defined" [159..166]
-            Error "." [166..167]
-            line_termination [167..168]
+            command_unquoted_string [127..168]
+                RawStringCommand "PRINTL" [127..133]
+                Whitespace " " [133..134]
+                RawString "Neither HOGE nor PUYO is defined." [134..167]
                 LineTerminator "\n" [167..168]
             MetaEndIf "[ENDIF]" [168..175]
     line_termination [175..176]
@@ -127,138 +81,3 @@ file [0..249]
             MetaSkipEnd "[SKIPEND]" [240..249]
     line_termination [249..249]
         LineTerminator "" [249..249]
-
---- diagnostics ---
-error: invalid token
-  ┌─ fixture.erb:7:44
-  │
-7 │     PRINTL Neither HOGE nor PUYO is defined.
-  │                                            ^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:2:12
-  │
-2 │     PRINTL HOGE is defined
-  │            ^^^^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:2:17
-  │
-2 │     PRINTL HOGE is defined
-  │                 ^^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:2:20
-  │
-2 │     PRINTL HOGE is defined
-  │                    ^^^^^^^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:2:27
-  │  
-2 │       PRINTL HOGE is defined
-  │ ╭──────────────────────────^
-3 │ │ [ELSEIF PUYO]  
-  │ ╰^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:4:12
-  │
-4 │     PRINTL HOGE is not defined
-  │            ^^^^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:4:17
-  │
-4 │     PRINTL HOGE is not defined
-  │                 ^^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:4:20
-  │
-4 │     PRINTL HOGE is not defined
-  │                    ^^^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:4:24
-  │
-4 │     PRINTL HOGE is not defined
-  │                        ^^^^^^^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:4:31
-  │  
-4 │       PRINTL HOGE is not defined
-  │ ╭──────────────────────────────^
-5 │ │     PRINTL PUYO is defind  
-  │ ╰^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:5:12
-  │
-5 │     PRINTL PUYO is defind  
-  │            ^^^^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:5:17
-  │
-5 │     PRINTL PUYO is defind  
-  │                 ^^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:5:20
-  │
-5 │     PRINTL PUYO is defind  
-  │                    ^^^^^^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:5:28
-  │  
-5 │       PRINTL PUYO is defind  
-  │ ╭───────────────────────────^
-6 │ │ [ELSE]  
-  │ ╰^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:7:12
-  │
-7 │     PRINTL Neither HOGE nor PUYO is defined.
-  │            ^^^^^^^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:7:20
-  │
-7 │     PRINTL Neither HOGE nor PUYO is defined.
-  │                    ^^^^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:7:25
-  │
-7 │     PRINTL Neither HOGE nor PUYO is defined.
-  │                         ^^^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:7:29
-  │
-7 │     PRINTL Neither HOGE nor PUYO is defined.
-  │                             ^^^^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:7:34
-  │
-7 │     PRINTL Neither HOGE nor PUYO is defined.
-  │                                  ^^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:7:37
-  │
-7 │     PRINTL Neither HOGE nor PUYO is defined.
-  │                                     ^^^^^^^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:7:45
-  │  
-7 │       PRINTL Neither HOGE nor PUYO is defined.
-  │ ╭────────────────────────────────────────────^
-8 │ │ [ENDIF]
-  │ ╰^

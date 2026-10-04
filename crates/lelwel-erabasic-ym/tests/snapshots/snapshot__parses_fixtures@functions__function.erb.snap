@@ -4,25 +4,21 @@ expression: render(&source)
 input_file: crates/lelwel-erabasic-ym/tests/fixtures/functions/function.erb
 ---
 file [0..179]
-    function [0..18]
+    function [0..42]
         At "@" [0..1]
         Identifier "SYSTEM_TITLE" [1..13]
         LineTerminator "\n" [13..14]
         Whitespace "    " [14..18]
-        function_body [18..18]
-    assignment_statement [18..24]
-        Identifier "PRINTL" [18..24]
-    Whitespace " " [24..25]
-    assignment_statement [25..33]
-        Identifier "EraBasic" [25..33]
-    Whitespace " " [33..34]
-    assignment_statement [34..39]
-        Identifier "ready" [34..39]
-    Error "." [39..40]
-    line_termination [40..41]
-        LineTerminator "\n" [40..41]
-    line_termination [41..42]
-        LineTerminator "\n" [41..42]
+        function_body [18..42]
+            inner_definition [18..41]
+                command_unquoted_string [18..41]
+                    RawStringCommand "PRINTL" [18..24]
+                    Whitespace " " [24..25]
+                    RawString "EraBasic ready." [25..40]
+                    LineTerminator "\n" [40..41]
+            inner_definition [41..42]
+                line_termination [41..42]
+                    LineTerminator "\n" [41..42]
     function [42..101]
         At "@" [42..43]
         Identifier "my_func_with_parentheses" [43..67]
@@ -79,30 +75,3 @@ file [0..179]
                         Argument "ARG:0" [174..179]
                     line_termination [179..179]
                         LineTerminator "" [179..179]
-
---- diagnostics ---
-error: invalid token
-  ┌─ fixture.erb:2:26
-  │
-2 │     PRINTL EraBasic ready.
-  │                          ^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:2:12
-  │
-2 │     PRINTL EraBasic ready.
-  │            ^^^^^^^^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:2:21
-  │
-2 │     PRINTL EraBasic ready.
-  │                     ^^^^^
-
-error: invalid syntax, expected one of: '&=', '=', '>>=', '^=', '<<=', '-=', '%=', '|=', '+=', <single quote equal>, '/=', '*='
-  ┌─ fixture.erb:2:27
-  │  
-2 │       PRINTL EraBasic ready.
-  │ ╭──────────────────────────^
-3 │ │ 
-  │ ╰^
