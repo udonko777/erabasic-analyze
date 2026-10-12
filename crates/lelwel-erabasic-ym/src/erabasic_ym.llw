@@ -150,11 +150,9 @@ inner_definition:
 | line_termination
 ;
 
-return_statement:
-  'RETURN' expression line_termination
-| 'RETURNF' expression line_termination
-| 'RETURNFORM' expression line_termination
-;
+return_statement: return_keyword expression line_termination;
+
+return_keyword^: 'RETURN' | 'RETURNF' | 'RETURNFORM';
 
 expression:
   ('+' | '-' | '!' | '~') expression @expression_unary
