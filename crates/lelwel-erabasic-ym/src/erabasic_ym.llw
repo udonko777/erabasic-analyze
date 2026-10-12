@@ -46,9 +46,10 @@ pre_processor:
 
 /* TODO */
 pre_processor_attribute:
-  '#DIM' storage_specifier* [pre_processor_arguments ['=' expression (',' expression)*]] line_termination @dim_numeric
-| '#DIMS' storage_specifier* [pre_processor_arguments [SQuoteEq expression(',' expression)*]] line_termination
-  @dim_string
+  '#DIM' storage_specifier* [pre_processor_arguments ['=' expression (',' expression)*]]
+  line_termination @dim_numeric
+| '#DIMS' storage_specifier* [pre_processor_arguments [SQuoteEq expression (',' expression)*]]
+  line_termination @dim_string
 | event_modifier [pre_processor_arguments] line_termination
 ;
 
@@ -78,13 +79,14 @@ storage_specifier^:
 
 pre_processor_block:
   MetaSkipStart definition* MetaSkipEnd
-| meta_if_def (?t definition)* (meta_else_if (?t definition)*)* [MetaElse (?t definition)*]
-  MetaEndIf
+| meta_if_def block_body (meta_else_if block_body)* [MetaElse block_body] MetaEndIf
 ;
 
 meta_if_def: MetaIfDef Identifier ']';
 
 meta_else_if: MetaElseIf Identifier ']';
+
+block_body^: (?t definition)*;
 
 pre_processor_special_comment:
   ';!;'
