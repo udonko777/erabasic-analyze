@@ -124,7 +124,7 @@ assignment_operator^:
 // RawString consumes `;` literally, so no line comment here
 command_unquoted_string: RawStringCommand RawString LineTerminator;
 
-function: '@' Identifier [arguments] LineTerminator function_body;
+function: '@' Identifier [arguments] line_termination function_body;
 
 // The first argument must be preceded by a comma (or wrapped in parentheses):
 //   OK: `@func, ARG:1`, `@func(ARG:1)`
