@@ -133,7 +133,7 @@ function: '@' Identifier [arguments] line_termination function_body;
 //   NG: `@func ARG:1`
 arguments^:
   (',' argument_type ['=' expression])+
-| LPar argument_type ['=' expression] (',' argument_type ['=' expression])* RPar
+| '(' argument_type ['=' expression] (',' argument_type ['=' expression])* ')'
 ;
 
 argument_type^:
