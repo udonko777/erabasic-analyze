@@ -32,10 +32,8 @@ start file;
 file: definition*;
 
 definition^:
-  pre_processor
-| statement
-| function
-| line_termination
+  function
+| inner_definition
 ;
 
 pre_processor:
@@ -144,7 +142,7 @@ argument_type^:
 
 function_body: (?t inner_definition)*;
 
-inner_definition:
+inner_definition^:
   pre_processor
 | statement
 | line_termination
