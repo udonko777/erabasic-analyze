@@ -96,6 +96,7 @@ pre_processor_special_comment:
 statement^:
   assignment_statement
 | command_unquoted_string
+| return_statement
 ; //and more
 
 assignment_statement: variable_access assignment_operator expression;
@@ -146,7 +147,6 @@ function_body: (?t inner_definition)*;
 inner_definition:
   pre_processor
 | statement
-| return_statement
 | line_termination
 ;
 
