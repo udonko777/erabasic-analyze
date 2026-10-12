@@ -120,11 +120,11 @@ function: '@' Identifier [arguments] line_termination function_body;
 //   OK: `@func, ARG:1`, `@func(ARG:1)`
 //   NG: `@func ARG:1`
 arguments^:
-  (',' argument_decl)+
-| '(' argument_decl (',' argument_decl)* ')'
+  (',' argument_declaration)+
+| '(' argument_declaration (',' argument_declaration)* ')'
 ;
 
-argument_decl: argument_type ['=' expression];
+argument_declaration: argument_type ['=' expression];
 
 argument_type^:
   Argument
