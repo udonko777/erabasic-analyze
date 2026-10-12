@@ -108,18 +108,7 @@ index_term:
 ;
 
 assignment_operator^:
-  '='
-| SQuoteEq
-| StarEq
-| SlashEq
-| PercentEq
-| PlusEq
-| MinusEq
-| LtLtEq
-| GtGtEq
-| AndEq
-| PipeEq
-| HatEq
+  '=' | SQuoteEq | '*=' | '/=' | '%=' | '+=' | '-=' | '<<=' | '>>=' | '&=' | '|=' | '^='
 ;
 
 // RawString consumes `;` literally, so no line comment here
