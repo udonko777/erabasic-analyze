@@ -9,7 +9,7 @@ token Eq='=' SQuoteEq='<single quote equal>' PlusEq='+=' MinusEq='-=' StarEq='*=
 token PlusPlus='++' MinusMinus='--' Excl='!' Tilde='~' Star='*' Slash='/' Percent='%' Plus='+'
       Minus='-' LtLt='<<' GtGt='>>' Lt='<' Gt='>' Leq='<=' Geq='>=' EqEq='==' Neq='!=' And='&'
       Pipe='|' Hat='^' AndAnd='&&' PipePipe='||' HatHat='^^' ExclAnd='!&' ExclPipe='!|' Quest='?'
-      Hash='#' LPar='(' RPar=')';
+      Hash='#' LPar='(' RPar=')' Colon=':';
 token At='@' Argument='<argument>' ArgumentString='<argument string>';
 token DimInteger='#DIM' DimString='#DIMS';
 token HashSINGLE='#SINGLE' HashPRI='#PRI' HashLATER='#LATER' HashONLY='#ONLY'
@@ -46,8 +46,8 @@ pre_processor:
 
 /* TODO */
 pre_processor_attribute:
-  '#DIM' storage_specifier* [pre_processor_arguments ['=' expression]] line_termination @dim_numeric
-| '#DIMS' storage_specifier* [pre_processor_arguments [SQuoteEq expression]] line_termination
+  '#DIM' storage_specifier* [pre_processor_arguments ['=' expression (',' expression)*]] line_termination @dim_numeric
+| '#DIMS' storage_specifier* [pre_processor_arguments [SQuoteEq expression(',' expression)*]] line_termination
   @dim_string
 | event_modifier [pre_processor_arguments] line_termination
 ;
@@ -91,12 +91,20 @@ pre_processor_special_comment:
 | ';#;'
 ;
 
-statement^: 
+statement^:
   assignment_statement
 | command_unquoted_string
 ; //and more
 
-assignment_statement: Identifier assignment_operator expression;
+assignment_statement: variable_access assignment_operator expression;
+
+variable_access: Identifier (':' index_term)*;
+
+index_term:
+  numeric_const
+| Identifier
+| '(' expression ')'
+;
 
 assignment_operator^:
   '='
@@ -159,6 +167,7 @@ expression:
 | numeric_const ^
 | StringConst
 | argument_type ^
+| variable_access
 | '(' expression ')' @expression_parenthesis
 ;
 

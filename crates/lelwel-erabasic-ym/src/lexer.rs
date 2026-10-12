@@ -188,6 +188,8 @@ pub enum Token {
     LPar,
     #[token(")")]
     RPar,
+    #[token(":")]
+    Colon,
     #[token("@")]
     At,
     #[regex(r"ARG\:[0-9]+")]

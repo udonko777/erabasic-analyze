@@ -18,7 +18,8 @@ file [0..48]
             line_termination [32..33]
                 LineTerminator "\n" [32..33]
     assignment_statement [33..37]
-        Identifier "a" [33..34]
+        variable_access [33..34]
+            Identifier "a" [33..34]
         Whitespace " " [34..35]
         SQuoteEq "'=" [35..37]
     Whitespace " " [37..38]
@@ -26,7 +27,8 @@ file [0..48]
     line_termination [39..40]
         LineTerminator "\n" [39..40]
     assignment_statement [40..44]
-        Identifier "a" [40..41]
+        variable_access [40..41]
+            Identifier "a" [40..41]
         Whitespace " " [41..42]
         SQuoteEq "'=" [42..44]
     Whitespace " " [44..45]
@@ -47,7 +49,7 @@ error: unterminated string
 3 │ a '= "\"
   │      ^^^
 
-error: invalid syntax, expected one of: <argument>, <argument string>, <binary literal>, <decimal literal>, '!', <exponent integer literal>, <hex literal>, '(', '-', '+', <power of two literal>, <string literal>, '~'
+error: invalid syntax, expected one of: <argument>, <argument string>, <binary literal>, <decimal literal>, '!', <exponent integer literal>, <hex literal>, <identifier>, '(', '-', '+', <power of two literal>, <string literal>, '~'
   ┌─ fixture.erb:2:7
   │  
 2 │   a '= "
@@ -55,7 +57,7 @@ error: invalid syntax, expected one of: <argument>, <argument string>, <binary l
 3 │ │ a '= "\"
   │ ╰^
 
-error: invalid syntax, expected one of: <argument>, <argument string>, <binary literal>, <decimal literal>, '!', <exponent integer literal>, <hex literal>, '(', '-', '+', <power of two literal>, <string literal>, '~'
+error: invalid syntax, expected one of: <argument>, <argument string>, <binary literal>, <decimal literal>, '!', <exponent integer literal>, <hex literal>, <identifier>, '(', '-', '+', <power of two literal>, <string literal>, '~'
   ┌─ fixture.erb:3:9
   │
 3 │ a '= "\"
