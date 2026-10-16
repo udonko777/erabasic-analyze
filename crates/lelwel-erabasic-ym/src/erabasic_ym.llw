@@ -92,15 +92,21 @@ pre_processor_special_comment:
 ;
 
 statement^:
-  assignment_statement
-| command_unquoted_string
+  command_unquoted_string
 | return_statement
+| identifier_statement
 ; //and more
 
-assignment_statement: variable_access assignment_operator expression;
+identifier_statement^:
+  <1 Identifier (
+    (':' index_term)* 1>variable_access assignment_operator expression 1>assignment_statement
+  | [expression (',' expression)*] line_termination 1>command_others
+  )
+;
 
-variable_access: Identifier (':' index_term)*;
-
+// Array access is a flat, colon-separated list: `ID(:INDEX)*`.
+// INDEX is a primary term and never an array access itself, so
+// `a:b:2` is `a[b][2]`, not `a[b[2]]`. 
 index_term:
   numeric_const
 | Identifier
@@ -156,7 +162,7 @@ expression:
 | numeric_const ^
 | StringConst
 | argument_type ^
-| variable_access
+| Identifier (':' index_term)* @variable_access
 | '(' expression ')' @expression_parenthesis
 ;
 
