@@ -250,6 +250,16 @@ pub enum Token {
     MetaEndIf,
     #[token("]")]
     RBrak,
+    #[token("SIF")]
+    SIf,
+    #[token("IF")]
+    If,
+    #[token("ELSEIF")]
+    ElseIf,
+    #[token("ELSE")]
+    Else,
+    #[token("ENDIF")]
+    EndIf,
     #[regex(r"[ \t\f\u00A0]+")]
     Whitespace,
     #[token("RETURN", ignore(case))]

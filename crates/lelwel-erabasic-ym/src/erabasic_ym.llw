@@ -20,6 +20,7 @@ token SaveDataSpecifier='SAVEDATA' CharaDataSpecifier='CHARADATA' GlobalSpecifie
 token MetaSkipStart='[SKIPSTART]' MetaSkipEnd='[SKIPEND]' MetaIfDef='[IF' MetaIfDebug='[IF_DEBUG]'
       MetaIfNotDebug='[IF_NDEBUG]' MetaElseIf='[ELSEIF' MetaElse='[ELSE]' MetaEndIf='[ENDIF]'
       RBrak=']';
+token SIf='SIF' If='IF' ElseIf='ELSEIF' Else='ELSE' EndIf='ENDIF';
 token Return='RETURN' ReturnF='RETURNF' ReturnForm='RETURNFORM';
 token Whitespace LineTerminator='<lineTerminator>';
 token NotCommentMarker=';!;' DebugCommentMarker=';#;';
@@ -137,17 +138,33 @@ argument_type^:
 | ArgumentString
 ;
 
-function_body: (?t inner_definition)*;
+function_body: (?t inner_definition)*; //dont commit with it
 
 inner_definition^:
   pre_processor
 | statement
+| control_structure
 | line_termination
 ;
 
 return_statement: return_keyword expression line_termination;
 
 return_keyword^: 'RETURN' | 'RETURNF' | 'RETURNFORM';
+
+control_structure:
+  single_line_if
+| block_if
+;
+
+single_line_if: SIf expression line_termination inner_definition;
+
+block_if: if_head structure_body (else_if_head structure_body)* [else_head structure_body] EndIf;
+
+if_head: If expression line_termination;
+else_if_head: ElseIf expression line_termination;
+else_head: Else line_termination;
+
+structure_body: (?t inner_definition)*;
 
 expression:
   ('+' | '-' | '!' | '~') expression @expression_unary
