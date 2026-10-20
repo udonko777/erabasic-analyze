@@ -41,10 +41,11 @@ pub(crate) fn non_trivia_children<'t>(
     cst: &'t Cst<'t>,
     node: NodeRef,
 ) -> impl Iterator<Item = NodeRef> + 't {
-    cst.children(node).filter(move |child| match cst.get(*child) {
-        Node::Token(token, _) => !is_trivia_token(token),
-        Node::Rule(..) => true,
-    })
+    cst.children(node)
+        .filter(move |child| match cst.get(*child) {
+            Node::Token(token, _) => !is_trivia_token(token),
+            Node::Rule(..) => true,
+        })
 }
 
 /// Defines a typed wrapper struct for a single, non-polymorphic grammar rule.

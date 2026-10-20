@@ -68,8 +68,7 @@ impl<'t> TernaryExpr<'t> {
 
 impl<'t> ParenExpr<'t> {
     pub fn inner(&self) -> Option<Expression<'t>> {
-        non_trivia_children(self.cst(), self.syntax())
-            .find_map(|n| Expression::cast(n, self.cst()))
+        non_trivia_children(self.cst(), self.syntax()).find_map(|n| Expression::cast(n, self.cst()))
     }
 }
 
@@ -163,7 +162,10 @@ impl<'t> ArgumentRef<'t> {
     }
 
     pub fn is_string(&self) -> bool {
-        matches!(self.cst.get(self.node), Node::Token(Token::ArgumentString, _))
+        matches!(
+            self.cst.get(self.node),
+            Node::Token(Token::ArgumentString, _)
+        )
     }
 
     pub fn text(&self) -> &'t str {

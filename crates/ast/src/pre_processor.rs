@@ -53,7 +53,8 @@ ast_node!(MetaIfDef, Rule::MetaIfDef);
 
 impl<'t> PreProcessor<'t> {
     pub fn kind(&self) -> Option<PreProcessorKind<'t>> {
-        non_trivia_children(self.cst(), self.syntax()).find_map(|n| PreProcessorKind::cast(n, self.cst()))
+        non_trivia_children(self.cst(), self.syntax())
+            .find_map(|n| PreProcessorKind::cast(n, self.cst()))
     }
 }
 
@@ -150,7 +151,8 @@ impl<'t> PreProcessorBlock<'t> {
     /// distinguish branches beyond the marker tokens.
     pub fn definitions(&self) -> impl Iterator<Item = crate::file::Definition<'t>> + 't {
         let cst = self.cst();
-        non_trivia_children(cst, self.syntax()).filter_map(move |n| crate::file::Definition::cast(n, cst))
+        non_trivia_children(cst, self.syntax())
+            .filter_map(move |n| crate::file::Definition::cast(n, cst))
     }
 }
 

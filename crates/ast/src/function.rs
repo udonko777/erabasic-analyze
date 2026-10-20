@@ -28,16 +28,23 @@ impl<'t> Function<'t> {
     pub fn arguments(&self) -> impl Iterator<Item = Argument<'t>> + 't {
         let cst = self.cst();
         let children: Vec<NodeRef> = non_trivia_children(cst, self.syntax()).collect();
-        children.clone().into_iter().enumerate().filter_map(move |(i, node)| {
-            let arg = ArgumentRef::cast(node, cst)?;
-            let default = match children.get(i + 1).map(|n| cst.get(*n)) {
-                Some(Node::Token(Token::Eq, _)) => children
-                    .get(i + 2)
-                    .and_then(|n| Expression::cast(*n, cst)),
-                _ => None,
-            };
-            Some(Argument { token: arg, default })
-        })
+        children
+            .clone()
+            .into_iter()
+            .enumerate()
+            .filter_map(move |(i, node)| {
+                let arg = ArgumentRef::cast(node, cst)?;
+                let default = match children.get(i + 1).map(|n| cst.get(*n)) {
+                    Some(Node::Token(Token::Eq, _)) => {
+                        children.get(i + 2).and_then(|n| Expression::cast(*n, cst))
+                    }
+                    _ => None,
+                };
+                Some(Argument {
+                    token: arg,
+                    default,
+                })
+            })
     }
 
     pub fn body(&self) -> Option<FunctionBody<'t>> {
@@ -91,7 +98,8 @@ impl<'t> FunctionBody<'t> {
 
 impl<'t> InnerDefinition<'t> {
     pub fn kind(&self) -> Option<InnerDefinitionKind<'t>> {
-        non_trivia_children(self.cst(), self.syntax()).find_map(|n| InnerDefinitionKind::cast(n, self.cst()))
+        non_trivia_children(self.cst(), self.syntax())
+            .find_map(|n| InnerDefinitionKind::cast(n, self.cst()))
     }
 }
 
