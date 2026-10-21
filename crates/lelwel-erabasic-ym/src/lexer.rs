@@ -272,6 +272,26 @@ pub enum Token {
     Is,
     #[token("TO")]
     To,
+    #[token("REPEAT")]
+    Repeat,
+    #[token("REND")]
+    Rend,
+    #[token("FOR")]
+    For,
+    #[token("NEXT")]
+    Next,
+    #[token("WHILE")]
+    While,
+    #[token("WEND")]
+    WEND,
+    #[token("DO")]
+    Do,
+    #[token("LOOP")]
+    Loop,
+    #[token("CONTINUE")]
+    Continue,
+    #[token("BREAK")]
+    Break,
     #[regex(r"[ \t\f\u00A0]+")]
     Whitespace,
     #[token("RETURN", ignore(case))]

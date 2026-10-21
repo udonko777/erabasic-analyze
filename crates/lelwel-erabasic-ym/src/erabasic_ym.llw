@@ -22,6 +22,8 @@ token MetaSkipStart='[SKIPSTART]' MetaSkipEnd='[SKIPEND]' MetaIfDef='[IF' MetaIf
       RBrak=']';
 token SIf='SIF' If='IF' ElseIf='ELSEIF' Else='ELSE' EndIf='ENDIF' SelectCase='SELECTCASE'
       Case='CASE' CaseElse='CASEELSE' EndSelect='ENDSELECT' Is='IS' To='TO';
+token Repeat='REPEAT' Rend='REND' For='FOR' Next='NEXT' While='WHILE' WEND='WEND' Do='DO'
+      Loop='LOOP' Continue='CONTINUE' Break='BREAK';
 token Return='RETURN' ReturnF='RETURNF' ReturnForm='RETURNFORM';
 token Whitespace LineTerminator='<lineTerminator>';
 token NotCommentMarker=';!;' DebugCommentMarker=';#;';
