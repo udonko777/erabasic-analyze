@@ -260,6 +260,18 @@ pub enum Token {
     Else,
     #[token("ENDIF")]
     EndIf,
+    #[token("SELECTCASE")]
+    SelectCase,
+    #[token("CASE")]
+    Case,
+    #[token("CASEELSE")]
+    CaseElse,
+    #[token("ENDSELECT")]
+    EndSelect,
+    #[token("IS")]
+    Is,
+    #[token("TO")]
+    To,
     #[regex(r"[ \t\f\u00A0]+")]
     Whitespace,
     #[token("RETURN", ignore(case))]
