@@ -1,0 +1,31 @@
+---
+source: crates/lelwel-erabasic-ym/tests/snapshot.rs
+assertion_line: 29
+expression: render(&source)
+input_file: crates/lelwel-erabasic-ym/tests/fixtures/errors/lexer_error.erb
+---
+file [0..6]
+    error [0..1]
+        DecimalConst "1" [0..1]
+    Whitespace " " [1..2]
+    function [2..6]
+        At "@" [2..3]
+        Whitespace " " [3..4]
+        error [4..5]
+            DecimalConst "2" [4..5]
+        line_termination [5..6]
+            LineTerminator "\n" [5..6]
+        function_body [6..6]
+
+--- diagnostics ---
+error: invalid syntax, expected one of: '@', <comment>, ';#;', '#DIM', '#DIMS', <end of file>, '#DEFINE', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSIZE', '#LOCALSSIZE', '#ONLY', '#PRI', '#SINGLE', <identifier>, 'IF', <lineTerminator>, '[IF', '[SKIPSTART]', ';!;', <Raw String Command>, 'REPEAT', 'RETURN', 'RETURNF', 'RETURNFORM', 'SIF', 'SELECTCASE'
+  ┌─ fixture.erb:1:1
+  │
+1 │ 1 @ 2
+  │ ^
+
+error: invalid syntax, expected: <identifier>
+  ┌─ fixture.erb:1:5
+  │
+1 │ 1 @ 2
+  │     ^

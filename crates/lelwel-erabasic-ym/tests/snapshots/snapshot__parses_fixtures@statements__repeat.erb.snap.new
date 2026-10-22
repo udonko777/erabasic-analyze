@@ -1,0 +1,52 @@
+---
+source: crates/lelwel-erabasic-ym/tests/snapshot.rs
+assertion_line: 29
+expression: render(&source)
+input_file: crates/lelwel-erabasic-ym/tests/fixtures/statements/repeat.erb
+---
+file [0..74]
+    function [0..74]
+        At "@" [0..1]
+        Identifier "TEST_REPEAT" [1..12]
+        line_termination [12..13]
+            LineTerminator "\n" [12..13]
+        Whitespace "    " [13..17]
+        function_body [17..74]
+            control_structure [17..60]
+                block_repeat [17..60]
+                    repeat_head [17..26]
+                        Repeat "REPEAT" [17..23]
+                        Whitespace " " [23..24]
+                        DecimalConst "4" [24..25]
+                        line_termination [25..26]
+                            LineTerminator "\n" [25..26]
+                    Whitespace "        " [26..34]
+                    command_others [34..52]
+                        Identifier "PRINTFORM" [34..43]
+                        Whitespace " " [43..44]
+                        Error "{" [44..45]
+                        variable_access [45..50]
+                            Identifier "COUNT" [45..50]
+                        Error "}" [50..51]
+                        line_termination [51..52]
+                            LineTerminator "\n" [51..52]
+                    Whitespace "    " [52..56]
+                    Rend "REND" [56..60]
+            line_termination [60..61]
+                LineTerminator "\n" [60..61]
+            line_termination [61..74]
+                Comment "; expect 0123" [61..74]
+                LineTerminator "" [74..74]
+
+--- diagnostics ---
+error: invalid token
+  ┌─ fixture.erb:3:19
+  │
+3 │         PRINTFORM {COUNT}
+  │                   ^
+
+error: invalid token
+  ┌─ fixture.erb:3:25
+  │
+3 │         PRINTFORM {COUNT}
+  │                         ^

@@ -158,6 +158,7 @@ control_structure:
   single_line_if
 | block_if
 | block_select_case
+| block_repeat
 ;
 
 single_line_if: SIf expression line_termination inner_definition;
@@ -180,6 +181,10 @@ case_clause:
   Is comparison_operator expression
 | expression [To expression]
 ;
+
+block_repeat: repeat_head inner_definition Rend;
+
+repeat_head: Repeat expression line_termination;
 
 structure_body: (?t inner_definition)*;
 
