@@ -191,7 +191,7 @@ repeat_head: Repeat expression line_termination;
 
 block_for_next: for_head structure_body Next;
 
-for_head: For Identifier ',' expression ',' expression [',' expression] line_termination;
+for_head: For variable_access ',' expression ',' expression [',' expression] line_termination;
 
 block_while_wend: while_head structure_body Wend line_termination;
 
@@ -216,7 +216,7 @@ expression:
 | numeric_const ^
 | StringConst
 | argument_type ^
-| Identifier (':' index_term)* @variable_access
+| variable_access ^
 | '(' expression ')' @expression_parenthesis
 ;
 
@@ -234,6 +234,8 @@ numeric_const^:
 | ScaledPowerOfTwoConst
 | ExponentIntegerConst
 ;
+
+variable_access: Identifier (':' index_term)*;
 
 // lelwel reserves the EOF token, so it cannot be referenced from grammar rules.
 // Instead, the lexer synthesizes a zero-width LineTerminator right before EOF
