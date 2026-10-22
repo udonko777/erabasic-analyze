@@ -283,7 +283,7 @@ pub enum Token {
     #[token("WHILE")]
     While,
     #[token("WEND")]
-    WEND,
+    Wend,
     #[token("DO")]
     Do,
     #[token("LOOP")]
