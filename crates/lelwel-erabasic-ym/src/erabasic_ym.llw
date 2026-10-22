@@ -161,6 +161,7 @@ control_structure:
 | block_repeat
 | block_for_next
 | block_while_wend
+| block_do_loop
 ;
 
 single_line_if: SIf expression line_termination inner_definition;
@@ -195,6 +196,10 @@ for_head: For Identifier ',' expression ',' expression [',' expression] line_ter
 block_while_wend: while_head structure_body Wend line_termination;
 
 while_head: While expression line_termination;
+
+block_do_loop: Do structure_body loop_head line_termination;
+
+loop_head: Loop expression line_termination;
 
 structure_body: (?t inner_definition)*;
 

@@ -1,0 +1,7 @@
+@TEST_DO_LOOP
+#DIM num = 0
+    DO
+        PRINTFORM {num}
+        num += 1
+    LOOP num < 3
+; expect 012
