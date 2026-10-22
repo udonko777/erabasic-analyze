@@ -197,7 +197,7 @@ block_while_wend: while_head structure_body Wend line_termination;
 
 while_head: While expression line_termination;
 
-block_do_loop: Do structure_body loop_head line_termination;
+block_do_loop: Do line_termination structure_body loop_head line_termination;
 
 loop_head: Loop expression line_termination;
 
