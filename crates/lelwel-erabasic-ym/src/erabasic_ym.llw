@@ -185,7 +185,7 @@ case_clause:
 | expression [To expression]
 ;
 
-block_repeat: repeat_head inner_definition Rend;
+block_repeat: repeat_head structure_body Rend;
 
 repeat_head: Repeat expression line_termination;
 

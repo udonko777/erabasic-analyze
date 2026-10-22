@@ -3,16 +3,16 @@ source: crates/lelwel-erabasic-ym/tests/snapshot.rs
 expression: render(&source)
 input_file: crates/lelwel-erabasic-ym/tests/fixtures/statements/repeat.erb
 ---
-file [0..74]
-    function [0..74]
+file [0..94]
+    function [0..94]
         At "@" [0..1]
         Identifier "TEST_REPEAT" [1..12]
         line_termination [12..13]
             LineTerminator "\n" [12..13]
         Whitespace "    " [13..17]
-        function_body [17..74]
-            control_structure [17..60]
-                block_repeat [17..60]
+        function_body [17..94]
+            control_structure [17..83]
+                block_repeat [17..83]
                     repeat_head [17..26]
                         Repeat "REPEAT" [17..23]
                         Whitespace " " [23..24]
@@ -20,32 +20,47 @@ file [0..74]
                         line_termination [25..26]
                             LineTerminator "\n" [25..26]
                     Whitespace "        " [26..34]
-                    command_others [34..52]
-                        Identifier "PRINTFORM" [34..43]
-                        Whitespace " " [43..44]
-                        Error "{" [44..45]
-                        variable_access [45..50]
-                            Identifier "COUNT" [45..50]
-                        Error "}" [50..51]
-                        line_termination [51..52]
-                            LineTerminator "\n" [51..52]
-                    Whitespace "    " [52..56]
-                    Rend "REND" [56..60]
-            line_termination [60..61]
-                LineTerminator "\n" [60..61]
-            line_termination [61..74]
-                Comment "; expect 0123" [61..74]
-                LineTerminator "" [74..74]
+                    structure_body [34..75]
+                        control_structure [34..75]
+                            single_line_if [34..75]
+                                SIf "SIF" [34..37]
+                                Whitespace " " [37..38]
+                                expression_binary [38..48]
+                                    variable_access [38..43]
+                                        Identifier "COUNT" [38..43]
+                                    Whitespace " " [43..44]
+                                    EqEq "==" [44..46]
+                                    Whitespace " " [46..47]
+                                    DecimalConst "2" [47..48]
+                                line_termination [48..49]
+                                    LineTerminator "\n" [48..49]
+                                Whitespace "        " [49..57]
+                                command_others [57..75]
+                                    Identifier "PRINTFORM" [57..66]
+                                    Whitespace " " [66..67]
+                                    Error "{" [67..68]
+                                    variable_access [68..73]
+                                        Identifier "COUNT" [68..73]
+                                    Error "}" [73..74]
+                                    line_termination [74..75]
+                                        LineTerminator "\n" [74..75]
+                    Whitespace "    " [75..79]
+                    Rend "REND" [79..83]
+            line_termination [83..84]
+                LineTerminator "\n" [83..84]
+            line_termination [84..94]
+                Comment "; expect 2" [84..94]
+                LineTerminator "" [94..94]
 
 --- diagnostics ---
 error: invalid token
-  ┌─ fixture.erb:3:19
+  ┌─ fixture.erb:4:19
   │
-3 │         PRINTFORM {COUNT}
+4 │         PRINTFORM {COUNT}
   │                   ^
 
 error: invalid token
-  ┌─ fixture.erb:3:25
+  ┌─ fixture.erb:4:25
   │
-3 │         PRINTFORM {COUNT}
+4 │         PRINTFORM {COUNT}
   │                         ^
