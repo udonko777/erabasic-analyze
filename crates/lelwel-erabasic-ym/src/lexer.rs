@@ -288,10 +288,6 @@ pub enum Token {
     Do,
     #[token("LOOP")]
     Loop,
-    #[token("CONTINUE")]
-    Continue,
-    #[token("BREAK")]
-    Break,
     #[regex(r"[ \t\f\u00A0]+")]
     Whitespace,
     #[token("RETURN", ignore(case))]
