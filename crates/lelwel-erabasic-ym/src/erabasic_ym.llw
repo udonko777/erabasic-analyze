@@ -173,7 +173,7 @@ else_if_head: ElseIf expression line_termination;
 else_head: Else line_termination;
 
 block_select_case:
-  SelectCase Identifier line_termination (case_head structure_body)* [case_else_head structure_body]
+  SelectCase expression line_termination (case_head structure_body)* [case_else_head structure_body]
   EndSelect line_termination
 ;
 
