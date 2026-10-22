@@ -63,9 +63,8 @@ file [0..106]
                             Lt "<" [103..104]
                             Whitespace " " [104..105]
                             DecimalConst "3" [105..106]
-                        line_termination [106..106]
-                            LineTerminator "" [106..106]
                     line_termination [106..106]
+                        LineTerminator "" [106..106]
 
 --- diagnostics ---
 error: invalid token
@@ -85,9 +84,3 @@ error: invalid syntax, expected one of: <comment>, <lineTerminator>
   │
 4 │     DO PRINTFORM {num}
   │        ^^^^^^^^^
-
-error: invalid syntax, expected one of: <comment>, <lineTerminator>
-  ┌─ fixture.erb:6:17
-  │
-6 │     LOOP num < 3
-  │                 ^

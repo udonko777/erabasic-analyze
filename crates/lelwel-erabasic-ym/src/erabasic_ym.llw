@@ -166,7 +166,10 @@ control_structure:
 
 single_line_if: SIf expression line_termination inner_definition;
 
-block_if: if_head structure_body (else_if_head structure_body)* [else_head structure_body] EndIf;
+block_if:
+  if_head structure_body (else_if_head structure_body)* [else_head structure_body] EndIf
+  line_termination
+;
 
 if_head: If expression line_termination;
 else_if_head: ElseIf expression line_termination;
@@ -185,11 +188,11 @@ case_clause:
 | expression [To expression]
 ;
 
-block_repeat: repeat_head structure_body Rend;
+block_repeat: repeat_head structure_body Rend line_termination;
 
 repeat_head: Repeat expression line_termination;
 
-block_for_next: for_head structure_body Next;
+block_for_next: for_head structure_body Next line_termination;
 
 for_head: For variable_access ',' expression ',' expression [',' expression] line_termination;
 
@@ -197,7 +200,7 @@ block_while_wend: while_head structure_body Wend line_termination;
 
 while_head: While expression line_termination;
 
-block_do_loop: Do line_termination structure_body loop_head line_termination;
+block_do_loop: Do line_termination structure_body loop_condition line_termination;
 
 loop_condition: Loop expression;
 
