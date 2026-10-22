@@ -141,7 +141,7 @@ argument_type^:
 | ArgumentString
 ;
 
-function_body: (?t inner_definition)*; //dont commit with it
+function_body: (?t inner_definition)*;
 
 inner_definition^:
   pre_processor
