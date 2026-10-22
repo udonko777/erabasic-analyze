@@ -1,6 +1,5 @@
 ---
 source: crates/lelwel-erabasic-ym/tests/snapshot.rs
-assertion_line: 29
 expression: render(&source)
 input_file: crates/lelwel-erabasic-ym/tests/fixtures/statements/repeat.erb
 ---

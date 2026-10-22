@@ -1,0 +1,70 @@
+---
+source: crates/lelwel-erabasic-ym/tests/snapshot.rs
+expression: render(&source)
+input_file: crates/lelwel-erabasic-ym/tests/fixtures/statements/for_next.erb
+---
+file [0..95]
+    function [0..95]
+        At "@" [0..1]
+        Identifier "TEST_FOR_NEXT" [1..14]
+        line_termination [14..15]
+            LineTerminator "\n" [14..15]
+        Whitespace "    " [15..19]
+        function_body [19..95]
+            pre_processor [19..28]
+                dim_numeric [19..28]
+                    DimInteger "#DIM" [19..23]
+                    Whitespace " " [23..24]
+                    pre_processor_arguments [24..27]
+                        Identifier "num" [24..27]
+                    line_termination [27..28]
+                        LineTerminator "\n" [27..28]
+            Whitespace "    " [28..32]
+            control_structure [32..80]
+                block_For_Next [32..80]
+                    for_head [32..48]
+                        For "FOR" [32..35]
+                        Whitespace " " [35..36]
+                        Identifier "num" [36..39]
+                        Comma "," [39..40]
+                        DecimalConst "1" [40..41]
+                        Comma "," [41..42]
+                        expression_binary [42..45]
+                            DecimalConst "2" [42..43]
+                            Star "*" [43..44]
+                            DecimalConst "3" [44..45]
+                        Comma "," [45..46]
+                        DecimalConst "1" [46..47]
+                        line_termination [47..48]
+                            LineTerminator "\n" [47..48]
+                    Whitespace "        " [48..56]
+                    structure_body [56..72]
+                        command_others [56..72]
+                            Identifier "PRINTFORM" [56..65]
+                            Whitespace " " [65..66]
+                            Error "{" [66..67]
+                            variable_access [67..70]
+                                Identifier "num" [67..70]
+                            Error "}" [70..71]
+                            line_termination [71..72]
+                                LineTerminator "\n" [71..72]
+                    Whitespace "    " [72..76]
+                    Next "NEXT" [76..80]
+            line_termination [80..81]
+                LineTerminator "\n" [80..81]
+            line_termination [81..95]
+                Comment "; expect 12345" [81..95]
+                LineTerminator "" [95..95]
+
+--- diagnostics ---
+error: invalid token
+  ┌─ fixture.erb:4:19
+  │
+4 │         PRINTFORM {num}
+  │                   ^
+
+error: invalid token
+  ┌─ fixture.erb:4:23
+  │
+4 │         PRINTFORM {num}
+  │                       ^

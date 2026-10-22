@@ -159,6 +159,7 @@ control_structure:
 | block_if
 | block_select_case
 | block_repeat
+| block_For_Next
 ;
 
 single_line_if: SIf expression line_termination inner_definition;
@@ -185,6 +186,10 @@ case_clause:
 block_repeat: repeat_head inner_definition Rend;
 
 repeat_head: Repeat expression line_termination;
+
+block_For_Next: for_head structure_body Next;
+
+for_head: For Identifier ',' expression ',' expression [',' expression] line_termination;
 
 structure_body: (?t inner_definition)*;
 
