@@ -1,4 +1,4 @@
-token RawStringCommand='<Raw String Command>' RawString='<Raw String>';
+token RawStringCommand='<Raw String Command>' RawString='<Raw String>' LabelTrailing='<Label Trailing>';
 token Identifier='<identifier>';
 token DecimalConst='<decimal literal>' HexConst='<hex literal>' BinaryConst='<binary literal>'
       ScaledPowerOfTwoConst='<power of two literal>'
@@ -10,7 +10,7 @@ token PlusPlus='++' MinusMinus='--' Excl='!' Tilde='~' Star='*' Slash='/' Percen
       Minus='-' LtLt='<<' GtGt='>>' Lt='<' Gt='>' Leq='<=' Geq='>=' EqEq='==' Neq='!=' And='&'
       Pipe='|' Hat='^' AndAnd='&&' PipePipe='||' HatHat='^^' ExclAnd='!&' ExclPipe='!|' Quest='?'
       Hash='#' LPar='(' RPar=')' Colon=':';
-token At='@' Argument='<argument>' ArgumentString='<argument string>';
+token Dollar='$' At='@' Argument='<argument>' ArgumentString='<argument string>';
 token DimInteger='#DIM' DimString='#DIMS';
 token HashSINGLE='#SINGLE' HashPRI='#PRI' HashLATER='#LATER' HashONLY='#ONLY'
       HashFUNCTION='#FUNCTION' HashFUNCTIONS='#FUNCTIONS' HashLOCALSIZE='#LOCALSIZE'
@@ -99,6 +99,7 @@ statement^:
   command_unquoted_string
 | return_statement
 | identifier_statement
+| labeled_statement
 ; //and more
 
 identifier_statement^:
@@ -107,6 +108,9 @@ identifier_statement^:
   | [expression (',' expression)*] line_termination 1>command_others
   )
 ;
+
+// TODO: Warn about non-ignorable, non-comment trailing content in the AST
+labeled_statement: '$' Identifier [LabelTrailing];
 
 // Array access is a flat, colon-separated list: `ID(:INDEX)*`.
 // INDEX is a primary term and never an array access itself, so

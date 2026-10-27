@@ -78,6 +78,7 @@ pub enum Token {
     #[regex( r"(PRINTSINGLE[KD]?|PRINTPLAIN|PRINTL?C[KD]?|PRINT[KD]?[LW]?|DATA|CUSTOMDRAWLINE|SETCOLORBYNAME|SETBGCOLORBYNAME|STRLENU?|ESCAPE|DEBUGPRINTL?)")]
     RawStringCommand,
     RawString,
+    LabelTrailing,
     #[token(";!;")]
     NotCommentMarker,
     #[token(";#;")]
@@ -190,6 +191,8 @@ pub enum Token {
     RPar,
     #[token(":")]
     Colon,
+    #[token("$")]
+    Dollar,
     #[token("@")]
     At,
     #[regex(r"ARG\:[0-9]+")]
@@ -356,6 +359,53 @@ fn push_raw_string_tail(out: &mut TokenSink, line: &str, start: usize) {
     }
 }
 
+fn push_label_tail(out: &mut TokenSink, code: &str, start: usize) {
+    let trimmed = code.trim_start_matches(is_inline_ws);
+    let lead = code.len() - trimmed.len();
+    let body = trimmed.trim_end_matches(is_inline_ws);
+
+    let body_start = start + lead;
+    let body_end = body_start + body.len();
+    let end = start + code.len();
+
+    if lead > 0 {
+        out.push(Token::Whitespace, start..body_start);
+    }
+    if !body.is_empty() {
+        out.push(Token::LabelTrailing, body_start..body_end);
+    }
+    if body_end < end {
+        out.push(Token::Whitespace, body_end..end);
+    }
+}
+
+fn is_ident_start(c: char) -> bool {
+    !c.is_whitespace()
+        && (!c.is_ascii_punctuation() || c == '_' || c == '`')
+        && !c.is_ascii_digit()
+}
+
+fn is_ident_continue(c: char) -> bool {
+    !c.is_whitespace()
+        && (!c.is_ascii_punctuation() || c == '_' || c == '`')
+}
+
+fn ident_len(s: &str) -> usize {
+    let mut chars = s.char_indices();
+
+    let Some((_, first)) = chars.next() else {
+        return 0;
+    };
+
+    if !is_ident_start(first) {
+        return 0;
+    }
+
+    chars
+        .find(|&(_, c)| !is_ident_continue(c))
+        .map_or(s.len(), |(i, _)| i)
+}
+
 // TODO: extend tokenization (e.g. check for mismatched parentheses)
 pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic>) -> (Vec<Token>, Vec<Span>) {
     let mut lexer = Token::lexer(source);
@@ -372,6 +422,22 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic>) -> (Vec<Token>, Vec<S
                 let line_len = rest.find(['\r', '\n']).unwrap_or(rest.len());
                 push_raw_string_tail(&mut out, &rest[..line_len], start);
                 lexer.bump(line_len);
+            }
+            Ok(Token::Dollar) => {
+                let start = span.end;
+                out.push(Token::Dollar, span);
+
+                let rest = lexer.remainder();
+                let name_len = ident_len(rest); // same as Token::Identifier regex
+                if name_len > 0 {
+                    out.push(Token::Identifier, start..start + name_len);
+                }
+
+                let line_len = rest.find(['\r', '\n']).unwrap_or(rest.len());
+                let line = &rest[..line_len];
+                let code_len = line.find(';').unwrap_or(line.len());
+                push_label_tail(&mut out, &line[name_len..code_len], start + name_len);
+                lexer.bump(code_len);
             }
             Ok(token) => {
                 out.push(token, span);

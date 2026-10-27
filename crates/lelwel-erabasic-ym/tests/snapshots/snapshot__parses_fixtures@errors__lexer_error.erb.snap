@@ -17,7 +17,7 @@ file [0..6]
         function_body [6..6]
 
 --- diagnostics ---
-error: invalid syntax, expected one of: '@', <comment>, ';#;', '#DIM', '#DIMS', 'DO', <end of file>, 'FOR', '#DEFINE', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSIZE', '#LOCALSSIZE', '#ONLY', '#PRI', '#SINGLE', <identifier>, 'IF', <lineTerminator>, '[IF', '[SKIPSTART]', ';!;', <Raw String Command>, 'REPEAT', 'RETURN', 'RETURNF', 'RETURNFORM', 'SIF', 'SELECTCASE', 'WHILE'
+error: invalid syntax, expected one of: '@', <comment>, ';#;', '#DIM', '#DIMS', 'DO', '$', <end of file>, 'FOR', '#DEFINE', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSIZE', '#LOCALSSIZE', '#ONLY', '#PRI', '#SINGLE', <identifier>, 'IF', <lineTerminator>, '[IF', '[SKIPSTART]', ';!;', <Raw String Command>, 'REPEAT', 'RETURN', 'RETURNF', 'RETURNFORM', 'SIF', 'SELECTCASE', 'WHILE'
   ┌─ fixture.erb:1:1
   │
 1 │ 1 @ 2
