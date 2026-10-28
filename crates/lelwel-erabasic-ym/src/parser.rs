@@ -1,13 +1,12 @@
 use super::lexer::{Token, tokenize};
 
 // TODO: change if codespan_reporting is not used
-use codespan_reporting::diagnostic::Label;
-pub type Diagnostic = codespan_reporting::diagnostic::Diagnostic<()>;
+use crate::model::diagnostic::{Diagnostic, Label};
 
 include!(concat!(env!("OUT_DIR"), "/generated.rs"));
 
 impl<'a> ParserCallbacks<'a> for Parser<'a> {
-    type Diagnostic = Diagnostic;
+    type Diagnostic = Diagnostic<()>;
     type Context = (); // TODO: add context information to the parser if required
 
     fn create_tokens(

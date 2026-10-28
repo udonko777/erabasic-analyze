@@ -3,10 +3,14 @@ mod ast_tree;
 use lelwel_erabasic_ym::lexer::Token;
 use lelwel_erabasic_ym::parser::*;
 
+use lelwel_erabasic_ym::model::diagnostic;
+
 use clap::Parser as _;
 use codespan_reporting::files::SimpleFile;
 use codespan_reporting::term::termcolor::{ColorChoice, StandardStream};
 use codespan_reporting::term::{self, Config};
+
+type Diagnostic = diagnostic::Diagnostic<()>;
 
 /// Which tree to print.
 #[derive(Clone, Copy, Debug, clap::ValueEnum)]
