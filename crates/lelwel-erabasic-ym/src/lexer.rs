@@ -82,7 +82,7 @@ pub enum Token {
     ScaledPowerOfTwoConst,
     #[regex(r"[0-9]+(e|E)[0-9]+")]
     ExponentIntegerConst,
-    #[regex("\"", parse_string)]
+    #[token("\"", parse_string)]
     StringConst,
     #[token("=")]
     Eq,
