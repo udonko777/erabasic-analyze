@@ -1,4 +1,5 @@
 mod error;
+mod line_lexer;
 
 use std::ops::Range;
 
@@ -6,6 +7,9 @@ use crate::model::Span;
 use crate::model::diagnostic::Diagnostic;
 use error::LexerError;
 use logos::{Lexer, Logos};
+
+use line_lexer::raw_string_line::push_raw_string_tail;
+use line_lexer::macro_line::push_label_tail;
 
 // unescaped line break always ends the string as unterminated,
 // since erabasic string literals never span physical lines.
@@ -285,11 +289,6 @@ pub enum Token {
     Error,
 }
 
-fn is_inline_ws(c: char) -> bool {
-    // Excludes full-width space (U+3000)
-    matches!(c, ' ' | '\t' | '\x0C' | '\u{00A0}')
-}
-
 #[derive(Default, Debug)]
 struct TokenSink {
     tokens: Vec<Token>,
@@ -300,61 +299,6 @@ impl TokenSink {
     fn push(&mut self, token: Token, span: Range<usize>) {
         self.tokens.push(token);
         self.spans.push(span);
-    }
-}
-
-/// Tokenizes the tail of a raw-string command line.
-///
-/// Everything after the command up to the end of the line is raw text and is
-/// not tokenized further. Only a *single* leading inline whitespace character
-/// is split off as the separator (`Token::Whitespace`); any further whitespace
-/// is part of the string and stays in `Token::RawString`.
-///
-/// ```text
-/// PRINT␣␣foo   →  RawStringCommand, Whitespace("␣"), RawString("␣foo")
-/// PRINT␣foo   →  RawStringCommand, Whitespace("␣"), RawString("foo")
-/// PRINT      →  RawStringCommand
-/// ```
-///
-/// # Arguments
-///
-/// * `out` - Sink that receives the produced tokens and their spans.
-/// * `line` - Text from immediately after the `RawStringCommand` token up to
-///   (but not including) the line terminator.
-/// * `start` - Absolute byte offset of `line` within the source.
-fn push_raw_string_tail(out: &mut TokenSink, line: &str, start: usize) {
-    let ws_len = line
-        .chars()
-        .next()
-        .filter(|&c| is_inline_ws(c))
-        .map_or(0, char::len_utf8);
-    let body_start = start + ws_len;
-
-    if ws_len > 0 {
-        out.push(Token::Whitespace, start..body_start);
-    }
-    if ws_len < line.len() {
-        out.push(Token::RawString, body_start..start + line.len());
-    }
-}
-
-fn push_label_tail(out: &mut TokenSink, code: &str, start: usize) {
-    let trimmed = code.trim_start_matches(is_inline_ws);
-    let lead = code.len() - trimmed.len();
-    let body = trimmed.trim_end_matches(is_inline_ws);
-
-    let body_start = start + lead;
-    let body_end = body_start + body.len();
-    let end = start + code.len();
-
-    if lead > 0 {
-        out.push(Token::Whitespace, start..body_start);
-    }
-    if !body.is_empty() {
-        out.push(Token::LabelTrailing, body_start..body_end);
-    }
-    if body_end < end {
-        out.push(Token::Whitespace, body_end..end);
     }
 }
 
