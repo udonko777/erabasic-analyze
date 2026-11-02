@@ -30,7 +30,7 @@ token Whitespace LineTerminator='<lineTerminator>';
 token NotCommentMarker=';!;' DebugCommentMarker=';#;';
 token Comment='<comment>';
 token FormCommand='form command' FormLeftBrace='<{>' FormRightBrace='<}>' FormPercentOpen='<%~>'
-      FormPercentClose='<~%>';
+      FormPercentClose='<~%>' FormTripleSigil='form triple sigil';
 
 skip Whitespace;
 
@@ -138,6 +138,7 @@ command_form_text^:
   RawString
 | numeric_form_literal
 | string_form_literal
+| FormTripleSigil
 ;
 
 numeric_form_literal: FormLeftBrace expression FormRightBrace;

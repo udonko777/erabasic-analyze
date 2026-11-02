@@ -301,6 +301,7 @@ pub enum Token {
     FormRightBrace,
     FormPercentOpen,
     FormPercentClose,
+    FormTripleSigil
 }
 
 #[derive(Default, Debug)]

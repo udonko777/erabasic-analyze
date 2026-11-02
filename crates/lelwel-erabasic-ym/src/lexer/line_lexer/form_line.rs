@@ -16,6 +16,8 @@ enum FormToken {
     // isolated `\`
     #[token("\\")]
     TrailingBackslash,
+    #[regex(r"\*\*\*|\/\/\/|\$\$\$|\+\+\+|\=\=\=")]
+    TripleSigil,
 }
 
 // impl From<FormToken> for Token {
@@ -42,6 +44,7 @@ pub fn lex_form_line<'s>(main: Lexer<'s, Token>, out: &mut TokenSink) -> Lexer<'
         let span = form.span();
         match res {
             Ok(FormToken::Text | FormToken::TrailingBackslash) => out.push(Token::RawString, span),
+            Ok(FormToken::TripleSigil) => out.push(Token::FormTripleSigil, span),
             Ok(FormToken::Newline) => {
                 out.push(Token::LineTerminator, span);
                 return form.morph();
