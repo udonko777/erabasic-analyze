@@ -3,7 +3,7 @@ use logos::{Lexer, Logos};
 use crate::lexer::{Token, TokenSink};
 
 #[derive(Logos, Debug, Clone, Copy, PartialEq, Eq)]
-enum FormTok {
+enum FormToken {
     #[token("{")]
     LBrace,
     #[token("%")]
@@ -18,21 +18,21 @@ enum FormTok {
     TrailingBackslash,
 }
 
-// impl From<FormTok> for Token {
-//     fn from(item: FormTok) -> Self {
+// impl From<FormToken> for Token {
+//     fn from(item: FormToken) -> Self {
 //         match item {
-//             FormTok::LBrace => Token::FormLeftBrace,
-//             FormTok::Percent => Token::FormPercentOpen,
-//             FormTok::Newline => Token::LineTerminator,
-//             FormTok::Text => Token::RawString,
-//             FormTok::TrailingBackslash => Token::RawString,
+//             FormToken::LBrace => Token::FormLeftBrace,
+//             FormToken::Percent => Token::FormPercentOpen,
+//             FormToken::Newline => Token::LineTerminator,
+//             FormToken::Text => Token::RawString,
+//             FormToken::TrailingBackslash => Token::RawString,
 //         }
 //     }
 // }
 
 /// Advances the lexer to the end of the line (including the linebreak) immediately after a FormCommand is pushed.
 pub fn lex_form_line<'s>(main: Lexer<'s, Token>, out: &mut TokenSink) -> Lexer<'s, Token> {
-    let mut form: Lexer<'s, FormTok> = main.morph();
+    let mut form: Lexer<'s, FormToken> = main.morph();
     skip_leading_ws(&mut form, out);
 
     loop {
@@ -41,12 +41,12 @@ pub fn lex_form_line<'s>(main: Lexer<'s, Token>, out: &mut TokenSink) -> Lexer<'
         };
         let span = form.span();
         match res {
-            Ok(FormTok::Text | FormTok::TrailingBackslash) => out.push(Token::RawString, span),
-            Ok(FormTok::Newline) => {
+            Ok(FormToken::Text | FormToken::TrailingBackslash) => out.push(Token::RawString, span),
+            Ok(FormToken::Newline) => {
                 out.push(Token::LineTerminator, span);
                 return form.morph();
             }
-            Ok(FormTok::LBrace) => {
+            Ok(FormToken::LBrace) => {
                 out.push(Token::FormLeftBrace, span);
                 let (m, hit_eol) =
                     lex_expr(form.morph(), Token::RBrace, Token::FormRightBrace, out);
@@ -55,7 +55,7 @@ pub fn lex_form_line<'s>(main: Lexer<'s, Token>, out: &mut TokenSink) -> Lexer<'
                 }
                 form = m.morph();
             }
-            Ok(FormTok::Percent) => {
+            Ok(FormToken::Percent) => {
                 out.push(Token::FormPercentOpen, span);
                 let (m, hit_eol) =
                     lex_expr(form.morph(), Token::Percent, Token::FormPercentClose, out);
@@ -93,7 +93,7 @@ fn lex_expr<'s>(
     (lex, true)
 }
 
-fn skip_leading_ws(lex: &mut Lexer<FormTok>, out: &mut TokenSink) {
+fn skip_leading_ws(lex: &mut Lexer<FormToken>, out: &mut TokenSink) {
     let n = lex
         .remainder()
         .chars()
