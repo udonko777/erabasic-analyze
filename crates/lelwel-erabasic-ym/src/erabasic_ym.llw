@@ -1,4 +1,5 @@
-token RawStringCommand='<Raw String Command>' RawString='<Raw String>' LabelTrailing='<Label Trailing>';
+token RawStringCommand='<Raw String Command>' RawString='<Raw String>'
+      LabelTrailing='<Label Trailing>';
 token Identifier='<identifier>';
 token DecimalConst='<decimal literal>' HexConst='<hex literal>' BinaryConst='<binary literal>'
       ScaledPowerOfTwoConst='<power of two literal>'
@@ -9,7 +10,7 @@ token Eq='=' SQuoteEq='<single quote equal>' PlusEq='+=' MinusEq='-=' StarEq='*=
 token PlusPlus='++' MinusMinus='--' Excl='!' Tilde='~' Star='*' Slash='/' Percent='%' Plus='+'
       Minus='-' LtLt='<<' GtGt='>>' Lt='<' Gt='>' Leq='<=' Geq='>=' EqEq='==' Neq='!=' And='&'
       Pipe='|' Hat='^' AndAnd='&&' PipePipe='||' HatHat='^^' ExclAnd='!&' ExclPipe='!|' Quest='?'
-      Hash='#' LPar='(' RPar=')' Colon=':';
+      Hash='#' LPar='(' RPar=')' LBrace='{' RBrace='}' Colon=':';
 token Dollar='$' At='@' Argument='<argument>' ArgumentString='<argument string>';
 token DimInteger='#DIM' DimString='#DIMS';
 token HashSINGLE='#SINGLE' HashPRI='#PRI' HashLATER='#LATER' HashONLY='#ONLY'
@@ -28,6 +29,8 @@ token Return='RETURN' ReturnF='RETURNF' ReturnForm='RETURNFORM';
 token Whitespace LineTerminator='<lineTerminator>';
 token NotCommentMarker=';!;' DebugCommentMarker=';#;';
 token Comment='<comment>';
+token FormCommand='form command' FormLeftBrace='<{>' FormRightBrace='<}>' FormPercentOpen='<%~>'
+      FormPercentClose='<~%>';
 
 skip Whitespace;
 
@@ -97,6 +100,7 @@ pre_processor_special_comment:
 
 statement^:
   command_unquoted_string
+| command_form
 | return_statement
 | identifier_statement
 | labeled_statement
@@ -127,6 +131,18 @@ assignment_operator^:
 
 // RawString consumes `;` literally, so no line comment here
 command_unquoted_string: RawStringCommand RawString LineTerminator;
+
+command_form: FormCommand command_form_text*;
+
+command_form_text^:
+  RawString
+| numeric_form_literal
+| string_form_literal
+;
+
+numeric_form_literal: FormLeftBrace expression FormRightBrace;
+
+string_form_literal: FormPercentOpen expression FormPercentClose;
 
 function: '@' Identifier [arguments] line_termination function_body;
 

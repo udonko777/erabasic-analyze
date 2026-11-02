@@ -8,8 +8,9 @@ use crate::model::diagnostic::Diagnostic;
 use error::LexerError;
 use logos::{Lexer, Logos};
 
-use line_lexer::raw_string_line::push_raw_string_tail;
+use line_lexer::form_line;
 use line_lexer::macro_line::push_label_tail;
+use line_lexer::raw_string_line::push_raw_string_tail;
 
 // unescaped line break always ends the string as unterminated,
 // since erabasic string literals never span physical lines.
@@ -88,6 +89,8 @@ pub enum Token {
     ExponentIntegerConst,
     #[token("\"", parse_string)]
     StringConst,
+    #[token("@\"")]
+    FormStringConst,
     #[token("=")]
     Eq,
     #[token("'=")]
@@ -172,6 +175,10 @@ pub enum Token {
     LPar,
     #[token(")")]
     RPar,
+    #[token("{")]
+    LBrace,
+    #[token("}")]
+    RBrace,
     #[token(":")]
     Colon,
     #[token("$")]
@@ -287,6 +294,13 @@ pub enum Token {
     #[regex(";", lex_comment)]
     Comment,
     Error,
+    // FIXME: add more!!
+    #[regex("PRINTFORML?")]
+    FormCommand,
+    FormLeftBrace,
+    FormRightBrace,
+    FormPercentOpen,
+    FormPercentClose,
 }
 
 #[derive(Default, Debug)]
@@ -358,6 +372,10 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, V
                 let code_len = line.find(';').unwrap_or(line.len());
                 push_label_tail(&mut out, &line[name_len..code_len], start + name_len);
                 lexer.bump(code_len);
+            }
+            Ok(Token::FormCommand) => {
+                out.push(Token::FormCommand, span);
+                lexer = form_line::lex_form_line(lexer, &mut out);
             }
             Ok(token) => {
                 out.push(token, span);

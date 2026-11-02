@@ -49,15 +49,16 @@ file [0..103]
                             LineTerminator "\n" [55..56]
                     Whitespace "        " [56..64]
                     structure_body [64..80]
-                        command_others [64..80]
-                            Identifier "PRINTFORM" [64..73]
+                        command_form [64..79]
+                            FormCommand "PRINTFORM" [64..73]
                             Whitespace " " [73..74]
-                            Error "{" [74..75]
-                            variable_access [75..78]
-                                Identifier "num" [75..78]
-                            Error "}" [78..79]
-                            line_termination [79..80]
-                                LineTerminator "\n" [79..80]
+                            numeric_form_literal [74..79]
+                                FormLeftBrace "{" [74..75]
+                                variable_access [75..78]
+                                    Identifier "num" [75..78]
+                                FormRightBrace "}" [78..79]
+                        line_termination [79..80]
+                            LineTerminator "\n" [79..80]
                     Whitespace "    " [80..84]
                     Next "NEXT" [84..88]
                     line_termination [88..89]
@@ -65,16 +66,3 @@ file [0..103]
             line_termination [89..103]
                 Comment "; expect 12345" [89..103]
                 LineTerminator "" [103..103]
-
---- diagnostics ---
-error: invalid token
-  ┌─ fixture.erb:4:19
-  │
-4 │         PRINTFORM {num}
-  │                   ^
-
-error: invalid token
-  ┌─ fixture.erb:4:23
-  │
-4 │         PRINTFORM {num}
-  │                       ^
