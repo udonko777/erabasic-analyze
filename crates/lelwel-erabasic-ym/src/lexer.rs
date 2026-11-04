@@ -93,28 +93,10 @@ pub enum Token {
     FormStringConst,
     #[token("=")]
     Eq,
+    #[regex(r"(\+|-|\*|/|%|<<|>>|&|\||\^)=")]
+    CompoundAssign,
     #[token("'=")]
     SQuoteEq,
-    #[token("+=")]
-    PlusEq,
-    #[token("-=")]
-    MinusEq,
-    #[token("*=")]
-    StarEq,
-    #[token("/=")]
-    SlashEq,
-    #[token("%=")]
-    PercentEq,
-    #[token("<<=")]
-    LtLtEq,
-    #[token(">>=")]
-    GtGtEq,
-    #[token("&=")]
-    AndEq,
-    #[token("|=")]
-    PipeEq,
-    #[token("^=")]
-    HatEq,
     #[token(",")]
     Comma,
     #[token("++")]
@@ -301,7 +283,7 @@ pub enum Token {
     FormRightBrace,
     FormPercentOpen,
     FormPercentClose,
-    FormTripleSigil
+    FormTripleSigil,
 }
 
 #[derive(Default, Debug)]

@@ -5,8 +5,7 @@ token DecimalConst='<decimal literal>' HexConst='<hex literal>' BinaryConst='<bi
       ScaledPowerOfTwoConst='<power of two literal>'
       ExponentIntegerConst='<exponent integer literal>';
 token StringConst='<string literal>';
-token Eq='=' SQuoteEq='<single quote equal>' PlusEq='+=' MinusEq='-=' StarEq='*=' SlashEq='/='
-      PercentEq='%=' LtLtEq='<<=' GtGtEq='>>=' AndEq='&=' PipeEq='|=' HatEq='^=' Comma=',';
+token Eq='=' SQuoteEq='<single quote equal>' CompoundAssign='<compound assign>' Comma=',';
 token PlusPlus='++' MinusMinus='--' Excl='!' Tilde='~' Star='*' Slash='/' Percent='%' Plus='+'
       Minus='-' LtLt='<<' GtGt='>>' Lt='<' Gt='>' Leq='<=' Geq='>=' EqEq='==' Neq='!=' And='&'
       Pipe='|' Hat='^' AndAnd='&&' PipePipe='||' HatHat='^^' ExclAnd='!&' ExclPipe='!|' Quest='?'
@@ -126,7 +125,7 @@ index_term:
 ;
 
 assignment_operator^:
-  '=' | SQuoteEq | '*=' | '/=' | '%=' | '+=' | '-=' | '<<=' | '>>=' | '&=' | '|=' | '^='
+  '=' | SQuoteEq | CompoundAssign
 ;
 
 // RawString consumes `;` literally, so no line comment here
