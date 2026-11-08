@@ -337,13 +337,19 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, V
         let span = lexer.span();
 
         let prev_head = head;
-        head = match &result {
-            Ok(token) => head.next(token),
-            Err(_) => AssignHead::NotAssign,
+        let token = match result {
+            Ok(token) => token,
+            Err(err) => {
+                head = AssignHead::NotAssign;
+                diags.push(err.into_diagnostic(span.clone()));
+                out.push(Token::Error, span);
+                continue;
+            }
         };
+        head = head.next(&token);
 
-        match result {
-            Ok(token @ (Token::Eq | Token::EqEq)) if prev_head == AssignHead::AfterTerm => {
+        match token {
+            token @ (Token::Eq | Token::EqEq) if prev_head == AssignHead::AfterTerm => {
                 let start = span.end;
                 out.push(token, span);
 
@@ -352,18 +358,18 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, V
                 push_assign_rhs_tail(&mut out, &rest[..line_len], start);
                 lexer.bump(line_len);
             }
-            Ok(Token::RawStringCommand) => {
+            Token::RawStringCommand => {
                 let start = span.end;
-                out.push(Token::RawStringCommand, span);
+                out.push(token, span);
 
                 let rest = lexer.remainder();
                 let line_len = rest.find(['\r', '\n']).unwrap_or(rest.len());
                 push_raw_string_tail(&mut out, &rest[..line_len], start);
                 lexer.bump(line_len);
             }
-            Ok(Token::Dollar) => {
+            Token::Dollar => {
                 let start = span.end;
-                out.push(Token::Dollar, span);
+                out.push(token, span);
 
                 let rest = lexer.remainder();
                 let name_len = ident_len(rest); // same as Token::Identifier regex
@@ -377,18 +383,14 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, V
                 push_label_tail(&mut out, &line[name_len..code_len], start + name_len);
                 lexer.bump(code_len);
             }
-            Ok(Token::FormCommand) => {
-                out.push(Token::FormCommand, span);
+            Token::FormCommand => {
+                out.push(token, span);
                 lexer = form_line::lex_form_line(lexer, &mut out);
                 // the form line lexer consumes the line terminator
                 head = AssignHead::LineStart;
             }
-            Ok(token) => {
+            token => {
                 out.push(token, span);
-            }
-            Err(err) => {
-                diags.push(err.into_diagnostic(span.clone()));
-                out.push(Token::Error, span);
             }
         }
     }
