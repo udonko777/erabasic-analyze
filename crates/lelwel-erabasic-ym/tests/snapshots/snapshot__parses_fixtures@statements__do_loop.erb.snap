@@ -1,5 +1,6 @@
 ---
 source: crates/lelwel-erabasic-ym/tests/snapshot.rs
+assertion_line: 29
 expression: render(&source)
 input_file: crates/lelwel-erabasic-ym/tests/fixtures/statements/do_loop.erb
 ---
@@ -41,15 +42,15 @@ file [0..104]
                         line_termination [57..58]
                             LineTerminator "\n" [57..58]
                         Whitespace "        " [58..66]
-                        assignment_statement [66..74]
+                        assignment_statement [66..75]
                             variable_access [66..69]
                                 Identifier "num" [66..69]
                             Whitespace " " [69..70]
                             CompoundAssign "+=" [70..72]
                             Whitespace " " [72..73]
                             DecimalConst "1" [73..74]
-                        line_termination [74..75]
-                            LineTerminator "\n" [74..75]
+                            line_termination [74..75]
+                                LineTerminator "\n" [74..75]
                     Whitespace "    " [75..79]
                     loop_condition [79..91]
                         Loop "LOOP" [79..83]

@@ -1,5 +1,6 @@
 ---
 source: crates/lelwel-erabasic-ym/tests/snapshot.rs
+assertion_line: 29
 expression: render(&source)
 input_file: crates/lelwel-erabasic-ym/tests/fixtures/lexer/no_trailing_newline.erb
 ---
@@ -10,11 +11,6 @@ file [0..10]
         Whitespace " " [2..3]
         Eq "=" [3..4]
         Whitespace " " [4..5]
-        expression_binary [5..10]
-            DecimalConst "1" [5..6]
-            Whitespace " " [6..7]
-            Plus "+" [7..8]
-            Whitespace " " [8..9]
-            DecimalConst "2" [9..10]
-    line_termination [10..10]
-        LineTerminator "" [10..10]
+        AssignRhs "1 + 2" [5..10]
+        line_termination [10..10]
+            LineTerminator "" [10..10]

@@ -1,5 +1,6 @@
 ---
 source: crates/lelwel-erabasic-ym/tests/snapshot.rs
+assertion_line: 29
 expression: render(&source)
 input_file: crates/lelwel-erabasic-ym/tests/fixtures/statements/while.erb
 ---
@@ -50,15 +51,15 @@ file [0..104]
                         line_termination [66..67]
                             LineTerminator "\n" [66..67]
                         Whitespace "        " [67..75]
-                        assignment_statement [75..83]
+                        assignment_statement [75..84]
                             variable_access [75..78]
                                 Identifier "num" [75..78]
                             Whitespace " " [78..79]
                             CompoundAssign "-=" [79..81]
                             Whitespace " " [81..82]
                             DecimalConst "1" [82..83]
-                        line_termination [83..84]
-                            LineTerminator "\n" [83..84]
+                            line_termination [83..84]
+                                LineTerminator "\n" [83..84]
                     Whitespace "    " [84..88]
                     Wend "WEND" [88..92]
                     line_termination [92..93]

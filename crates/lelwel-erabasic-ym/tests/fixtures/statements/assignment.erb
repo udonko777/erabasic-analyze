@@ -1,0 +1,28 @@
+; string expression
+strValue = aaa%strValue%
+
+; the right-hand side of `=` is deferred, including `;`
+num = 1 + 2 ;comment
+
+; `==` is treated as `=`
+num == 3
+
+; indexed destinations
+STR:0 = abc, def
+STR:(1 + (2)):idx = {num}
+ARGS:0 = arg
+LOCAL:1=2
+
+; empty right-hand side
+STR:1 =
+
+; other operators take expressions
+STR '= "a", "b"
+STR += "c"
+num -= 1
+num++
+num --
+
+; not assignments
+CALL FOO, A == 1
+DRAWLINE

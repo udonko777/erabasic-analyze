@@ -9,6 +9,7 @@ use crate::model::diagnostic::Diagnostic;
 use error::LexerError;
 use logos::{Lexer, Logos};
 
+use line_lexer::assignment_line::{AssignHead, push_assign_rhs_tail};
 use line_lexer::form_line;
 use line_lexer::macro_line::push_label_tail;
 use line_lexer::raw_string_line::push_raw_string_tail;
@@ -64,6 +65,9 @@ pub enum Token {
     RawStringCommand,
     RawString,
     LabelTrailing,
+    /// Right-hand side of an `=` / `==` assignment, tokenized later once the
+    /// destination type is known. See `AssignHead`.
+    AssignRhs,
     #[token(";!;")]
     NotCommentMarker,
     #[token(";#;")]
@@ -328,10 +332,26 @@ fn ident_len(s: &str) -> usize {
 pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, Vec<Span>) {
     let mut lexer = Token::lexer(source);
     let mut out = TokenSink::default();
+    let mut head = AssignHead::LineStart;
     while let Some(result) = lexer.next() {
         let span = lexer.span();
 
+        let prev_head = head;
+        head = match &result {
+            Ok(token) => head.next(token),
+            Err(_) => AssignHead::NotAssign,
+        };
+
         match result {
+            Ok(token @ (Token::Eq | Token::EqEq)) if prev_head == AssignHead::AfterTerm => {
+                let start = span.end;
+                out.push(token, span);
+
+                let rest = lexer.remainder();
+                let line_len = rest.find(['\r', '\n']).unwrap_or(rest.len());
+                push_assign_rhs_tail(&mut out, &rest[..line_len], start);
+                lexer.bump(line_len);
+            }
             Ok(Token::RawStringCommand) => {
                 let start = span.end;
                 out.push(Token::RawStringCommand, span);
@@ -360,6 +380,8 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, V
             Ok(Token::FormCommand) => {
                 out.push(Token::FormCommand, span);
                 lexer = form_line::lex_form_line(lexer, &mut out);
+                // the form line lexer consumes the line terminator
+                head = AssignHead::LineStart;
             }
             Ok(token) => {
                 out.push(token, span);

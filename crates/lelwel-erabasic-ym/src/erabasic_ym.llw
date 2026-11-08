@@ -1,5 +1,5 @@
 token RawStringCommand='<Raw String Command>' RawString='<Raw String>'
-      LabelTrailing='<Label Trailing>';
+      LabelTrailing='<Label Trailing>' AssignRhs='<assignment right-hand side>';
 token Identifier='<identifier>';
 token DecimalConst='<decimal literal>' HexConst='<hex literal>' BinaryConst='<binary literal>'
       ScaledPowerOfTwoConst='<power of two literal>'
@@ -107,9 +107,11 @@ statement^:
 
 identifier_statement^:
   <1 Identifier (
-    (':' index_term)* 1>variable_access assignment_operator expression 1>assignment_statement
+    (':' index_term)* 1>variable_access assignment_tail line_termination 1>assignment_statement
   | [expression (',' expression)*] line_termination 1>command_others
   )
+| <2 argument_type (':' index_term)* 2>variable_access assignment_tail line_termination
+  2>assignment_statement
 ;
 
 // TODO: Warn about non-ignorable, non-comment trailing content in the AST
@@ -124,8 +126,15 @@ index_term:
 | '(' expression ')'
 ;
 
-assignment_operator^:
-  '=' | SQuoteEq | CompoundAssign
+// The right-hand side of `=` / `==` depends on the destination type (an
+// expression for integers, a FORM string for strings), so the lexer emits it as
+// a single AssignRhs to be tokenized after type resolution. `==` is accepted as
+// `=` (Emuera warns about it). The other operators always take expressions.
+assignment_tail^:
+  ('=' | '==') [AssignRhs]
+| (SQuoteEq | CompoundAssign) expression (',' expression)*
+| '++'
+| '--'
 ;
 
 // RawString consumes `;` literally, so no line comment here
