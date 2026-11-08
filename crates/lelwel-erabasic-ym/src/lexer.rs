@@ -1,5 +1,6 @@
 mod error;
 mod line_lexer;
+mod whitespace;
 
 use std::ops::Range;
 

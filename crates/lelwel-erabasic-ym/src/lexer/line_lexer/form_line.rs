@@ -1,5 +1,6 @@
 use logos::{Lexer, Logos};
 
+use crate::lexer::whitespace;
 use crate::lexer::{Token, TokenSink};
 
 #[derive(Logos, Debug, Clone, Copy, PartialEq, Eq)]
@@ -101,16 +102,11 @@ fn skip_leading_ws(lex: &mut Lexer<FormToken>, out: &mut TokenSink) {
         .remainder()
         .chars()
         .next()
-        .filter(|&c| is_inline_ws(c))
+        .filter(|&c| whitespace::is_inline_ws(c))
         .map_or(0, char::len_utf8);
     if n > 0 {
         let start = lex.span().end;
         out.push(Token::Whitespace, start..start + n);
         lex.bump(n);
     }
-}
-
-// FIXME: Duplicated with the definition in raw_string_line.rs
-fn is_inline_ws(c: char) -> bool {
-    matches!(c, ' ' | '\t' | '\x0C' | '\u{00A0}')
 }

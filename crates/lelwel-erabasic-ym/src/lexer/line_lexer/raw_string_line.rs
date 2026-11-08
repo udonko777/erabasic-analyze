@@ -1,9 +1,5 @@
+use crate::lexer::whitespace;
 use crate::lexer::{Token, TokenSink};
-
-fn is_inline_ws(c: char) -> bool {
-    // Excludes full-width space (U+3000)
-    matches!(c, ' ' | '\t' | '\x0C' | '\u{00A0}')
-}
 
 /// Tokenizes the tail of a raw-string command line.
 ///
@@ -28,7 +24,7 @@ pub fn push_raw_string_tail(out: &mut TokenSink, line: &str, start: usize) {
     let ws_len = line
         .chars()
         .next()
-        .filter(|&c| is_inline_ws(c))
+        .filter(|&c| whitespace::is_inline_ws(c))
         .map_or(0, char::len_utf8);
     let body_start = start + ws_len;
 
