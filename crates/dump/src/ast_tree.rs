@@ -28,20 +28,9 @@ fn build_definition(tree: &mut TreeBuilder, def: &Definition<'_>) {
 
 fn build_pre_processor(tree: &mut TreeBuilder, pp: &ast::PreProcessor<'_>) {
     match pp.kind() {
-        Some(PreProcessorKind::DimNumeric(d)) => {
+        Some(PreProcessorKind::DimDeclaration(d)) => {
             tree.begin_child(format!(
-                "DimNumeric {:?} [{:?}]",
-                d.name().and_then(|n| n.identifier()),
-                d.span()
-            ));
-            if let Some(init) = d.initializer() {
-                build_expression(tree, &init);
-            }
-            tree.end_child();
-        }
-        Some(PreProcessorKind::DimString(d)) => {
-            tree.begin_child(format!(
-                "DimString {:?} [{:?}]",
+                "DimDeclaration {:?} [{:?}]",
                 d.name().and_then(|n| n.identifier()),
                 d.span()
             ));

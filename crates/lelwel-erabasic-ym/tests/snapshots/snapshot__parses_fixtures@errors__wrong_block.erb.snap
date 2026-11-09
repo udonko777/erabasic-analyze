@@ -1,6 +1,5 @@
 ---
 source: crates/lelwel-erabasic-ym/tests/snapshot.rs
-assertion_line: 29
 expression: render(&source)
 input_file: crates/lelwel-erabasic-ym/tests/fixtures/errors/wrong_block.erb
 ---
@@ -12,8 +11,8 @@ file [0..106]
             LineTerminator "\n" [13..14]
         function_body [14..106]
             pre_processor [14..27]
-                dim_numeric [14..27]
-                    DimInteger "#DIM" [14..18]
+                dim_declaration [14..27]
+                    HashDIM "#DIM" [14..18]
                     Whitespace " " [18..19]
                     pre_processor_arguments [19..22]
                         Identifier "num" [19..22]

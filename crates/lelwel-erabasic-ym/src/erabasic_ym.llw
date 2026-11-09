@@ -11,7 +11,7 @@ token PlusPlus='++' MinusMinus='--' Excl='!' Tilde='~' Star='*' Slash='/' Percen
       Pipe='|' Hat='^' AndAnd='&&' PipePipe='||' HatHat='^^' ExclAnd='!&' ExclPipe='!|' Quest='?'
       Hash='#' LPar='(' RPar=')' LBrace='{' RBrace='}' Colon=':';
 token Dollar='$' At='@' Argument='<argument>' ArgumentString='<argument string>';
-token DimInteger='#DIM' DimString='#DIMS';
+token HashDIM='#DIM(S)';
 token HashSINGLE='#SINGLE' HashPRI='#PRI' HashLATER='#LATER' HashONLY='#ONLY'
       HashFUNCTION='#FUNCTION' HashFUNCTIONS='#FUNCTIONS' HashLOCALSIZE='#LOCALSIZE'
       HashLOCALSSIZE='#LOCALSSIZE' HashDEFINE='#DEFINE';
@@ -50,10 +50,9 @@ pre_processor:
 
 /* TODO */
 pre_processor_attribute:
-  '#DIM' storage_specifier* [pre_processor_arguments ['=' expression (',' expression)*]]
-  line_termination @dim_numeric
-| '#DIMS' storage_specifier* [pre_processor_arguments [SQuoteEq expression (',' expression)*]]
-  line_termination @dim_string
+  HashDIM storage_specifier*
+  [pre_processor_arguments ['=' expression (',' expression)*]] line_termination
+  @dim_declaration
 | event_modifier [pre_processor_arguments] line_termination
 ;
 

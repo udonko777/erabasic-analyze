@@ -176,10 +176,8 @@ pub enum Token {
     Argument,
     #[regex(r"ARGS\:[0-9]+")]
     ArgumentString,
-    #[token("#DIM")]
-    DimInteger,
-    #[token("#DIMS")]
-    DimString,
+    #[regex("#DIMS?")]
+    HashDIM,
     #[token("#SINGLE")]
     HashSINGLE,
     #[token("#PRI")]
