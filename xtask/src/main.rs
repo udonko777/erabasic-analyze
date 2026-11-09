@@ -1,6 +1,5 @@
-mod corpus;
-
 use clap::Parser as _;
+use xtask::corpus;
 
 /// Development tasks for erabasic-analyze.
 #[derive(clap::Parser)]
