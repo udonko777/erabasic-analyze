@@ -280,7 +280,23 @@ pub enum Token {
     Comment,
     Error,
     // FIXME: add more!!
-    #[regex("PRINTFORML?")]
+    #[regex(
+        r"(?x)
+        PRINTSINGLEFORM(?:K|D)?|
+        PRINTFORM(?:L?C)(?:K|D)?|
+        PRINTFORM(?:K|D)?(?:L|W)?|
+        DATAFORM|
+        PRINTPLAINFORM|
+        DRAWLINEFORM|
+        REUSELASTLINE|
+        STRLENFORMU?|
+        ENCODETOUNI|
+        THROW
+        DEBUGPRINTFORM|
+        DEBUGPRINTFORML|
+        PUTFORM
+    "
+    )]
     FormCommand,
     FormLeftBrace,
     FormRightBrace,
