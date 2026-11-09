@@ -56,7 +56,6 @@ fn lex_comment(lexer: &mut Lexer<'_, Token>) -> Result<(), LexerError> {
 }
 
 // TODO: implement lexer
-#[allow(clippy::upper_case_acronyms)]
 #[derive(Logos, Debug, PartialEq, Copy, Clone)]
 #[logos(error = LexerError)]
 pub enum Token {
