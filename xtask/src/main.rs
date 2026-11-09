@@ -15,7 +15,7 @@ enum Command {
     Corpus(corpus::Args),
 }
 
-fn main() -> std::process::ExitCode {
+fn main() -> anyhow::Result<std::process::ExitCode> {
     let cli = Cli::parse();
     match cli.command {
         Command::Corpus(args) => corpus::run(args),
