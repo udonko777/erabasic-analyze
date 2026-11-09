@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/lelwel-erabasic-ym", "crates/ast", "crates/dump"]
+members = ["crates/lelwel-erabasic-ym", "crates/ast", "crates/dump", "xtask"]
 
 [workspace.dependencies]
 logos = "0.16"

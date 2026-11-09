@@ -1,0 +1,23 @@
+mod corpus;
+
+use clap::Parser as _;
+
+/// Development tasks for erabasic-analyze.
+#[derive(clap::Parser)]
+struct Cli {
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(clap::Subcommand)]
+enum Command {
+    /// Lex/parse every `.erb`/`.erh` file under a directory and summarize the diagnostics.
+    Corpus(corpus::Args),
+}
+
+fn main() -> std::process::ExitCode {
+    let cli = Cli::parse();
+    match cli.command {
+        Command::Corpus(args) => corpus::run(args),
+    }
+}

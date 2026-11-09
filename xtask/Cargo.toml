@@ -1,0 +1,12 @@
+[package]
+name = "xtask"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+lelwel-erabasic-ym = { path = "../crates/lelwel-erabasic-ym" }
+codespan-reporting = { workspace = true }
+clap = { version = "4", features = ["derive"] }
+serde_json = "1"
