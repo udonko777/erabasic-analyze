@@ -287,7 +287,6 @@ pub enum Token {
     #[regex(";", lex_comment)]
     Comment,
     Error,
-    // FIXME: add more!!
     #[regex(
         r"(?x)
         PRINTSINGLEFORM(?:K|D)?|
