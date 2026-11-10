@@ -1,4 +1,5 @@
 mod error;
+mod form;
 mod line_lexer;
 mod whitespace;
 
@@ -10,7 +11,6 @@ use error::LexerError;
 use logos::{Lexer, Logos};
 
 use line_lexer::assignment_line::{AssignHead, push_assign_rhs_tail};
-use line_lexer::form_line;
 use line_lexer::macro_line::push_label_tail;
 use line_lexer::raw_string_line::push_raw_string_tail;
 
@@ -93,8 +93,16 @@ pub enum Token {
     ExponentIntegerConst,
     #[token("\"", parse_string)]
     StringConst,
+    /// `@"`; the body is lexed by `form::lex_form_string`.
     #[token("@\"")]
-    FormStringConst,
+    FormStringOpen,
+    FormStringClose,
+    /// `\@`; the rest is lexed by `form::lex_yen_at`.
+    #[token("\\@")]
+    YenAtOpen,
+    YenAtQuest,
+    YenAtSharp,
+    YenAtClose,
     #[token("=")]
     Eq,
     #[regex(r"(\+|-|\*|/|%|<<|>>|&|\||\^)=")]
@@ -399,9 +407,27 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, V
             }
             Token::FormCommand => {
                 out.push(token, span);
-                lexer = form_line::lex_form_line(lexer, &mut out);
-                // the form line lexer consumes the line terminator
-                head = AssignHead::LineStart;
+                // a single leading whitespace is a separator, not part of the text
+                let ws_len = lexer
+                    .remainder()
+                    .chars()
+                    .next()
+                    .filter(|&c| whitespace::is_inline_ws(c))
+                    .map_or(0, char::len_utf8);
+                if ws_len > 0 {
+                    let start = lexer.span().end;
+                    out.push(Token::Whitespace, start..start + ws_len);
+                    lexer.bump(ws_len);
+                }
+                form::lex_form_line(&mut lexer, &mut out, diags);
+            }
+            Token::FormStringOpen => {
+                out.push(token, span);
+                form::lex_form_string(&mut lexer, &mut out, diags);
+            }
+            Token::YenAtOpen => {
+                out.push(token, span);
+                form::lex_yen_at(&mut lexer, &mut out, diags);
             }
             token => {
                 out.push(token, span);

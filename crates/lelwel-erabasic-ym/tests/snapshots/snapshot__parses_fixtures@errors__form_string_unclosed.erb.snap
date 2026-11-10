@@ -1,0 +1,28 @@
+---
+source: crates/lelwel-erabasic-ym/tests/snapshot.rs
+expression: render(&source)
+input_file: crates/lelwel-erabasic-ym/tests/fixtures/errors/form_string_unclosed.erb
+---
+file [0..22]
+    command_others [0..13]
+        Identifier "PRINTS" [0..6]
+        Whitespace " " [6..7]
+        form_string [7..12]
+            FormStringOpen "@\"" [7..9]
+            RawString "abc" [9..12]
+            FormStringClose "" [12..12]
+        line_termination [12..13]
+            LineTerminator "\n" [12..13]
+    command_others [13..22]
+        Identifier "PRINTS" [13..19]
+        Whitespace " " [19..20]
+        DecimalConst "1" [20..21]
+        line_termination [21..22]
+            LineTerminator "\n" [21..22]
+
+--- diagnostics ---
+error: unterminated formatted string: missing closing `"`
+  ┌─ fixture.erb:1:8
+  │
+1 │ PRINTS @"abc
+  │        ^^^^^

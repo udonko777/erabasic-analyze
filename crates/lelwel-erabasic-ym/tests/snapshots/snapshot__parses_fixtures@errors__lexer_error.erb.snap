@@ -70,7 +70,7 @@ error: invalid syntax, expected one of: <assignment right-hand side>, <comment>,
 2 │ STR:(1 + (2):idx = {num}
   │                    ^
 
-error: invalid syntax, expected one of: <argument>, <argument string>, <binary literal>, ':', <comment>, <compound assign>, <decimal literal>, '=', '==', '!', <exponent integer literal>, <hex literal>, <identifier>, '(', <lineTerminator>, '-', '--', '+', '++', <single quote equal>, <power of two literal>, <string literal>, '~'
+error: invalid syntax, expected one of: <argument>, <argument string>, <binary literal>, ':', <comment>, <compound assign>, <decimal literal>, '=', '==', '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '(', <lineTerminator>, '-', '--', '+', '++', <single quote equal>, <power of two literal>, <string literal>, '~', '\@'
   ┌─ fixture.erb:2:24
   │
 2 │ STR:(1 + (2):idx = {num}

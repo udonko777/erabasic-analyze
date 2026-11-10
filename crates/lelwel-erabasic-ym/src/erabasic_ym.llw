@@ -5,6 +5,8 @@ token DecimalConst='<decimal literal>' HexConst='<hex literal>' BinaryConst='<bi
       ScaledPowerOfTwoConst='<power of two literal>'
       ExponentIntegerConst='<exponent integer literal>';
 token StringConst='<string literal>';
+token FormStringOpen='@"' FormStringClose='<closing ">';
+token YenAtOpen='\\@' YenAtQuest='<\\@ ?>' YenAtSharp='<\\@ #>' YenAtClose='<closing \\@>';
 token Eq='=' SQuoteEq='<single quote equal>' CompoundAssign='<compound assign>' Comma=',';
 token PlusPlus='++' MinusMinus='--' Excl='!' Tilde='~' Star='*' Slash='/' Percent='%' Plus='+'
       Minus='-' LtLt='<<' GtGt='>>' Lt='<' Gt='>' Leq='<=' Geq='>=' EqEq='==' Neq='!=' And='&'
@@ -139,14 +141,24 @@ assignment_tail^:
 // RawString consumes `;` literally, so no line comment here
 command_unquoted_string: RawStringCommand RawString LineTerminator;
 
-command_form: FormCommand command_form_text*;
+command_form: FormCommand form_text*;
 
-command_form_text^:
+// FORM text shared by FORM commands, `@"…"` and the branches of `\@…\@`.
+// The lexer never emits YenAtOpen inside a `\@` branch (`\@` ends it there),
+// so `\@…\@` can only nest through `%…%` or `{…}`.
+form_text^:
   RawString
 | numeric_form_literal
 | string_form_literal
 | FormTripleSigil
+| yen_at_ternary
 ;
+
+// `@"…"` in an expression
+form_string: FormStringOpen form_text* FormStringClose;
+
+// `\@ cond ? true # false \@`; `#` and the false branch may be omitted
+yen_at_ternary: YenAtOpen expression YenAtQuest form_text* [YenAtSharp form_text*] YenAtClose;
 
 numeric_form_literal: FormLeftBrace expression FormRightBrace;
 
@@ -246,6 +258,8 @@ expression:
 | expression '?' expression '#' expression @expression_ternary
 | numeric_const ^
 | StringConst
+| form_string ^
+| yen_at_ternary ^
 | argument_type ^
 | variable_access ^
 | '(' expression ')' @expression_parenthesis
