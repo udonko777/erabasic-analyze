@@ -265,7 +265,8 @@ pub enum Token {
     Do,
     #[token("LOOP")]
     Loop,
-    #[regex(r"[ \t\f\u00A0]+")]
+    // issue#3
+    #[regex(r"[ \t\f\u00A0\u3000]+")]
     Whitespace,
     #[token("RETURN", ignore(case))]
     Return,
