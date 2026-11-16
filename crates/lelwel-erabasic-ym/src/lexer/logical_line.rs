@@ -38,6 +38,7 @@
 //! - A nested `{` line is an error in Emuera. It is reported here too, but
 //!   then lexed as an ordinary `{` inside the body.
 
+use std::iter;
 use std::ops::Range;
 
 use crate::lexer::error::LexerError;
@@ -137,10 +138,8 @@ fn logical_line(source: &str, line: PhysicalLine, diags: &mut Vec<Diagnostic<()>
         return LogicalLine::plain(&line);
     };
     let err = match brace.kind {
-        Brace::Open => match find_close(source, &line, diags) {
-            Some((close, close_brace)) => {
-                return block(source, &line, brace, &close, close_brace, diags);
-            }
+        Brace::Open => match find_close(source, &line) {
+            Some(end) => return block(source, &line, brace, end, diags),
             None => LexerError::NotCloseLineContinuation,
         },
         Brace::Close => LexerError::UnexpectedContinuationEnd,
@@ -161,15 +160,20 @@ fn stray_brace(line: &PhysicalLine, brace: LeadingBrace) -> LogicalLine {
     }
 }
 
-/// A block from the `{` line `open` to the `}` line `close`.
+/// A block from the `{` line `open` to the `}` line `end`.
 fn block(
     source: &str,
     open: &PhysicalLine,
     open_brace: LeadingBrace,
-    close: &PhysicalLine,
-    close_brace: LeadingBrace,
+    end: BlockEnd,
     diags: &mut Vec<Diagnostic<()>>,
 ) -> LogicalLine {
+    let BlockEnd {
+        nested,
+        close,
+        close_brace,
+    } = end;
+
     // `line.Trim() != "{"` in Emuera; still treated as an opening line
     let open_trailing = open.after(&open_brace);
     report_junk(
@@ -178,8 +182,19 @@ fn block(
         LexerError::CharacterAfterContinuation,
         diags,
     );
-
+    diags.extend(
+        nested
+            .into_iter()
+            .map(|at| LexerError::UnexpectedContinuation.into_diagnostic(at)),
+    );
     let close_trailing = close.after(&close_brace);
+    report_junk(
+        source,
+        close_trailing.clone(),
+        LexerError::CharacterAfterContinuationEnd,
+        diags,
+    );
+
     LogicalLine {
         open: Some(BraceLine::new(
             Token::ContinuationOpen,
@@ -192,47 +207,43 @@ fn block(
             close_brace,
             close_trailing,
         )),
-        terminator: close.terminator.clone(),
+        terminator: close.terminator,
     }
 }
 
-/// Finds the closing `}` line of the block opened by the `{` line `open`,
-/// together with its brace.
+struct BlockEnd {
+    /// Nested `{` lines, which Emuera rejects.
+    nested: Vec<Range<usize>>,
+    close: PhysicalLine,
+    close_brace: LeadingBrace,
+}
+
+/// Finds the `}` line closing the block opened by `open`.
 ///
-/// Reports malformed closing lines and nested `{` lines, mirroring the checks
-/// in Emuera's `ReadEnabledLine`. Returns `None` without reporting anything
-/// if the block is never closed.
-fn find_close(
-    source: &str,
-    open: &PhysicalLine,
-    diags: &mut Vec<Diagnostic<()>>,
-) -> Option<(PhysicalLine, LeadingBrace)> {
-    let mut found = vec![];
-    let mut line = open.next(source)?;
-    loop {
-        // Emuera uses `TrimStart` / `TrimEnd`, which accept any white space
-        if let Some(brace) = line.leading_brace(source, char::is_whitespace) {
-            match brace.kind {
-                Brace::Close => {
-                    report_junk(
-                        source,
-                        line.after(&brace),
-                        LexerError::CharacterAfterContinuationEnd,
-                        &mut found,
-                    );
-                    diags.append(&mut found);
-                    return Some((line, brace));
-                }
-                // only `TrimStart`: `"{ "` is joined as an ordinary line in Emuera
-                Brace::Open if line.after(&brace).is_empty() => {
-                    let err = LexerError::UnexpectedContinuation;
-                    found.push(err.into_diagnostic(brace.span));
-                }
-                Brace::Open => {}
+/// Returns `None` if the block is never closed. Nested `{` lines found on the
+/// way are then dropped, so they are not reported in that case.
+fn find_close(source: &str, open: &PhysicalLine) -> Option<BlockEnd> {
+    let mut nested = vec![];
+    let inner = iter::successors(open.next(source), |line| line.next(source));
+    for line in inner {
+        // Emuera uses `TrimStart`, which accepts any white space
+        let Some(brace) = line.leading_brace(source, char::is_whitespace) else {
+            continue;
+        };
+        match brace.kind {
+            Brace::Close => {
+                return Some(BlockEnd {
+                    nested,
+                    close: line,
+                    close_brace: brace,
+                });
             }
+            // only `TrimStart`: `"{ "` is joined as an ordinary line in Emuera
+            Brace::Open if line.after(&brace).is_empty() => nested.push(brace.span),
+            Brace::Open => {}
         }
-        line = line.next(source)?;
     }
+    None
 }
 
 /// Reports `err` if `range` contains anything but whitespace.
