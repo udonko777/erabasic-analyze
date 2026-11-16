@@ -22,7 +22,9 @@
 //!
 //! None of these consume a line terminator. When they reach the end of the
 //! line before the expected terminator, they report a diagnostic and push a
-//! zero-width closing token, so the parser sees a balanced construct.
+//! zero-width closing token, so the parser sees a balanced construct. Inside
+//! a line continuation block, "the line" is the logical line, so FORM text
+//! and embedded expressions may span physical lines.
 //!
 //! Submodules:
 //!
@@ -40,6 +42,7 @@ use std::ops::Range;
 
 use logos::Lexer;
 
+use crate::lexer::continuation;
 use crate::lexer::error::LexerError;
 use crate::lexer::{Token, TokenSink};
 use crate::model::diagnostic::Diagnostic;
@@ -97,6 +100,17 @@ impl FormLexer<'_, '_> {
     /// Absolute offset of the next character to be lexed.
     fn pos(&self) -> usize {
         self.lex.span().end
+    }
+
+    /// Whether the lexer is at the end of the logical line.
+    fn at_eol(&self) -> bool {
+        continuation::is_at_logical_line_end(self.lex)
+    }
+
+    /// Whether the lexer is inside a line continuation block, where line
+    /// breaks are part of the logical line.
+    fn in_continuation(&self) -> bool {
+        self.lex.extras.block_end.is_some()
     }
 
     fn error(&mut self, err: LexerError, span: Range<usize>) {

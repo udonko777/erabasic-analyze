@@ -1,3 +1,4 @@
+mod continuation;
 mod error;
 mod form;
 mod line_lexer;
@@ -7,6 +8,7 @@ use std::ops::Range;
 
 use crate::model::Span;
 use crate::model::diagnostic::Diagnostic;
+use continuation::{LexerExtras, line_break_token, logical_line_len};
 use error::LexerError;
 use logos::{Lexer, Logos};
 
@@ -14,50 +16,48 @@ use line_lexer::assignment_line::{AssignHead, push_assign_rhs_tail};
 use line_lexer::macro_line::push_label_tail;
 use line_lexer::raw_string_line::push_raw_string_tail;
 
-// unescaped line break always ends the string as unterminated,
-// since erabasic string literals never span physical lines.
+// A line break ends the string as unterminated, since erabasic string
+// literals never span logical lines. Inside a continuation block the inner
+// line breaks are part of the logical line (joined with a space in Emuera), so
+// the string may continue on the next physical line.
 fn parse_string(lexer: &mut Lexer<'_, Token>) -> Result<(), LexerError> {
     let literal_sign = lexer.slice().chars().next().unwrap();
-    let mut text = lexer.remainder().chars();
-    while let Some(c) = text.next() {
+    let rest = lexer.remainder();
+    let body = &rest[..logical_line_len(lexer)];
+    let mut text = body.char_indices();
+    while let Some((i, c)) = text.next() {
         match c {
             '\\' => {
-                lexer.bump(1);
-                match text.next() {
-                    None => return Err(LexerError::MissingCharacterAfterEscape),
-                    Some('\n' | '\r') => {
-                        return Err(LexerError::UnterminatedString);
-                    }
-                    Some(escaped) => lexer.bump(escaped.len_utf8()),
+                if text.next().is_none() {
+                    lexer.bump(i + 1);
+                    return Err(if body.len() == rest.len() {
+                        LexerError::MissingCharacterAfterEscape
+                    } else {
+                        LexerError::UnterminatedString
+                    });
                 }
             }
             _ if c == literal_sign => {
-                lexer.bump(1);
+                lexer.bump(i + 1);
                 return Ok(());
             }
-            _ if matches!(c, '\n' | '\r') => {
-                return Err(LexerError::UnterminatedString);
-            }
-            _ => lexer.bump(c.len_utf8()),
+            _ => {}
         }
     }
+    lexer.bump(body.len());
     Err(LexerError::UnterminatedString)
 }
 
+// Inside a continuation block, a comment swallows the rest of the logical
+// line, i.e. every following inner line, as in Emuera.
 fn lex_comment(lexer: &mut Lexer<'_, Token>) -> Result<(), LexerError> {
-    let rest = lexer.remainder();
-    for c in rest.chars() {
-        if matches!(c, '\n' | '\r') {
-            break;
-        }
-        lexer.bump(c.len_utf8());
-    }
+    lexer.bump(logical_line_len(lexer));
     Ok(())
 }
 
 // TODO: implement lexer
 #[derive(Logos, Debug, PartialEq, Copy, Clone)]
-#[logos(error = LexerError)]
+#[logos(error = LexerError, extras = LexerExtras)]
 pub enum Token {
     EOF,
     #[regex( r"(PRINTSINGLE[KD]?|PRINTPLAIN|PRINTL?C[KD]?|PRINT[KD]?[LW]?|DATA|CUSTOMDRAWLINE|SETCOLORBYNAME|SETBGCOLORBYNAME|STRLENU?|ESCAPE|DEBUGPRINTL?)")]
@@ -284,6 +284,13 @@ pub enum Token {
     ReturnForm,
     #[regex(r"\r?\n")]
     LineTerminator,
+    /// A line consisting solely of `{`, opening a line continuation block.
+    /// See [`continuation`].
+    ContinuationOpen,
+    /// A line break inside a line continuation block.
+    ContinuationBreak,
+    /// A line consisting solely of `}`, closing a line continuation block.
+    ContinuationClose,
     #[regex(";", lex_comment)]
     Comment,
     Error,
@@ -354,11 +361,30 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, V
     let mut lexer = Token::lexer(source);
     let mut out = TokenSink::default();
     let mut head = AssignHead::LineStart;
-    while let Some(result) = lexer.next() {
+    // whether the lexer is at the start of a physical line
+    let mut line_start = true;
+    loop {
+        // a raw string, comment, etc. may have consumed up to the closing
+        // line of a continuation block without leaving a line break behind
+        if line_start || lexer.extras.block_end == Some(lexer.span().end) {
+            line_start = false;
+            if lexer.extras.block_end.is_none() {
+                continuation::line_start(&mut lexer, &mut out, diags);
+            } else {
+                continuation::inner_line_start(&mut lexer, &mut out);
+            }
+        }
+        let Some(result) = lexer.next() else {
+            break;
+        };
         let span = lexer.span();
 
         let prev_head = head;
         let token = match result {
+            Ok(Token::LineTerminator) => {
+                line_start = true;
+                line_break_token(&lexer, span.end)
+            }
             Ok(token) => token,
             Err(err) => {
                 head = AssignHead::NotAssign;
@@ -375,7 +401,7 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, V
                 out.push(token, span);
 
                 let rest = lexer.remainder();
-                let line_len = rest.find(['\r', '\n']).unwrap_or(rest.len());
+                let line_len = logical_line_len(&lexer);
                 push_assign_rhs_tail(&mut out, &rest[..line_len], start);
                 lexer.bump(line_len);
             }
@@ -384,7 +410,7 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, V
                 out.push(token, span);
 
                 let rest = lexer.remainder();
-                let line_len = rest.find(['\r', '\n']).unwrap_or(rest.len());
+                let line_len = logical_line_len(&lexer);
                 push_raw_string_tail(&mut out, &rest[..line_len], start);
                 lexer.bump(line_len);
             }
@@ -398,26 +424,19 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, V
                     out.push(Token::Identifier, start..start + name_len);
                 }
 
-                let line_len = rest.find(['\r', '\n']).unwrap_or(rest.len());
-                let line = &rest[..line_len];
+                let line = &rest[..logical_line_len(&lexer)];
                 let code_len = line.find(';').unwrap_or(line.len());
                 push_label_tail(&mut out, &line[name_len..code_len], start + name_len);
                 lexer.bump(code_len);
             }
             Token::FormCommand => {
                 out.push(token, span);
-                // a single leading whitespace is a separator, not part of the text
-                let ws_len = lexer
-                    .remainder()
-                    .chars()
-                    .next()
-                    .filter(|&c| whitespace::is_inline_ws(c))
-                    .map_or(0, char::len_utf8);
-                if ws_len > 0 {
-                    let start = lexer.span().end;
-                    out.push(Token::Whitespace, start..start + ws_len);
-                    lexer.bump(ws_len);
-                }
+                // a single leading whitespace (or a line break inside a
+                // continuation block) is a separator, not part of the text
+                let ws_len = continuation::separator_len(lexer.remainder());
+                let start = lexer.span().end;
+                continuation::push_trivia(&mut out, &lexer.remainder()[..ws_len], start);
+                lexer.bump(ws_len);
                 form::lex_form_line(&mut lexer, &mut out, diags);
             }
             Token::FormStringOpen => {

@@ -19,7 +19,7 @@ pub enum FormEnd {
 /// What stopped `FormLexer::form`. The terminator itself is not consumed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum FormStop {
-    /// Line terminator or end of input.
+    /// End of the logical line or end of input.
     Eol,
     /// `"` (only with [`FormEnd::DoubleQuote`]).
     DoubleQuote,
@@ -30,9 +30,10 @@ pub(super) enum FormStop {
 }
 
 impl FormEnd {
-    /// Returns the terminator `rest` starts with, if any.
-    pub(super) fn stop_at(self, rest: &str) -> Option<FormStop> {
-        if at_eol(rest) {
+    /// Returns the terminator `rest` starts with, if any. `at_eol` tells
+    /// whether `rest` is at the end of the logical line.
+    pub(super) fn stop_at(self, rest: &str, at_eol: bool) -> Option<FormStop> {
+        if at_eol {
             return Some(FormStop::Eol);
         }
         match self {
@@ -99,8 +100,4 @@ impl FormSpecial {
             _ => None,
         }
     }
-}
-
-pub(super) fn at_eol(rest: &str) -> bool {
-    rest.is_empty() || rest.starts_with(['\r', '\n'])
 }

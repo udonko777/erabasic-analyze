@@ -1,8 +1,9 @@
 //! Expressions embedded in FORM text (`%…%`, `{…}`, `\@ cond ?`).
 
 use super::FormLexer;
-use super::terminator::{ExprEnd, at_eol};
+use super::terminator::ExprEnd;
 use crate::lexer::Token;
+use crate::lexer::continuation::line_break_token;
 
 impl FormLexer<'_, '_> {
     /// Lexes an embedded expression with the main lexer up to the terminator
@@ -12,10 +13,10 @@ impl FormLexer<'_, '_> {
     pub(super) fn expr(&mut self, end: ExprEnd) -> bool {
         let mut depth: i32 = 0;
         loop {
-            let rest = self.lex.remainder();
-            if at_eol(rest) {
+            if self.at_eol() {
                 return false;
             }
+            let rest = self.lex.remainder();
             // Terminators are checked on the raw text so that e.g. `%=` after
             // `%A` is not lexed as a compound assignment operator.
             if end.terminates(rest, depth) {
@@ -26,10 +27,14 @@ impl FormLexer<'_, '_> {
                 return false;
             };
             let span = self.lex.span();
-            let token = res.unwrap_or_else(|err| {
-                self.error(err, span.clone());
-                Token::Error
-            });
+            let token = match res {
+                Ok(Token::LineTerminator) => line_break_token(self.lex, span.end),
+                Ok(token) => token,
+                Err(err) => {
+                    self.error(err, span.clone());
+                    Token::Error
+                }
+            };
             self.out.push(token, span);
 
             match token {

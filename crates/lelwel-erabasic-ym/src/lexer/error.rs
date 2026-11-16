@@ -19,6 +19,16 @@ pub enum LexerError {
     UnterminatedYenAt,
     /// `\@ cond ? … \@` without `#` (a warning in Emuera).
     MissingYenAtSharp,
+    /// A line starting with `}` outside a line continuation block.
+    UnexpectedContinuationEnd,
+    /// Characters other than `{` on the opening line of a line continuation.
+    CharacterAfterContinuation,
+    /// A line consisting solely of `{` inside a line continuation block.
+    UnexpectedContinuation,
+    /// Characters other than `}` on the closing line of a line continuation.
+    CharacterAfterContinuationEnd,
+    /// A line continuation block without the closing `}` line.
+    NotCloseLineContinuation,
     // TODO: add more errors if required
 }
 
@@ -44,6 +54,25 @@ impl LexerError {
             Self::MissingYenAtSharp => (
                 Diagnostic::warning(),
                 "missing `#` in `\\@`; the false branch is treated as an empty string",
+            ),
+            Self::UnexpectedContinuationEnd => (
+                Diagnostic::error(),
+                "unexpected `}` outside a line continuation",
+            ),
+            Self::CharacterAfterContinuation => (
+                Diagnostic::error(),
+                "the opening line of a line continuation must contain only `{`",
+            ),
+            Self::UnexpectedContinuation => {
+                (Diagnostic::error(), "line continuations cannot be nested")
+            }
+            Self::CharacterAfterContinuationEnd => (
+                Diagnostic::error(),
+                "the closing line of a line continuation must contain only `}`",
+            ),
+            Self::NotCloseLineContinuation => (
+                Diagnostic::error(),
+                "unterminated line continuation: missing closing `}` line",
             ),
         };
         diagnostic

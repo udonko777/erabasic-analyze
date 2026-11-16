@@ -16,7 +16,7 @@ impl FormLexer<'_, '_> {
         let mut text_start = self.pos();
         loop {
             let rest = self.lex.remainder();
-            if let Some(stop) = end.stop_at(rest) {
+            if let Some(stop) = end.stop_at(rest, self.at_eol()) {
                 self.flush_text(text_start);
                 return stop;
             }
@@ -51,10 +51,14 @@ impl FormLexer<'_, '_> {
     /// Consumes one literal character of FORM text. An escape is consumed
     /// together with the escaped character, so e.g. `\%` stays literal.
     fn bump_literal(&mut self, rest: &str) {
+        let in_continuation = self.in_continuation();
         let mut chars = rest.chars();
         let len = match chars.next() {
             Some('\\') => match chars.next() {
-                Some(escaped) if !matches!(escaped, '\r' | '\n') => 1 + escaped.len_utf8(),
+                // a line break inside a continuation block is joined as a space
+                Some(escaped) if in_continuation || !matches!(escaped, '\r' | '\n') => {
+                    1 + escaped.len_utf8()
+                }
                 _ => {
                     // keep the lone `\` as text to avoid cascading parse errors
                     let at = self.pos();
@@ -63,7 +67,7 @@ impl FormLexer<'_, '_> {
                 }
             },
             Some(c) => c.len_utf8(),
-            None => unreachable!("end of input is handled by `FormEnd::stop_at`"),
+            None => unreachable!("end of input is handled by `FormLexer::at_eol`"),
         };
         self.lex.bump(len);
     }

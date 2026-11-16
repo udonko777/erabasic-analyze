@@ -28,12 +28,16 @@ token Repeat='REPEAT' Rend='REND' For='FOR' Next='NEXT' While='WHILE' Wend='WEND
       Loop='LOOP';
 token Return='RETURN' ReturnF='RETURNF' ReturnForm='RETURNFORM';
 token Whitespace LineTerminator='<lineTerminator>';
+token ContinuationOpen='<{ line>' ContinuationBreak='<continued line break>'
+      ContinuationClose='<} line>';
 token NotCommentMarker=';!;' DebugCommentMarker=';#;';
 token Comment='<comment>';
 token FormCommand='form command' FormLeftBrace='<{>' FormRightBrace='<}>' FormPercentOpen='<%~>'
       FormPercentClose='<~%>' FormTripleSigil='form triple sigil';
 
-skip Whitespace;
+// A `{` line, the line breaks up to the next `}` line, and the `}` line join
+// physical lines into one logical line (see `lexer/continuation.rs`).
+skip Whitespace ContinuationOpen ContinuationBreak ContinuationClose;
 
 start file;
 

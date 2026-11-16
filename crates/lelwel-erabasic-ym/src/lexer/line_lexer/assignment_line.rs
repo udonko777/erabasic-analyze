@@ -1,4 +1,4 @@
-use crate::lexer::whitespace;
+use crate::lexer::continuation;
 use crate::lexer::{Token, TokenSink};
 
 /// Tracks whether the current line still looks like the head of an assignment
@@ -30,15 +30,18 @@ pub enum AssignHead {
 impl AssignHead {
     /// Returns the state after `token`.
     ///
-    /// `Whitespace` never changes the state and `LineTerminator` always resets
-    /// it to [`AssignHead::LineStart`]. An `=` / `==` seen in
+    /// `Whitespace` and the line continuation tokens never change the state
+    /// and `LineTerminator` always resets it to [`AssignHead::LineStart`]. An `=` / `==` seen in
     /// [`AssignHead::AfterTerm`] is where the caller defers the rest of the
     /// line; the state after it is [`AssignHead::NotAssign`].
     pub fn next(self, token: &Token) -> Self {
         use AssignHead::*;
         match token {
             Token::LineTerminator => return LineStart,
-            Token::Whitespace => return self,
+            Token::Whitespace
+            | Token::ContinuationOpen
+            | Token::ContinuationBreak
+            | Token::ContinuationClose => return self,
             _ => {}
         }
         match self {
@@ -75,9 +78,10 @@ impl AssignHead {
 /// Tokenizes the right-hand side of an `=` / `==` assignment.
 ///
 /// Leading inline whitespace becomes a `Token::Whitespace`, and everything else
-/// up to the end of the line (including any `;`)
+/// up to the end of the logical line (including any `;`)
 /// becomes a single `Token::AssignRhs`. Nothing is emitted for an empty
-/// right-hand side.
+/// right-hand side. Inside a line continuation block, leading line breaks
+/// become `Token::ContinuationBreak` and the rest may span physical lines.
 ///
 /// ```text
 /// S = aaa%S% ;x   →  ..., Eq, Whitespace("␣"), AssignRhs("aaa%S% ;x")
@@ -87,16 +91,15 @@ impl AssignHead {
 /// # Arguments
 ///
 /// * `out` - Sink that receives the produced tokens and their spans.
-/// * `line` - Text from immediately after the operator up to (but not
-///   including) the line terminator.
+/// * `line` - Text from immediately after the operator up to the end of the
+///   logical line (see `continuation::logical_line_len`).
 /// * `start` - Absolute byte offset of `line` within the source.
 pub fn push_assign_rhs_tail(out: &mut TokenSink, line: &str, start: usize) {
-    let body = line.trim_start_matches(whitespace::is_inline_ws);
-    let body_start = start + (line.len() - body.len());
+    let lead = continuation::trivia_len(line);
+    let body = &line[lead..];
+    let body_start = start + lead;
 
-    if body_start > start {
-        out.push(Token::Whitespace, start..body_start);
-    }
+    continuation::push_trivia(out, &line[..lead], start);
     if !body.is_empty() {
         out.push(Token::AssignRhs, body_start..start + line.len());
     }
