@@ -137,11 +137,16 @@ fn logical_line(source: &str, line: PhysicalLine, diags: &mut Vec<Diagnostic<()>
     let Some(brace) = line.leading_brace(source, is_inline_ws) else {
         return LogicalLine::plain(&line);
     };
+
+    #[expect(clippy::collapsible_if)]
+    if brace.kind == Brace::Open {
+        if let Some(end) = find_close(source, &line) {
+            return block(source, &line, brace, end, diags);
+        }
+    }
+
     let err = match brace.kind {
-        Brace::Open => match find_close(source, &line) {
-            Some(end) => return block(source, &line, brace, end, diags),
-            None => LexerError::NotCloseLineContinuation,
-        },
+        Brace::Open => LexerError::NotCloseLineContinuation,
         Brace::Close => LexerError::UnexpectedContinuationEnd,
     };
     diags.push(err.into_diagnostic(brace.span.clone()));
