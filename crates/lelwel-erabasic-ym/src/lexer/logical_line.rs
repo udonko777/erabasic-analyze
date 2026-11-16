@@ -265,18 +265,16 @@ struct PhysicalLine {
 impl PhysicalLine {
     /// The physical line starting at `start`.
     fn at(source: &str, start: usize) -> Self {
-        let Some(len) = source[start..].find('\n') else {
+        let rest = &source[start..];
+        let Some(len) = rest.find('\n') else {
             return Self {
                 text: start..source.len(),
                 terminator: None,
             };
         };
+        let line = &rest[..len];
+        let text_end = start + line.strip_suffix('\r').unwrap_or(line).len();
         let newline = start + len;
-        let text_end = if newline > start && source[..newline].ends_with('\r') {
-            newline - 1
-        } else {
-            newline
-        };
         Self {
             text: start..text_end,
             terminator: Some(text_end..newline + 1),
