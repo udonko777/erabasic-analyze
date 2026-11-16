@@ -122,7 +122,7 @@ pub fn split(source: &str, diags: &mut Vec<Diagnostic<()>>) -> Vec<LogicalLine> 
     lines
 }
 
-/// The logical line starting at the physical line `line`.
+/// The logical line starting at the `line`.
 fn logical_line(source: &str, line: PhysicalLine, diags: &mut Vec<Diagnostic<()>>) -> LogicalLine {
     let Some(brace) = line.leading_brace(source, is_inline_ws) else {
         return LogicalLine::plain(&line);
