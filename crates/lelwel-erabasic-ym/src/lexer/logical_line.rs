@@ -9,9 +9,6 @@
 //! a contiguous slice of the source, so it is lexed like any other line, and
 //! every span still points into the original source.
 //!
-//! The source is first split into [`LogicalLine`]s by [`split`], which also
-//! reports every malformed `{` / `}` line. Each line is then lexed on its
-//! own, so "the end of the line" is simply the end of the lexer's input:
 //! raw strings, assignment right-hand sides, FORM text, string literals and
 //! comments may span the physical lines of a block, as in Emuera. A `;`
 //! comment inside a block therefore swallows every following inner line,
@@ -63,6 +60,18 @@ pub struct LogicalLine {
     pub terminator: Option<Range<usize>>,
 }
 
+impl LogicalLine {
+    /// A logical line that is just one physical line.
+    fn plain(line: &PhysicalLine) -> Self {
+        Self {
+            open: None,
+            body: line.text.clone(),
+            close: None,
+            terminator: line.terminator.clone(),
+        }
+    }
+}
+
 /// A `{` / `}` at the start of a physical line, which the lexer does not see.
 #[derive(Debug, Clone)]
 pub struct BraceLine {
@@ -103,34 +112,7 @@ pub fn split(source: &str, diags: &mut Vec<Diagnostic<()>>) -> Vec<LogicalLine> 
     let mut lines = vec![];
     let mut pos = 0;
     while pos < source.len() {
-        let line = PhysicalLine::at(source, pos);
-        let logical = match line.leading_brace(source, is_inline_ws) {
-            Some(brace @ (b'{' | b'}')) => {
-                let lead = line.text.start..line.text.start + line.lead_len(source, is_inline_ws);
-                let brace_at = lead.end..lead.end + 1;
-                let close = (brace == b'{')
-                    .then(|| find_close(source, &line, diags))
-                    .flatten();
-                match close {
-                    Some(close) => block(source, &line, lead, brace_at, &close, diags),
-                    None => {
-                        let err = if brace == b'{' {
-                            LexerError::NotCloseLineContinuation
-                        } else {
-                            LexerError::UnexpectedContinuationEnd
-                        };
-                        diags.push(err.into_diagnostic(brace_at.clone()));
-                        stray_brace(&line, lead, brace_at)
-                    }
-                }
-            }
-            _ => LogicalLine {
-                open: None,
-                body: line.text.clone(),
-                close: None,
-                terminator: line.terminator.clone(),
-            },
-        };
+        let logical = logical_line(source, PhysicalLine::at(source, pos), diags);
         pos = logical
             .terminator
             .as_ref()
@@ -138,6 +120,23 @@ pub fn split(source: &str, diags: &mut Vec<Diagnostic<()>>) -> Vec<LogicalLine> 
         lines.push(logical);
     }
     lines
+}
+
+/// The logical line starting at the physical line `line`.
+fn logical_line(source: &str, line: PhysicalLine, diags: &mut Vec<Diagnostic<()>>) -> LogicalLine {
+    let Some(brace) = line.leading_brace(source, is_inline_ws) else {
+        return LogicalLine::plain(&line);
+    };
+    let (lead, brace_at) = line.brace_spans(source, is_inline_ws);
+    let err = match brace {
+        b'{' => match find_close(source, &line, diags) {
+            Some(close) => return block(source, &line, lead, brace_at, &close, diags),
+            None => LexerError::NotCloseLineContinuation,
+        },
+        _ => LexerError::UnexpectedContinuationEnd,
+    };
+    diags.push(err.into_diagnostic(brace_at.clone()));
+    stray_brace(&line, lead, brace_at)
 }
 
 /// A `{` / `}` that does not open or close a block. It becomes an error
@@ -175,9 +174,7 @@ fn block(
     );
 
     // Emuera uses `TrimStart` here, which accepts any white space
-    let close_lead =
-        close.text.start..close.text.start + close.lead_len(source, char::is_whitespace);
-    let close_brace = close_lead.end..close_lead.end + 1;
+    let (close_lead, close_brace) = close.brace_spans(source, char::is_whitespace);
     LogicalLine {
         open: Some(BraceLine {
             token: Token::ContinuationOpen,
@@ -211,10 +208,10 @@ fn find_close(
     loop {
         // Emuera uses `TrimStart` / `TrimEnd`, which accept any white space
         let text = &source[line.text.clone()];
-        let brace_at = line.text.start + line.lead_len(source, char::is_whitespace);
+        let (_, brace_at) = line.brace_spans(source, char::is_whitespace);
         match line.leading_brace(source, char::is_whitespace) {
             Some(b'}') => {
-                let trailing = brace_at + 1..line.text.end;
+                let trailing = brace_at.end..line.text.end;
                 report_junk(
                     source,
                     trailing,
@@ -227,7 +224,7 @@ fn find_close(
             // only `TrimStart`: `"{ "` is joined as an ordinary line in Emuera
             Some(b'{') if text.trim_start() == "{" => {
                 let err = LexerError::UnexpectedContinuation;
-                found.push(err.into_diagnostic(brace_at..brace_at + 1));
+                found.push(err.into_diagnostic(brace_at));
             }
             _ => {}
         }
@@ -296,6 +293,14 @@ impl PhysicalLine {
     fn lead_len(&self, source: &str, is_ws: fn(char) -> bool) -> usize {
         let text = &source[self.text.clone()];
         text.len() - text.trim_start_matches(is_ws).len()
+    }
+
+    /// Ranges of the leading white space and the byte right after it, where a
+    /// brace would be.
+    fn brace_spans(&self, source: &str, is_ws: fn(char) -> bool) -> (Range<usize>, Range<usize>) {
+        let lead = self.text.start..self.text.start + self.lead_len(source, is_ws);
+        let brace = lead.end..lead.end + 1;
+        (lead, brace)
     }
 
     /// The `{` or `}` after the leading white space, if any.
