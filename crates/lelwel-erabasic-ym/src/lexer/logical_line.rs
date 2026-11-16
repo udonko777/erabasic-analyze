@@ -48,7 +48,7 @@ use crate::model::diagnostic::Diagnostic;
 /// One logical line of the source. All ranges are byte offsets into the
 /// source.
 #[derive(Debug, Clone)]
-pub struct LogicalLine {
+pub(crate) struct LogicalLine {
     /// Text before the body: the `{` line of a block, or a stray `{` / `}`.
     pub open: Option<BraceLine>,
     /// The text to lex. Inside a block, it spans from the end of the `{`
@@ -74,7 +74,7 @@ impl LogicalLine {
 
 /// A `{` / `}` at the start of a physical line, which the lexer does not see.
 #[derive(Debug, Clone)]
-pub struct BraceLine {
+pub(crate) struct BraceLine {
     /// Token for the brace: a continuation token, or [`Token::Error`] if
     /// the brace does not open or close a block.
     pub token: Token,
@@ -108,7 +108,7 @@ impl BraceLine {
 }
 
 /// Splits `source` into logical lines, reporting malformed `{` / `}` lines.
-pub fn split(source: &str, diags: &mut Vec<Diagnostic<()>>) -> Vec<LogicalLine> {
+pub(crate) fn split(source: &str, diags: &mut Vec<Diagnostic<()>>) -> Vec<LogicalLine> {
     let mut lines = vec![];
     let mut pos = 0;
     while pos < source.len() {
