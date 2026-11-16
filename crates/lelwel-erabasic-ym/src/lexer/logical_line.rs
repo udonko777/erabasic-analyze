@@ -268,8 +268,7 @@ fn report_junk(
 fn trim(source: &str, range: Range<usize>) -> Range<usize> {
     let text = &source[range.clone()];
     let start = range.start + (text.len() - text.trim_start().len());
-    let end = range.start + text.trim_end().len();
-    start..end.max(start)
+    start..start + text.trim().len()
 }
 
 /// A brace at the start of a physical line.
