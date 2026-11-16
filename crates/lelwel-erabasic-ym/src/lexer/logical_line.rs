@@ -88,6 +88,15 @@ pub(crate) struct BraceLine {
 }
 
 impl BraceLine {
+    fn new(token: Token, brace: LeadingBrace, trailing: Range<usize>) -> Self {
+        Self {
+            token,
+            lead: brace.lead,
+            brace: brace.span,
+            trailing,
+        }
+    }
+
     /// Pushes the tokens of this line: whitespace, the brace, and any
     /// characters after it as [`Token::Error`].
     pub fn push_to(&self, out: &mut TokenSink, source: &str) {
@@ -127,29 +136,26 @@ fn logical_line(source: &str, line: PhysicalLine, diags: &mut Vec<Diagnostic<()>
     let Some(brace) = line.leading_brace(source, is_inline_ws) else {
         return LogicalLine::plain(&line);
     };
-    let (lead, brace_at) = line.brace_spans(source, is_inline_ws);
-    let err = match brace {
+    let err = match brace.kind {
         Brace::Open => match find_close(source, &line, diags) {
-            Some(close) => return block(source, &line, lead, brace_at, &close, diags),
+            Some((close, close_brace)) => {
+                return block(source, &line, brace, &close, close_brace, diags);
+            }
             None => LexerError::NotCloseLineContinuation,
         },
         Brace::Close => LexerError::UnexpectedContinuationEnd,
     };
-    diags.push(err.into_diagnostic(brace_at.clone()));
-    stray_brace(&line, lead, brace_at)
+    diags.push(err.into_diagnostic(brace.span.clone()));
+    stray_brace(&line, brace)
 }
 
 /// A `{` / `}` that does not open or close a block. It becomes an error
 /// token and the rest of the line is lexed as usual.
-fn stray_brace(line: &PhysicalLine, lead: Range<usize>, brace: Range<usize>) -> LogicalLine {
+fn stray_brace(line: &PhysicalLine, brace: LeadingBrace) -> LogicalLine {
+    let body = line.after(&brace);
     LogicalLine {
-        open: Some(BraceLine {
-            token: Token::Error,
-            lead,
-            trailing: brace.end..brace.end,
-            brace: brace.clone(),
-        }),
-        body: brace.end..line.text.end,
+        open: Some(BraceLine::new(Token::Error, brace, body.start..body.start)),
+        body,
         close: None,
         terminator: line.terminator.clone(),
     }
@@ -159,41 +165,39 @@ fn stray_brace(line: &PhysicalLine, lead: Range<usize>, brace: Range<usize>) -> 
 fn block(
     source: &str,
     open: &PhysicalLine,
-    lead: Range<usize>,
-    brace: Range<usize>,
+    open_brace: LeadingBrace,
     close: &PhysicalLine,
+    close_brace: LeadingBrace,
     diags: &mut Vec<Diagnostic<()>>,
 ) -> LogicalLine {
     // `line.Trim() != "{"` in Emuera; still treated as an opening line
-    let trailing = brace.end..open.text.end;
+    let open_trailing = open.after(&open_brace);
     report_junk(
         source,
-        trailing.clone(),
+        open_trailing.clone(),
         LexerError::CharacterAfterContinuation,
         diags,
     );
 
-    // Emuera uses `TrimStart` here, which accepts any white space
-    let (close_lead, close_brace) = close.brace_spans(source, char::is_whitespace);
+    let close_trailing = close.after(&close_brace);
     LogicalLine {
-        open: Some(BraceLine {
-            token: Token::ContinuationOpen,
-            lead,
-            brace,
-            trailing,
-        }),
+        open: Some(BraceLine::new(
+            Token::ContinuationOpen,
+            open_brace,
+            open_trailing,
+        )),
         body: open.text.end..close.text.start,
-        close: Some(BraceLine {
-            token: Token::ContinuationClose,
-            lead: close_lead,
-            trailing: close_brace.end..close.text.end,
-            brace: close_brace,
-        }),
+        close: Some(BraceLine::new(
+            Token::ContinuationClose,
+            close_brace,
+            close_trailing,
+        )),
         terminator: close.terminator.clone(),
     }
 }
 
-/// Finds the closing `}` line of the block opened by the `{` line `open`.
+/// Finds the closing `}` line of the block opened by the `{` line `open`,
+/// together with its brace.
 ///
 /// Reports malformed closing lines and nested `{` lines, mirroring the checks
 /// in Emuera's `ReadEnabledLine`. Returns `None` without reporting anything
@@ -202,31 +206,30 @@ fn find_close(
     source: &str,
     open: &PhysicalLine,
     diags: &mut Vec<Diagnostic<()>>,
-) -> Option<PhysicalLine> {
+) -> Option<(PhysicalLine, LeadingBrace)> {
     let mut found = vec![];
     let mut line = open.next(source)?;
     loop {
         // Emuera uses `TrimStart` / `TrimEnd`, which accept any white space
-        let text = &source[line.text.clone()];
-        let (_, brace_at) = line.brace_spans(source, char::is_whitespace);
-        match line.leading_brace(source, char::is_whitespace) {
-            Some(Brace::Close) => {
-                let trailing = brace_at.end..line.text.end;
-                report_junk(
-                    source,
-                    trailing,
-                    LexerError::CharacterAfterContinuationEnd,
-                    &mut found,
-                );
-                diags.append(&mut found);
-                return Some(line);
+        if let Some(brace) = line.leading_brace(source, char::is_whitespace) {
+            match brace.kind {
+                Brace::Close => {
+                    report_junk(
+                        source,
+                        line.after(&brace),
+                        LexerError::CharacterAfterContinuationEnd,
+                        &mut found,
+                    );
+                    diags.append(&mut found);
+                    return Some((line, brace));
+                }
+                // only `TrimStart`: `"{ "` is joined as an ordinary line in Emuera
+                Brace::Open if line.after(&brace).is_empty() => {
+                    let err = LexerError::UnexpectedContinuation;
+                    found.push(err.into_diagnostic(brace.span));
+                }
+                Brace::Open => {}
             }
-            // only `TrimStart`: `"{ "` is joined as an ordinary line in Emuera
-            Some(Brace::Open) if text.trim_start() == "{" => {
-                let err = LexerError::UnexpectedContinuation;
-                found.push(err.into_diagnostic(brace_at));
-            }
-            _ => {}
         }
         line = line.next(source)?;
     }
@@ -271,6 +274,15 @@ struct PhysicalLine {
     terminator: Option<Range<usize>>,
 }
 
+/// A `{` / `}` found after the leading white space of a physical line.
+struct LeadingBrace {
+    kind: Brace,
+    /// White space before the brace.
+    lead: Range<usize>,
+    /// The brace itself.
+    span: Range<usize>,
+}
+
 impl PhysicalLine {
     /// The physical line starting at `start`.
     fn at(source: &str, start: usize) -> Self {
@@ -296,27 +308,24 @@ impl PhysicalLine {
         Some(Self::at(source, end))
     }
 
-    /// Length of the leading white space, as defined by `is_ws`.
-    fn lead_len(&self, source: &str, is_ws: fn(char) -> bool) -> usize {
-        let text = &source[self.text.clone()];
-        text.len() - text.trim_start_matches(is_ws).len()
-    }
-
-    /// Ranges of the leading white space and the byte right after it, where a
-    /// brace would be.
-    fn brace_spans(&self, source: &str, is_ws: fn(char) -> bool) -> (Range<usize>, Range<usize>) {
-        let lead = self.text.start..self.text.start + self.lead_len(source, is_ws);
-        let brace = lead.end..lead.end + 1;
-        (lead, brace)
-    }
-
     /// The `{` or `}` after the leading white space, if any.
-    fn leading_brace(&self, source: &str, is_ws: fn(char) -> bool) -> Option<Brace> {
-        let at = self.text.start + self.lead_len(source, is_ws);
-        match source[at..self.text.end].bytes().next()? {
-            b'{' => Some(Brace::Open),
-            b'}' => Some(Brace::Close),
-            _ => None,
-        }
+    fn leading_brace(&self, source: &str, is_ws: fn(char) -> bool) -> Option<LeadingBrace> {
+        let rest = source[self.text.clone()].trim_start_matches(is_ws);
+        let kind = match rest.bytes().next()? {
+            b'{' => Brace::Open,
+            b'}' => Brace::Close,
+            _ => return None,
+        };
+        let at = self.text.end - rest.len();
+        Some(LeadingBrace {
+            kind,
+            lead: self.text.start..at,
+            span: at..at + 1,
+        })
+    }
+
+    /// Rest of the line after `brace`, excluding the line break.
+    fn after(&self, brace: &LeadingBrace) -> Range<usize> {
+        brace.span.end..self.text.end
     }
 }
