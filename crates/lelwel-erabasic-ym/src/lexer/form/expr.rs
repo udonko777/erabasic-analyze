@@ -3,7 +3,6 @@
 use super::FormLexer;
 use super::terminator::ExprEnd;
 use crate::lexer::Token;
-use crate::lexer::continuation::line_break_token;
 
 impl FormLexer<'_, '_> {
     /// Lexes an embedded expression with the main lexer up to the terminator
@@ -27,14 +26,10 @@ impl FormLexer<'_, '_> {
                 return false;
             };
             let span = self.lex.span();
-            let token = match res {
-                Ok(Token::LineTerminator) => line_break_token(self.lex, span.end),
-                Ok(token) => token,
-                Err(err) => {
-                    self.error(err, span.clone());
-                    Token::Error
-                }
-            };
+            let token = res.unwrap_or_else(|err| {
+                self.error(err, span.clone());
+                Token::Error
+            });
             self.out.push(token, span);
 
             match token {

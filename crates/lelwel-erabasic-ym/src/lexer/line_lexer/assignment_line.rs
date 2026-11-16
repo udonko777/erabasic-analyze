@@ -1,4 +1,4 @@
-use crate::lexer::continuation;
+use crate::lexer::whitespace;
 use crate::lexer::{Token, TokenSink};
 
 /// Tracks whether the current line still looks like the head of an assignment
@@ -92,14 +92,14 @@ impl AssignHead {
 ///
 /// * `out` - Sink that receives the produced tokens and their spans.
 /// * `line` - Text from immediately after the operator up to the end of the
-///   logical line (see `continuation::logical_line_len`).
+///   logical line.
 /// * `start` - Absolute byte offset of `line` within the source.
 pub fn push_assign_rhs_tail(out: &mut TokenSink, line: &str, start: usize) {
-    let lead = continuation::trivia_len(line);
+    let lead = whitespace::trivia_len(line);
     let body = &line[lead..];
     let body_start = start + lead;
 
-    continuation::push_trivia(out, &line[..lead], start);
+    whitespace::push_trivia(out, &line[..lead], start);
     if !body.is_empty() {
         out.push(Token::AssignRhs, body_start..start + line.len());
     }

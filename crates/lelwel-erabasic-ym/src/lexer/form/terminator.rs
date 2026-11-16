@@ -30,10 +30,10 @@ pub(super) enum FormStop {
 }
 
 impl FormEnd {
-    /// Returns the terminator `rest` starts with, if any. `at_eol` tells
-    /// whether `rest` is at the end of the logical line.
-    pub(super) fn stop_at(self, rest: &str, at_eol: bool) -> Option<FormStop> {
-        if at_eol {
+    /// Returns the terminator `rest` (the rest of the logical line) starts
+    /// with, if any.
+    pub(super) fn stop_at(self, rest: &str) -> Option<FormStop> {
+        if rest.is_empty() {
             return Some(FormStop::Eol);
         }
         match self {

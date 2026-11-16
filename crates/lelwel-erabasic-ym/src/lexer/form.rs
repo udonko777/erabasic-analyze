@@ -42,7 +42,6 @@ use std::ops::Range;
 
 use logos::Lexer;
 
-use crate::lexer::continuation;
 use crate::lexer::error::LexerError;
 use crate::lexer::{Token, TokenSink};
 use crate::model::diagnostic::Diagnostic;
@@ -104,13 +103,7 @@ impl FormLexer<'_, '_> {
 
     /// Whether the lexer is at the end of the logical line.
     fn at_eol(&self) -> bool {
-        continuation::is_at_logical_line_end(self.lex)
-    }
-
-    /// Whether the lexer is inside a line continuation block, where line
-    /// breaks are part of the logical line.
-    fn in_continuation(&self) -> bool {
-        self.lex.extras.block_end.is_some()
+        self.lex.remainder().is_empty()
     }
 
     fn error(&mut self, err: LexerError, span: Range<usize>) {

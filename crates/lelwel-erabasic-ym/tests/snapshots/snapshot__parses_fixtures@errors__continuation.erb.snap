@@ -25,7 +25,8 @@ file [0..79]
                 LineTerminator "\n" [28..29]
             ContinuationOpen "{" [29..30]
             ContinuationBreak "\n" [30..31]
-            Error "{" [31..32]
+            error [31..32]
+                LBrace "{" [31..32]
             ContinuationBreak "\n" [32..33]
             command_unquoted_string [33..45]
                 RawStringCommand "PRINT" [33..38]
@@ -83,3 +84,9 @@ error: unterminated line continuation: missing closing `}` line
    │
 13 │ {
    │ ^
+
+error: invalid syntax, expected one of: <argument>, <argument string>, '@', <comment>, ';#;', 'DO', '$', <end of file>, 'FOR', 'form command', '#DEFINE', '#DIM(S)', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSIZE', '#LOCALSSIZE', '#ONLY', '#PRI', '#SINGLE', <identifier>, 'IF', <lineTerminator>, '[ELSE]', '[ELSEIF', '[ENDIF]', '[IF', '[SKIPEND]', '[SKIPSTART]', ';!;', <Raw String Command>, 'REPEAT', 'RETURN', 'RETURNF', 'RETURNFORM', 'SIF', 'SELECTCASE', 'WHILE'
+  ┌─ fixture.erb:7:1
+  │
+7 │ {
+  │ ^
