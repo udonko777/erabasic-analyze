@@ -129,11 +129,11 @@ fn logical_line(source: &str, line: PhysicalLine, diags: &mut Vec<Diagnostic<()>
     };
     let (lead, brace_at) = line.brace_spans(source, is_inline_ws);
     let err = match brace {
-        b'{' => match find_close(source, &line, diags) {
+        Brace::Open => match find_close(source, &line, diags) {
             Some(close) => return block(source, &line, lead, brace_at, &close, diags),
             None => LexerError::NotCloseLineContinuation,
         },
-        _ => LexerError::UnexpectedContinuationEnd,
+        Brace::Close => LexerError::UnexpectedContinuationEnd,
     };
     diags.push(err.into_diagnostic(brace_at.clone()));
     stray_brace(&line, lead, brace_at)
@@ -210,7 +210,7 @@ fn find_close(
         let text = &source[line.text.clone()];
         let (_, brace_at) = line.brace_spans(source, char::is_whitespace);
         match line.leading_brace(source, char::is_whitespace) {
-            Some(b'}') => {
+            Some(Brace::Close) => {
                 let trailing = brace_at.end..line.text.end;
                 report_junk(
                     source,
@@ -222,7 +222,7 @@ fn find_close(
                 return Some(line);
             }
             // only `TrimStart`: `"{ "` is joined as an ordinary line in Emuera
-            Some(b'{') if text.trim_start() == "{" => {
+            Some(Brace::Open) if text.trim_start() == "{" => {
                 let err = LexerError::UnexpectedContinuation;
                 found.push(err.into_diagnostic(brace_at));
             }
@@ -251,6 +251,15 @@ fn trim(source: &str, range: Range<usize>) -> Range<usize> {
     let start = range.start + (text.len() - text.trim_start().len());
     let end = range.start + text.trim_end().len();
     start..end.max(start)
+}
+
+/// A brace at the start of a physical line.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Brace {
+    /// `{`, opening a block.
+    Open,
+    /// `}`, closing a block.
+    Close,
 }
 
 /// A physical line, split into its text and line break.
@@ -302,11 +311,12 @@ impl PhysicalLine {
     }
 
     /// The `{` or `}` after the leading white space, if any.
-    fn leading_brace(&self, source: &str, is_ws: fn(char) -> bool) -> Option<u8> {
+    fn leading_brace(&self, source: &str, is_ws: fn(char) -> bool) -> Option<Brace> {
         let at = self.text.start + self.lead_len(source, is_ws);
-        source[at..self.text.end]
-            .bytes()
-            .next()
-            .filter(|b| matches!(b, b'{' | b'}'))
+        match source[at..self.text.end].bytes().next()? {
+            b'{' => Some(Brace::Open),
+            b'}' => Some(Brace::Close),
+            _ => None,
+        }
     }
 }
