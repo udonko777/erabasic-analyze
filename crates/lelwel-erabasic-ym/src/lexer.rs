@@ -281,11 +281,11 @@ pub enum Token {
     // issue#3
     #[regex(r"[ \t\f\u00A0\u3000]+")]
     Whitespace,
-    #[token("RETURN", ignore(case))]
+    #[token("RETURN")]
     Return,
-    #[token("RETURNF", ignore(case))]
+    #[token("RETURNF")]
     ReturnF,
-    #[token("RETURNFORM", ignore(case))]
+    #[token("RETURNFORM")]
     ReturnForm,
     /// The line break ending a logical line. Pushed by [`tokenize`].
     LineTerminator,
