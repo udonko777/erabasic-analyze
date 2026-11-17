@@ -1,7 +1,7 @@
 use crate::lexer::whitespace;
 use crate::lexer::{Token, TokenSink};
 
-pub fn push_label_tail(out: &mut TokenSink, code: &str, start: usize) {
+pub(in crate::lexer) fn push_label_tail(out: &mut TokenSink, code: &str, start: usize) {
     let trimmed = code.trim_start_matches(whitespace::is_trivia);
     let lead = code.len() - trimmed.len();
     let body = trimmed.trim_end_matches(whitespace::is_trivia);

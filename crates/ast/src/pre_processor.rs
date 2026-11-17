@@ -48,7 +48,11 @@ impl<'t> AstNode<'t> for PreProcessorBlock<'t> {
     }
 }
 
-ast_node!(MetaIfDef, Rule::MetaIfDef);
+ast_node!(
+    #[expect(unreachable_pub)]
+    MetaIfDef,
+    Rule::MetaIfDef
+);
 
 impl<'t> PreProcessor<'t> {
     pub fn kind(&self) -> Option<PreProcessorKind<'t>> {

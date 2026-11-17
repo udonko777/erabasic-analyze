@@ -23,3 +23,6 @@ walkdir = "2.5.0"
 itertools = "0.15.0"
 anyhow = "1.0.104"
 serde = { version = "1.0.229", features = ["derive"] }
+
+[lints]
+workspace = true

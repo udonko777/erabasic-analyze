@@ -13,7 +13,7 @@ use crate::lexer::{Token, TokenSink};
 /// All other assignment operators (`'=`, `+=`, `++`, ...) take an ordinary
 /// expression regardless of the type, so they are lexed as usual.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum AssignHead {
+pub(in crate::lexer) enum AssignHead {
     /// At the beginning of a line (only inline whitespace has been seen).
     LineStart,
     /// Right after the variable name or an index term; expects `:` or an
@@ -34,7 +34,7 @@ impl AssignHead {
     /// and `LineTerminator` always resets it to [`AssignHead::LineStart`]. An `=` / `==` seen in
     /// [`AssignHead::AfterTerm`] is where the caller defers the rest of the
     /// line; the state after it is [`AssignHead::NotAssign`].
-    pub fn next(self, token: &Token) -> Self {
+    pub(in crate::lexer) fn next(self, token: &Token) -> Self {
         use AssignHead::*;
         match token {
             Token::LineTerminator => return LineStart,
@@ -94,7 +94,7 @@ impl AssignHead {
 /// * `line` - Text from immediately after the operator up to the end of the
 ///   logical line.
 /// * `start` - Absolute byte offset of `line` within the source.
-pub fn push_assign_rhs_tail(out: &mut TokenSink, line: &str, start: usize) {
+pub(in crate::lexer) fn push_assign_rhs_tail(out: &mut TokenSink, line: &str, start: usize) {
     let lead = whitespace::trivia_len(line);
     let body = &line[lead..];
     let body_start = start + lead;

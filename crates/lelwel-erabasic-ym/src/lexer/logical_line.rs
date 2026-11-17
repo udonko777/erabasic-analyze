@@ -100,7 +100,7 @@ impl BraceLine {
 
     /// Pushes the tokens of this line: whitespace, the brace, and any
     /// characters after it as [`Token::Error`].
-    pub fn push_to(&self, out: &mut TokenSink, source: &str) {
+    pub(super) fn push_to(&self, out: &mut TokenSink, source: &str) {
         push_trivia(out, &source[self.lead.clone()], self.lead.start);
         out.push(self.token, self.brace.clone());
 

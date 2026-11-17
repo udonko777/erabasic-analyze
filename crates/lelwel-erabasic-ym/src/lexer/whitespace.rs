@@ -3,23 +3,23 @@
 use crate::lexer::{Token, TokenSink};
 
 /// Inline whitespace that may appear within a line (excludes line terminators).
-pub fn is_inline_ws(c: char) -> bool {
+pub(super) fn is_inline_ws(c: char) -> bool {
     matches!(c, ' ' | '\t' | '\x0C' | '\u{00A0}' | '\u{3000}')
 }
 
 /// Whitespace or a line break inside a logical line.
-pub fn is_trivia(c: char) -> bool {
+pub(super) fn is_trivia(c: char) -> bool {
     is_inline_ws(c) || matches!(c, '\r' | '\n')
 }
 
 /// Length of the leading whitespace and line breaks of `text`.
-pub fn trivia_len(text: &str) -> usize {
+pub(super) fn trivia_len(text: &str) -> usize {
     text.len() - text.trim_start_matches(is_trivia).len()
 }
 
 /// Length of the separator right after a command (a single whitespace
 /// character, or a line break inside a continuation block).
-pub fn separator_len(text: &str) -> usize {
+pub(super) fn separator_len(text: &str) -> usize {
     match text.chars().next() {
         Some(c) if is_inline_ws(c) => c.len_utf8(),
         Some('\n') => 1,
@@ -33,7 +33,7 @@ pub fn separator_len(text: &str) -> usize {
 ///
 /// `text` must only contain whitespace; line breaks can only appear inside
 /// a continuation block.
-pub fn push_trivia(out: &mut TokenSink, text: &str, start: usize) {
+pub(super) fn push_trivia(out: &mut TokenSink, text: &str, start: usize) {
     let mut run_start = 0;
     let mut chars = text.char_indices().peekable();
     while let Some((i, c)) = chars.next() {

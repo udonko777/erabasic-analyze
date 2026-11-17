@@ -46,7 +46,7 @@ use crate::lexer::error::LexerError;
 use crate::lexer::{Token, TokenSink};
 use crate::model::diagnostic::Diagnostic;
 
-pub use terminator::FormEnd;
+use terminator::FormEnd;
 use terminator::FormStop;
 
 // ---------------------------------------------------------------------------
@@ -55,7 +55,7 @@ use terminator::FormStop;
 
 /// Lexes a whole FORM line (e.g. the argument of `PRINTFORM`) up to, but not
 /// including, the line terminator.
-pub fn lex_form_line(
+pub(super) fn lex_form_line(
     lex: &mut Lexer<'_, Token>,
     out: &mut TokenSink,
     diags: &mut Vec<Diagnostic<()>>,
@@ -65,7 +65,7 @@ pub fn lex_form_line(
 }
 
 /// Lexes the rest of `@"…"` right after [`Token::FormStringOpen`] was pushed.
-pub fn lex_form_string(
+pub(super) fn lex_form_string(
     lex: &mut Lexer<'_, Token>,
     out: &mut TokenSink,
     diags: &mut Vec<Diagnostic<()>>,
@@ -75,7 +75,7 @@ pub fn lex_form_string(
 
 /// Lexes the rest of `\@ cond ? true # false \@` right after
 /// [`Token::YenAtOpen`] was pushed.
-pub fn lex_yen_at(
+pub(super) fn lex_yen_at(
     lex: &mut Lexer<'_, Token>,
     out: &mut TokenSink,
     diags: &mut Vec<Diagnostic<()>>,

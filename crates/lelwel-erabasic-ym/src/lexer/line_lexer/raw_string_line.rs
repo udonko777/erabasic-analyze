@@ -22,7 +22,7 @@ use crate::lexer::{Token, TokenSink};
 /// * `line` - Text from immediately after the `RawStringCommand` token up to
 ///   the end of the logical line.
 /// * `start` - Absolute byte offset of `line` within the source.
-pub fn push_raw_string_tail(out: &mut TokenSink, line: &str, start: usize) {
+pub(in crate::lexer) fn push_raw_string_tail(out: &mut TokenSink, line: &str, start: usize) {
     let ws_len = whitespace::separator_len(line);
     let body_start = start + ws_len;
 

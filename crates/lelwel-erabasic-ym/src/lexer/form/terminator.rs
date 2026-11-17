@@ -5,7 +5,7 @@ use crate::lexer::Token;
 
 /// Characters terminating a FORM text (Emuera's `FormStrEndWith`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum FormEnd {
+pub(super) enum FormEnd {
     /// Up to the end of the line (`PRINTFORM`, string assignment).
     Eol,
     /// Body of `@"…"`, terminated by `"`.

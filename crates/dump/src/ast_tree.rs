@@ -3,7 +3,7 @@ use lelwel_erabasic_ym::parser::{Cst, NodeRef};
 
 use ptree::TreeBuilder;
 
-pub fn print(cst: &Cst<'_>) {
+pub(super) fn print(cst: &Cst<'_>) {
     let file = File::cast(NodeRef::ROOT, cst).expect("root node is always `file`");
     let mut tree = TreeBuilder::new(format!("File [{:?}]", file.span()));
     for def in file.definitions() {
