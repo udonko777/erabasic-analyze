@@ -312,7 +312,7 @@ pub enum Token {
         REUSELASTLINE|
         STRLENFORMU?|
         ENCODETOUNI|
-        THROW
+        THROW|
         DEBUGPRINTFORM|
         DEBUGPRINTFORML|
         PUTFORM
