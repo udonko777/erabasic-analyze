@@ -426,54 +426,43 @@ fn lex_line(
         };
         head = head.next(&token);
 
+        let end = span.end;
+        out.push(token, span);
         match token {
-            token @ (Token::Eq | Token::EqEq) if prev_head == AssignHead::AfterTerm => {
-                out.push(token, span);
-                let start = lexer.span().end;
-                push_assign_rhs_tail(out, lexer.remainder(), start);
+            Token::Eq | Token::EqEq if prev_head == AssignHead::AfterTerm => {
+                push_assign_rhs_tail(out, lexer.remainder(), end);
                 lexer.bump(lexer.remainder().len());
             }
             Token::RawStringCommand => {
-                out.push(token, span);
-                let start = lexer.span().end;
-                push_raw_string_tail(out, lexer.remainder(), start);
+                push_raw_string_tail(out, lexer.remainder(), end);
                 lexer.bump(lexer.remainder().len());
             }
             Token::Dollar => {
-                let start = span.end;
-                out.push(token, span);
-
                 let rest = lexer.remainder();
                 let name_len = ident_len(rest); // same as Token::Identifier regex
                 if name_len > 0 {
-                    out.push(Token::Identifier, start..start + name_len);
+                    out.push(Token::Identifier, end..end + name_len);
                 }
 
                 let code_len = rest.find(';').unwrap_or(rest.len());
-                push_label_tail(out, &rest[name_len..code_len], start + name_len);
+                push_label_tail(out, &rest[name_len..code_len], end + name_len);
                 lexer.bump(code_len);
             }
             Token::FormCommand => {
-                out.push(token, span);
                 // a single leading whitespace (or a line break inside a
                 // continuation block) is a separator, not part of the text
                 let ws_len = whitespace::separator_len(lexer.remainder());
-                let start = lexer.span().end;
-                whitespace::push_trivia(out, &lexer.remainder()[..ws_len], start);
+                whitespace::push_trivia(out, &lexer.remainder()[..ws_len], end);
                 lexer.bump(ws_len);
                 form::lex_form_line(&mut lexer, out, diags);
             }
             Token::FormStringOpen => {
-                out.push(token, span);
                 form::lex_form_string(&mut lexer, out, diags);
             }
             Token::YenAtOpen => {
-                out.push(token, span);
                 form::lex_yen_at(&mut lexer, out, diags);
             }
-            token => {
-                out.push(token, span);
-            }
+            _ => {}
         }
     }
 }
