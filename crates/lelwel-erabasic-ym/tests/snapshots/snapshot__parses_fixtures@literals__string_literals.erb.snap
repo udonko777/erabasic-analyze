@@ -1,29 +1,64 @@
 ---
-source: tests/snapshot.rs
+source: crates/lelwel-erabasic-ym/tests/snapshot.rs
 expression: render(&source)
-input_file: tests/fixtures/literals/string_literals.erb
+input_file: crates/lelwel-erabasic-ym/tests/fixtures/literals/string_literals.erb
 ---
-file [0..27]
-    expression [0..21]
-        StringConst "\"hello \\r era basic!\"" [0..21]
-    line_termination [21..22]
-        LineTerminator "\n" [21..22]
-    Error "\"" [22..23]
-    line_termination [23..24]
-        LineTerminator "\n" [23..24]
-    Error "\"\\\"" [24..27]
-    line_termination [27..27]
-        LineTerminator "" [27..27]
+file [0..47]
+    pre_processor [0..32]
+        dim_declaration [0..32]
+            HashDIM "#DIMS" [0..5]
+            Whitespace " " [5..6]
+            pre_processor_arguments [6..7]
+                Identifier "a" [6..7]
+            Whitespace " " [7..8]
+            Eq "=" [8..9]
+            Whitespace " " [9..10]
+            expression [10..31]
+                StringConst "\"hello \\r era basic!\"" [10..31]
+            line_termination [31..32]
+                LineTerminator "\n" [31..32]
+    assignment_statement [32..39]
+        variable_access [32..33]
+            Identifier "a" [32..33]
+        Whitespace " " [33..34]
+        SQuoteEq "'=" [34..36]
+        Whitespace " " [36..37]
+        Error "\"" [37..38]
+        line_termination [38..39]
+            LineTerminator "\n" [38..39]
+    assignment_statement [39..47]
+        variable_access [39..40]
+            Identifier "a" [39..40]
+        Whitespace " " [40..41]
+        SQuoteEq "'=" [41..43]
+        Whitespace " " [43..44]
+        Error "\"\\\"" [44..47]
+        line_termination [47..47]
+            LineTerminator "" [47..47]
 
 --- diagnostics ---
 error: unterminated string
-  ┌─ fixture.erb:2:1
+  ┌─ fixture.erb:2:6
   │
-2 │ "
-  │ ^
+2 │ a '= "
+  │      ^
 
 error: unterminated string
-  ┌─ fixture.erb:3:1
+  ┌─ fixture.erb:3:6
   │
-3 │ "\"
-  │ ^^^
+3 │ a '= "\"
+  │      ^^^
+
+error: invalid syntax, expected one of: <argument>, <argument string>, <binary literal>, <decimal literal>, '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '(', '-', '+', <power of two literal>, <string literal>, '~', '\@'
+  ┌─ fixture.erb:2:7
+  │  
+2 │   a '= "
+  │ ╭──────^
+3 │ │ a '= "\"
+  │ ╰^
+
+error: invalid syntax, expected one of: <argument>, <argument string>, <binary literal>, <decimal literal>, '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '(', '-', '+', <power of two literal>, <string literal>, '~', '\@'
+  ┌─ fixture.erb:3:9
+  │
+3 │ a '= "\"
+  │         ^

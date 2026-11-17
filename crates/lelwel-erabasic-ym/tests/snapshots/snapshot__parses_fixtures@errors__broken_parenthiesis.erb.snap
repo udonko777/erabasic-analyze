@@ -1,0 +1,54 @@
+---
+source: crates/lelwel-erabasic-ym/tests/snapshot.rs
+expression: render(&source)
+input_file: crates/lelwel-erabasic-ym/tests/fixtures/errors/broken_parenthiesis.erb
+---
+file [0..25]
+    assignment_statement [0..20]
+        variable_access [0..16]
+            Identifier "STR" [0..3]
+            Colon ":" [3..4]
+            index_term [4..12]
+                LPar "(" [4..5]
+                expression_binary [5..12]
+                    DecimalConst "1" [5..6]
+                    Whitespace " " [6..7]
+                    Plus "+" [7..8]
+                    Whitespace " " [8..9]
+                    expression_parenthesis [9..12]
+                        LPar "(" [9..10]
+                        DecimalConst "2" [10..11]
+                        RPar ")" [11..12]
+            Colon ":" [12..13]
+            index_term [13..16]
+                Identifier "idx" [13..16]
+        Whitespace " " [16..17]
+        Eq "=" [17..18]
+        Whitespace " " [18..19]
+        error [19..20]
+            LBrace "{" [19..20]
+        line_termination [20..20]
+    Identifier "num" [20..23]
+    error [23..24]
+        RBrace "}" [23..24]
+    line_termination [24..25]
+        LineTerminator "\n" [24..25]
+
+--- diagnostics ---
+error: invalid syntax, expected: ')'
+  ┌─ fixture.erb:1:13
+  │
+1 │ STR:(1 + (2):idx = {num}
+  │             ^
+
+error: invalid syntax, expected one of: <assignment right-hand side>, <comment>, <lineTerminator>
+  ┌─ fixture.erb:1:20
+  │
+1 │ STR:(1 + (2):idx = {num}
+  │                    ^
+
+error: invalid syntax, expected one of: <argument>, <argument string>, <binary literal>, ':', <comment>, <compound assign>, <decimal literal>, '=', '==', '!', <exponent integer literal>, <hex literal>, <identifier>, '(', <lineTerminator>, '-', '--', '+', '++', <single quote equal>, <power of two literal>, <string literal>, '~'
+  ┌─ fixture.erb:1:24
+  │
+1 │ STR:(1 + (2):idx = {num}
+  │                        ^

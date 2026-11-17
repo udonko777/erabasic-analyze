@@ -1,40 +1,51 @@
+token RawStringCommand='<Raw String Command>' RawString='<Raw String>'
+      LabelTrailing='<Label Trailing>' AssignRhs='<assignment right-hand side>';
 token Identifier='<identifier>';
 token DecimalConst='<decimal literal>' HexConst='<hex literal>' BinaryConst='<binary literal>'
       ScaledPowerOfTwoConst='<power of two literal>'
       ExponentIntegerConst='<exponent integer literal>';
 token StringConst='<string literal>';
-token Eq='=' SQuoteEq='<single quote equal>' Comma=',';
+token FormStringOpen='@"' FormStringClose='<closing ">';
+token YenAtOpen='\\@' YenAtQuest='<\\@ ?>' YenAtSharp='<\\@ #>' YenAtClose='<closing \\@>';
+token Eq='=' SQuoteEq='<single quote equal>' CompoundAssign='<compound assign>' Comma=',';
 token PlusPlus='++' MinusMinus='--' Excl='!' Tilde='~' Star='*' Slash='/' Percent='%' Plus='+'
       Minus='-' LtLt='<<' GtGt='>>' Lt='<' Gt='>' Leq='<=' Geq='>=' EqEq='==' Neq='!=' And='&'
       Pipe='|' Hat='^' AndAnd='&&' PipePipe='||' HatHat='^^' ExclAnd='!&' ExclPipe='!|' Quest='?'
-      Hash='#' LPar='(' RPar=')';
-token At='@' Argument='<argument>' ArgumentString='<argument string>';
-token DimInteger='#DIM' DimString='#DIMS';
+      Hash='#' LPar='(' RPar=')' LBrace='{' RBrace='}' Colon=':';
+token Dollar='$' At='@' Argument='<argument>' ArgumentString='<argument string>';
+token HashDIM='#DIM(S)';
 token HashSINGLE='#SINGLE' HashPRI='#PRI' HashLATER='#LATER' HashONLY='#ONLY'
       HashFUNCTION='#FUNCTION' HashFUNCTIONS='#FUNCTIONS' HashLOCALSIZE='#LOCALSIZE'
-      HashLOCALS2IZE='#LOCALSSIZE' HashDEFINE='#DEFINE';
+      HashLOCALSSIZE='#LOCALSSIZE' HashDEFINE='#DEFINE';
 token SaveDataSpecifier='SAVEDATA' CharaDataSpecifier='CHARADATA' GlobalSpecifier='GLOBAL'
       DynamicSpecifier='DYNAMIC' StaticSpecifier='STATIC' ConstSpecifier='CONST' RefSpecifier='REF';
 token MetaSkipStart='[SKIPSTART]' MetaSkipEnd='[SKIPEND]' MetaIfDef='[IF' MetaIfDebug='[IF_DEBUG]'
       MetaIfNotDebug='[IF_NDEBUG]' MetaElseIf='[ELSEIF' MetaElse='[ELSE]' MetaEndIf='[ENDIF]'
       RBrak=']';
+token SIf='SIF' If='IF' ElseIf='ELSEIF' Else='ELSE' EndIf='ENDIF' SelectCase='SELECTCASE'
+      Case='CASE' CaseElse='CASEELSE' EndSelect='ENDSELECT' Is='IS' To='TO';
+token Repeat='REPEAT' Rend='REND' For='FOR' Next='NEXT' While='WHILE' Wend='WEND' Do='DO'
+      Loop='LOOP';
 token Return='RETURN' ReturnF='RETURNF' ReturnForm='RETURNFORM';
 token Whitespace LineTerminator='<lineTerminator>';
+token ContinuationOpen='<{ line>' ContinuationBreak='<continued line break>'
+      ContinuationClose='<} line>';
 token NotCommentMarker=';!;' DebugCommentMarker=';#;';
 token Comment='<comment>';
+token FormCommand='form command' FormLeftBrace='<{>' FormRightBrace='<}>' FormPercentOpen='<%~>'
+      FormPercentClose='<~%>' FormTripleSigil='form triple sigil';
 
-skip Whitespace;
+// A `{` line, the line breaks up to the next `}` line, and the `}` line join
+// physical lines into one logical line (see `lexer/continuation.rs`).
+skip Whitespace ContinuationOpen ContinuationBreak ContinuationClose;
 
 start file;
 
 file: definition*;
 
 definition^:
-  pre_processor
-  // | statement
-| function
-| expression line_termination
-| line_termination
+  function
+| inner_definition
 ;
 
 pre_processor:
@@ -45,15 +56,15 @@ pre_processor:
 
 /* TODO */
 pre_processor_attribute:
-  '#DIM' storage_specifier* [pre_processor_arguments ['=' expression]] line_termination @dim_numeric
-| '#DIMS' storage_specifier* [pre_processor_arguments [SQuoteEq expression]] line_termination
-  @dim_string
-| event_modifiers [pre_processor_arguments] line_termination
+  HashDIM storage_specifier*
+  [pre_processor_arguments ['=' expression (',' expression)*]] line_termination
+  @dim_declaration
+| event_modifier [pre_processor_arguments] line_termination
 ;
 
 pre_processor_arguments: Identifier;
 
-event_modifiers^:
+event_modifier^:
   '#SINGLE'
 | '#PRI'
 | '#LATER'
@@ -65,7 +76,7 @@ event_modifiers^:
 | '#DEFINE'
 ;
 
-storage_specifier:
+storage_specifier^:
   'SAVEDATA'
 | 'CHARADATA'
 | 'GLOBAL'
@@ -77,25 +88,97 @@ storage_specifier:
 
 pre_processor_block:
   MetaSkipStart definition* MetaSkipEnd
-| meta_if_def (?t definition)* (meta_else_if (?t definition)*)* [MetaElse (?t definition)*]
-  MetaEndIf
+| meta_if_def block_body (meta_else_if block_body)* [MetaElse block_body] MetaEndIf
 ;
 
 meta_if_def: MetaIfDef Identifier ']';
 
 meta_else_if: MetaElseIf Identifier ']';
 
+block_body^: (?t definition)*;
+
 pre_processor_special_comment:
   ';!;'
 | ';#;'
 ;
 
-function: '@' Identifier [arguments] LineTerminator function_body;
+statement^:
+  command_unquoted_string
+| command_form
+| return_statement
+| identifier_statement
+| labeled_statement
+; //and more
 
-arguments^:
-  (',' argument_type ['=' expression])+
-| LPar argument_type ['=' expression] (argument_type ['=' expression] ',')* RPar
+identifier_statement^:
+  <1 Identifier (
+    (':' index_term)* 1>variable_access assignment_tail line_termination 1>assignment_statement
+  | [expression (',' expression)*] line_termination 1>command_others
+  )
+| <2 argument_type (':' index_term)* 2>variable_access assignment_tail line_termination
+  2>assignment_statement
 ;
+
+// TODO: Warn about non-ignorable, non-comment trailing content in the AST
+labeled_statement: '$' Identifier [LabelTrailing];
+
+// Array access is a flat, colon-separated list: `ID(:INDEX)*`.
+// INDEX is a primary term and never an array access itself, so
+// `a:b:2` is `a[b][2]`, not `a[b[2]]`. 
+index_term:
+  numeric_const
+| Identifier
+| '(' expression ')'
+;
+
+// The right-hand side of `=` / `==` depends on the destination type (an
+// expression for integers, a FORM string for strings), so the lexer emits it as
+// a single AssignRhs to be tokenized after type resolution. `==` is accepted as
+// `=` (Emuera warns about it). The other operators always take expressions.
+assignment_tail^:
+  ('=' | '==') [AssignRhs]
+| (SQuoteEq | CompoundAssign) expression (',' expression)*
+| '++'
+| '--'
+;
+
+// RawString consumes `;` literally, so no line comment here
+command_unquoted_string: RawStringCommand RawString LineTerminator;
+
+command_form: FormCommand form_text*;
+
+// FORM text shared by FORM commands, `@"…"` and the branches of `\@…\@`.
+// The lexer never emits YenAtOpen inside a `\@` branch (`\@` ends it there),
+// so `\@…\@` can only nest through `%…%` or `{…}`.
+form_text^:
+  RawString
+| numeric_form_literal
+| string_form_literal
+| FormTripleSigil
+| yen_at_ternary
+;
+
+// `@"…"` in an expression
+form_string: FormStringOpen form_text* FormStringClose;
+
+// `\@ cond ? true # false \@`; `#` and the false branch may be omitted
+yen_at_ternary: YenAtOpen expression YenAtQuest form_text* [YenAtSharp form_text*] YenAtClose;
+
+numeric_form_literal: FormLeftBrace expression FormRightBrace;
+
+string_form_literal: FormPercentOpen expression FormPercentClose;
+
+function: '@' Identifier [arguments] line_termination function_body;
+
+// The first argument must be preceded by a comma (or wrapped in parentheses):
+//   OK: `@func, ARG:1`, `@func(ARG:1)`
+//   NG: `@func ARG:1`
+arguments^:
+  (',' argument_declaration)+
+| '(' argument_declaration (',' argument_declaration)* ')'
+;
+
+argument_declaration: argument_type ['=' expression];
 
 argument_type^:
   Argument
@@ -104,32 +187,93 @@ argument_type^:
 
 function_body: (?t inner_definition)*;
 
-inner_definition:
+inner_definition^:
   pre_processor
-| return_statement
+| statement
+| control_structure
 | line_termination
 ;
 
-return_statement:
-  'RETURN' expression line_termination
-| 'RETURNF' expression line_termination
-| 'RETURNFORM' expression line_termination
+return_statement: return_keyword expression line_termination;
+
+return_keyword^: 'RETURN' | 'RETURNF' | 'RETURNFORM';
+
+control_structure:
+  single_line_if
+| block_if
+| block_select_case
+| block_repeat
+| block_for_next
+| block_while_wend
+| block_do_loop
 ;
+
+single_line_if: SIf expression line_termination inner_definition;
+
+block_if:
+  if_head structure_body (else_if_head structure_body)* [else_head structure_body] EndIf
+  line_termination
+;
+
+if_head: If expression line_termination;
+else_if_head: ElseIf expression line_termination;
+else_head: Else line_termination;
+
+block_select_case:
+  SelectCase expression line_termination (case_head structure_body)* [case_else_head structure_body]
+  EndSelect line_termination
+;
+
+case_head: Case case_clause (',' case_clause)* line_termination;
+case_else_head: CaseElse line_termination;
+
+case_clause:
+  Is comparison_operator expression
+| expression [To expression]
+;
+
+block_repeat: repeat_head structure_body Rend line_termination;
+
+repeat_head: Repeat expression line_termination;
+
+block_for_next: for_head structure_body Next line_termination;
+
+for_head: For variable_access ',' expression ',' expression [',' expression] line_termination;
+
+block_while_wend: while_head structure_body Wend line_termination;
+
+while_head: While expression line_termination;
+
+block_do_loop: Do line_termination structure_body loop_condition line_termination;
+
+loop_condition: Loop expression;
+
+structure_body: (?t inner_definition)*;
 
 expression:
   ('+' | '-' | '!' | '~') expression @expression_unary
 | expression ('*' | '/' | '%') expression @expression_binary
 | expression ('+' | '-') expression @expression_binary
 | expression ('<<' | '>>') expression @expression_binary
-| expression ('>' | '<' | '>=' | '<=') expression @expression_binary
+| expression comparison_operator expression @expression_binary
 | expression ('==' | '!=') expression @expression_binary
 | expression ('&' | '^') expression @expression_binary
 | expression ('&&' | '||' | '^^' | '!&' | '!|') expression @expression_binary
 | expression '?' expression '#' expression @expression_ternary
 | numeric_const ^
 | StringConst
+| form_string ^
+| yen_at_ternary ^
 | argument_type ^
+| variable_access ^
 | '(' expression ')' @expression_parenthesis
+;
+
+comparison_operator^:
+  '>'
+| '<'
+| '>='
+| '<='
 ;
 
 numeric_const^:
@@ -139,6 +283,8 @@ numeric_const^:
 | ScaledPowerOfTwoConst
 | ExponentIntegerConst
 ;
+
+variable_access: Identifier (':' index_term)*;
 
 // lelwel reserves the EOF token, so it cannot be referenced from grammar rules.
 // Instead, the lexer synthesizes a zero-width LineTerminator right before EOF

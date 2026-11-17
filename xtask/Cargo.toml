@@ -1,0 +1,28 @@
+[package]
+name = "xtask"
+version = "0.1.0"
+edition.workspace = true
+authors.workspace = true
+publish = false
+
+[[bin]]
+name = "xtask"
+path = "src/main.rs"
+test = false
+
+[[test]]
+name = "tests"
+path = "tests/main.rs"
+
+[dependencies]
+lelwel-erabasic-ym = { path = "../crates/lelwel-erabasic-ym" }
+codespan-reporting = { workspace = true }
+clap = { version = "4", features = ["derive"] }
+serde_json = "1"
+walkdir = "2.5.0"
+itertools = "0.15.0"
+anyhow = "1.0.104"
+serde = { version = "1.0.229", features = ["derive"] }
+
+[lints]
+workspace = true

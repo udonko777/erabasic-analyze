@@ -1,6 +1,21 @@
 [workspace]
-resolver = "2"
-members = ["crates/lelwel-erabasic-ym", "crates/dump"]
+resolver = "3"
+members = ["crates/lelwel-erabasic-ym", "crates/ast", "crates/dump", "xtask"]
+
+[workspace.lints.rust]
+unreachable_pub = "deny"
+
+[workspace.dependencies]
+logos = "0.16"
+codespan-reporting = "0.13"
+lelwel = "0.10"
+insta = { version = "1", features = ["glob"] }
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+authors = ["erabasic-analyze Contributors"]
 
 [profile.dev.package]
 insta.opt-level = 3

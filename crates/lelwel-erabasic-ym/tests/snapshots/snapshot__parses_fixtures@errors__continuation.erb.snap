@@ -1,0 +1,92 @@
+---
+source: crates/lelwel-erabasic-ym/tests/snapshot.rs
+expression: render(&source)
+input_file: crates/lelwel-erabasic-ym/tests/fixtures/errors/continuation.erb
+---
+file [0..79]
+    function [0..79]
+        At "@" [0..1]
+        Identifier "FUNC" [1..5]
+        line_termination [5..6]
+            LineTerminator "\n" [5..6]
+        Error "}" [6..7]
+        function_body [7..79]
+            line_termination [7..8]
+                LineTerminator "\n" [7..8]
+            ContinuationOpen "{" [8..9]
+            Whitespace " " [9..10]
+            Error ";comment" [10..18]
+            ContinuationBreak "\n" [18..19]
+            command_unquoted_string [19..29]
+                RawStringCommand "PRINT" [19..24]
+                Whitespace " " [24..25]
+                RawString "a\n" [25..27]
+                ContinuationClose "}" [27..28]
+                LineTerminator "\n" [28..29]
+            ContinuationOpen "{" [29..30]
+            ContinuationBreak "\n" [30..31]
+            error [31..32]
+                LBrace "{" [31..32]
+            ContinuationBreak "\n" [32..33]
+            command_unquoted_string [33..45]
+                RawStringCommand "PRINT" [33..38]
+                Whitespace " " [38..39]
+                RawString "b\n" [39..41]
+                ContinuationClose "}" [41..42]
+                Whitespace " " [42..43]
+                Error "x" [43..44]
+                LineTerminator "\n" [44..45]
+            ContinuationOpen "{" [45..46]
+            Whitespace " " [46..47]
+            ContinuationBreak "\n" [47..48]
+            command_unquoted_string [48..58]
+                RawStringCommand "PRINT" [48..53]
+                Whitespace " " [53..54]
+                RawString "c\n" [54..56]
+                ContinuationClose "}" [56..57]
+                LineTerminator "\n" [57..58]
+            Error "{" [58..59]
+            line_termination [59..60]
+                LineTerminator "\n" [59..60]
+            command_unquoted_string [60..79]
+                RawStringCommand "PRINT" [60..65]
+                Whitespace " " [65..66]
+                RawString "unterminated" [66..78]
+                LineTerminator "\n" [78..79]
+
+--- diagnostics ---
+error: unexpected `}` outside a line continuation
+  ┌─ fixture.erb:2:1
+  │
+2 │ }
+  │ ^
+
+error: the opening line of a line continuation must contain only `{`
+  ┌─ fixture.erb:3:3
+  │
+3 │ { ;comment
+  │   ^^^^^^^^
+
+error: line continuations cannot be nested
+  ┌─ fixture.erb:7:1
+  │
+7 │ {
+  │ ^
+
+error: the closing line of a line continuation must contain only `}`
+  ┌─ fixture.erb:9:3
+  │
+9 │ } x
+  │   ^
+
+error: unterminated line continuation: missing closing `}` line
+   ┌─ fixture.erb:13:1
+   │
+13 │ {
+   │ ^
+
+error: invalid syntax, expected one of: <argument>, <argument string>, '@', <comment>, ';#;', 'DO', '$', <end of file>, 'FOR', 'form command', '#DEFINE', '#DIM(S)', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSIZE', '#LOCALSSIZE', '#ONLY', '#PRI', '#SINGLE', <identifier>, 'IF', <lineTerminator>, '[ELSE]', '[ELSEIF', '[ENDIF]', '[IF', '[SKIPEND]', '[SKIPSTART]', ';!;', <Raw String Command>, 'REPEAT', 'RETURN', 'RETURNF', 'RETURNFORM', 'SIF', 'SELECTCASE', 'WHILE'
+  ┌─ fixture.erb:7:1
+  │
+7 │ {
+  │ ^

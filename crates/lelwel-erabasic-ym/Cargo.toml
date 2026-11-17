@@ -5,11 +5,14 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 
 [dependencies]
-logos = "0.16"
-codespan-reporting = "0.13"
+logos = { workspace = true }
+codespan-reporting = { workspace = true }
 
 [build-dependencies]
-lelwel = "0.10"
+lelwel = { workspace = true }
 
 [dev-dependencies]
-insta = { version = "1", features = ["glob"] }
+insta = { workspace = true }
+
+[lints]
+workspace = true
