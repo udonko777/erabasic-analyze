@@ -32,6 +32,7 @@ token ContinuationOpen='<{ line>' ContinuationBreak='<continued line break>'
       ContinuationClose='<} line>';
 token NotCommentMarker=';!;' DebugCommentMarker=';#;';
 token Comment='<comment>';
+token LBrak2='[['; token RBrak2=']]';
 token FormCommand='form command' FormLeftBrace='<{>' FormRightBrace='<}>' FormPercentOpen='<%~>'
       FormPercentClose='<~%>' FormTripleSigil='form triple sigil';
 
@@ -56,9 +57,8 @@ pre_processor:
 
 /* TODO */
 pre_processor_attribute:
-  HashDIM storage_specifier*
-  [pre_processor_arguments ['=' expression (',' expression)*]] line_termination
-  @dim_declaration
+  HashDIM storage_specifier* [pre_processor_arguments ['=' expression (',' expression)*]]
+  line_termination @dim_declaration
 | event_modifier [pre_processor_arguments] line_termination
 ;
 
@@ -266,6 +266,7 @@ expression:
 | yen_at_ternary ^
 | argument_type ^
 | variable_access ^
+| rename_ref ^
 | '(' expression ')' @expression_parenthesis
 ;
 
@@ -285,6 +286,9 @@ numeric_const^:
 ;
 
 variable_access: Identifier (':' index_term)*;
+
+rename_ref:
+  '[[' RawString ']]';
 
 // lelwel reserves the EOF token, so it cannot be referenced from grammar rules.
 // Instead, the lexer synthesizes a zero-width LineTerminator right before EOF

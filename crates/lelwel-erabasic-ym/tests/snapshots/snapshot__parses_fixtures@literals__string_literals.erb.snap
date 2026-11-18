@@ -49,7 +49,7 @@ error: unterminated string
 3 │ a '= "\"
   │      ^^^
 
-error: invalid syntax, expected one of: <argument>, <argument string>, <binary literal>, <decimal literal>, '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '(', '-', '+', <power of two literal>, <string literal>, '~', '\@'
+error: invalid syntax, expected one of: <argument>, <argument string>, <binary literal>, <decimal literal>, '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '[[', '(', '-', '+', <power of two literal>, <string literal>, '~', '\@'
   ┌─ fixture.erb:2:7
   │  
 2 │   a '= "
@@ -57,7 +57,7 @@ error: invalid syntax, expected one of: <argument>, <argument string>, <binary l
 3 │ │ a '= "\"
   │ ╰^
 
-error: invalid syntax, expected one of: <argument>, <argument string>, <binary literal>, <decimal literal>, '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '(', '-', '+', <power of two literal>, <string literal>, '~', '\@'
+error: invalid syntax, expected one of: <argument>, <argument string>, <binary literal>, <decimal literal>, '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '[[', '(', '-', '+', <power of two literal>, <string literal>, '~', '\@'
   ┌─ fixture.erb:3:9
   │
 3 │ a '= "\"

@@ -14,6 +14,7 @@ use logos::{Lexer, Logos};
 use line_lexer::assignment_line::{AssignHead, push_assign_rhs_tail};
 use line_lexer::macro_line::push_label_tail;
 use line_lexer::raw_string_line::push_raw_string_tail;
+use line_lexer::rename_ref::push_rename_ref_tail;
 
 /// State of the logical line being lexed, shared with the logos callbacks.
 #[derive(Debug, Default, Clone, Copy)]
@@ -301,6 +302,9 @@ pub enum Token {
     #[regex(";", lex_comment)]
     Comment,
     Error,
+    #[token("[[")]
+    LBrak2,
+    RBrak2,
     #[regex(
         r"(?x)
         PRINTSINGLEFORM(?:K|D)?|
@@ -437,6 +441,15 @@ fn lex_line(
                 push_raw_string_tail(out, lexer.remainder(), end);
                 lexer.bump(lexer.remainder().len());
             }
+            Token::LBrak2 => match push_rename_ref_tail(out, lexer.remainder(), end) {
+                Some(len) => lexer.bump(len),
+                None => {
+                    // only `[[` is an error; the rest is lexed as usual
+                    let lbrak2 = out.spans.last().unwrap().clone();
+                    *out.tokens.last_mut().unwrap() = Token::Error;
+                    diags.push(LexerError::UnterminatedRenameRef.into_diagnostic(lbrak2));
+                }
+            },
             Token::Dollar => {
                 let rest = lexer.remainder();
                 let name_len = ident_len(rest); // same as Token::Identifier regex

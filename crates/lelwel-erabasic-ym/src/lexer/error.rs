@@ -29,6 +29,8 @@ pub enum LexerError {
     CharacterAfterContinuationEnd,
     /// A line continuation block without the closing `}` line.
     NotCloseLineContinuation,
+    /// `[[…` without the closing `]]`.
+    UnterminatedRenameRef,
     // TODO: add more errors if required
 }
 
@@ -74,6 +76,7 @@ impl LexerError {
                 Diagnostic::error(),
                 "unterminated line continuation: missing closing `}` line",
             ),
+            Self::UnterminatedRenameRef => (Diagnostic::error(), "missing closing `]]`"),
         };
         diagnostic
             .with_message(message)
