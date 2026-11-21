@@ -380,12 +380,12 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, V
     // terminated. If the source does not already end with a LineTerminator,
     // synthesize one right before the implicit EOF so `line_termination` can
     // still match at the end of input.
-    if out.tokens.last() != Some(&Token::LineTerminator) {
+    if out.last_token() != Some(Token::LineTerminator) {
         let end = source.len();
         out.push(Token::LineTerminator, end..end);
     }
 
-    (out.tokens, out.spans)
+    out.into_parts()
 }
 
 /// Lexes the body of one logical line.
@@ -434,8 +434,7 @@ fn lex_line(
                 Some(len) => lexer.bump(len),
                 None => {
                     // only `[[` is an error; the rest is lexed as usual
-                    let lbrak2 = out.spans.last().unwrap().clone();
-                    *out.tokens.last_mut().unwrap() = Token::Error;
+                    let lbrak2 = out.replace_last(Token::Error);
                     diags.push(LexerError::UnterminatedRenameRef.into_diagnostic(lbrak2));
                 }
             },
