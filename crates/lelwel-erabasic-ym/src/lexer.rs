@@ -2,6 +2,7 @@ mod error;
 mod form;
 mod line_lexer;
 mod logical_line;
+mod token_sink;
 mod whitespace;
 
 use std::ops::Range;
@@ -15,6 +16,7 @@ use line_lexer::assignment_line::{AssignHead, push_assign_rhs_tail};
 use line_lexer::macro_line::push_label_tail;
 use line_lexer::raw_string_line::push_raw_string_tail;
 use line_lexer::rename_ref::push_rename_ref_tail;
+use token_sink::TokenSink;
 
 /// State of the logical line being lexed, shared with the logos callbacks.
 #[derive(Debug, Default, Clone, Copy)]
@@ -328,19 +330,6 @@ pub enum Token {
     FormPercentOpen,
     FormPercentClose,
     FormTripleSigil,
-}
-
-#[derive(Default, Debug)]
-struct TokenSink {
-    tokens: Vec<Token>,
-    spans: Vec<Range<usize>>,
-}
-
-impl TokenSink {
-    fn push(&mut self, token: Token, span: Range<usize>) {
-        self.tokens.push(token);
-        self.spans.push(span);
-    }
 }
 
 fn is_ident_start(c: char) -> bool {
