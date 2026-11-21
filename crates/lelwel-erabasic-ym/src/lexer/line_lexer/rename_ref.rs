@@ -29,7 +29,8 @@ pub(in crate::lexer) fn push_rename_ref_tail(
     start: usize,
 ) -> Option<usize> {
     let close = rest.find("]]")?;
-    out.push(Token::RawString, start..start + close);
-    out.push(Token::RBrak2, start + close..start + close + 2);
+    let mut out = out.at(start);
+    out.push_rel(Token::RawString, 0..close);
+    out.push_rel(Token::RBrak2, close..close + 2);
     Some(close + 2)
 }

@@ -24,10 +24,9 @@ use crate::lexer::{Token, TokenSink};
 /// * `start` - Absolute byte offset of `line` within the source.
 pub(in crate::lexer) fn push_raw_string_tail(out: &mut TokenSink, line: &str, start: usize) {
     let ws_len = whitespace::separator_len(line);
-    let body_start = start + ws_len;
 
     whitespace::push_trivia(out, &line[..ws_len], start);
     if ws_len < line.len() {
-        out.push(Token::RawString, body_start..start + line.len());
+        out.at(start).push_rel(Token::RawString, ws_len..line.len());
     }
 }

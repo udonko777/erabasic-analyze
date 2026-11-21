@@ -34,6 +34,7 @@ pub(super) fn separator_len(text: &str) -> usize {
 /// `text` must only contain whitespace; line breaks can only appear inside
 /// a continuation block.
 pub(super) fn push_trivia(out: &mut TokenSink, text: &str, start: usize) {
+    let mut out = out.at(start);
     let mut run_start = 0;
     let mut chars = text.char_indices().peekable();
     while let Some((i, c)) = chars.next() {
@@ -46,12 +47,12 @@ pub(super) fn push_trivia(out: &mut TokenSink, text: &str, start: usize) {
             _ => continue,
         };
         if i > run_start {
-            out.push(Token::Whitespace, start + run_start..start + i);
+            out.push_rel(Token::Whitespace, run_start..i);
         }
-        out.push(Token::ContinuationBreak, start + i..start + i + len);
+        out.push_rel(Token::ContinuationBreak, i..i + len);
         run_start = i + len;
     }
     if text.len() > run_start {
-        out.push(Token::Whitespace, start + run_start..start + text.len());
+        out.push_rel(Token::Whitespace, run_start..text.len());
     }
 }

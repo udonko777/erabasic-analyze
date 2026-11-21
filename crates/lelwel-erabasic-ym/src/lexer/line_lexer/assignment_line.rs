@@ -96,11 +96,9 @@ impl AssignHead {
 /// * `start` - Absolute byte offset of `line` within the source.
 pub(in crate::lexer) fn push_assign_rhs_tail(out: &mut TokenSink, line: &str, start: usize) {
     let lead = whitespace::trivia_len(line);
-    let body = &line[lead..];
-    let body_start = start + lead;
 
     whitespace::push_trivia(out, &line[..lead], start);
-    if !body.is_empty() {
-        out.push(Token::AssignRhs, body_start..start + line.len());
+    if lead < line.len() {
+        out.at(start).push_rel(Token::AssignRhs, lead..line.len());
     }
 }
