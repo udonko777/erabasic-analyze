@@ -38,13 +38,9 @@ mod terminator;
 mod text;
 mod yen_at;
 
-use std::ops::Range;
-
-use logos::Lexer;
-
+use crate::lexer::Token;
+use crate::lexer::cursor::Cursor;
 use crate::lexer::error::LexerError;
-use crate::lexer::{Token, TokenSink};
-use crate::model::diagnostic::Diagnostic;
 
 use terminator::FormEnd;
 use terminator::FormStop;
@@ -55,79 +51,46 @@ use terminator::FormStop;
 
 /// Lexes a whole FORM line (e.g. the argument of `PRINTFORM`) up to, but not
 /// including, the line terminator.
-pub(super) fn lex_form_line(
-    lex: &mut Lexer<'_, Token>,
-    out: &mut TokenSink,
-    diags: &mut Vec<Diagnostic<()>>,
-) {
-    let stop = FormLexer { lex, out, diags }.form(FormEnd::Eol);
+pub(super) fn lex_form_line(cur: &mut Cursor<'_, '_>) {
+    let stop = FormLexer::new(cur).form(FormEnd::Eol);
     debug_assert_eq!(stop, FormStop::Eol);
 }
 
 /// Lexes the rest of `@"…"` right after [`Token::FormStringOpen`] was pushed.
-pub(super) fn lex_form_string(
-    lex: &mut Lexer<'_, Token>,
-    out: &mut TokenSink,
-    diags: &mut Vec<Diagnostic<()>>,
-) {
-    FormLexer { lex, out, diags }.form_string_rest();
+pub(super) fn lex_form_string(cur: &mut Cursor<'_, '_>) {
+    FormLexer::new(cur).form_string_rest();
 }
 
 /// Lexes the rest of `\@ cond ? true # false \@` right after
 /// [`Token::YenAtOpen`] was pushed.
-pub(super) fn lex_yen_at(
-    lex: &mut Lexer<'_, Token>,
-    out: &mut TokenSink,
-    diags: &mut Vec<Diagnostic<()>>,
-) {
-    FormLexer { lex, out, diags }.yen_at_rest();
+pub(super) fn lex_yen_at(cur: &mut Cursor<'_, '_>) {
+    FormLexer::new(cur).yen_at_rest();
 }
 
 // ---------------------------------------------------------------------------
 // Lexer state and primitives
 // ---------------------------------------------------------------------------
 
-/// Shared state of the FORM lexers. Its methods are split across the
-/// submodules; this module only holds the primitives they build on.
+/// The FORM lexers: a [`Cursor`] plus the helpers shared by FORM text and
+/// its embedded constructs. Their methods are split across the submodules;
+/// this module only holds the primitives they build on.
 struct FormLexer<'a, 's> {
-    lex: &'a mut Lexer<'s, Token>,
-    out: &'a mut TokenSink,
-    diags: &'a mut Vec<Diagnostic<()>>,
+    cur: Cursor<'a, 's>,
+}
+
+impl<'a, 's> FormLexer<'a, 's> {
+    fn new(cur: &'a mut Cursor<'_, 's>) -> Self {
+        Self {
+            cur: cur.reborrow(),
+        }
+    }
 }
 
 impl FormLexer<'_, '_> {
-    /// Absolute offset of the next character to be lexed.
-    fn pos(&self) -> usize {
-        self.lex.span().end
-    }
-
-    /// Whether the lexer is at the end of the logical line.
-    fn at_eol(&self) -> bool {
-        self.lex.remainder().is_empty()
-    }
-
-    fn error(&mut self, err: LexerError, span: Range<usize>) {
-        self.diags.push(err.into_diagnostic(span));
-    }
-
-    /// Pushes `token` covering the next `len` bytes and consumes them.
-    fn bump_token(&mut self, token: Token, len: usize) {
-        let start = self.pos();
-        self.out.push(token, start..start + len);
-        self.lex.bump(len);
-    }
-
-    /// Pushes a zero-width `token` at the current position.
-    fn synthetic(&mut self, token: Token) {
-        let at = self.pos();
-        self.out.push(token, at..at);
-    }
-
     /// Emits the literal text from `start` to the current position, if any.
     fn flush_text(&mut self, start: usize) {
-        let end = self.pos();
-        if end > start {
-            self.out.push(Token::RawString, start..end);
+        if self.cur.pos() > start {
+            self.cur.push_since(start, Token::RawString);
         }
     }
 
@@ -135,7 +98,7 @@ impl FormLexer<'_, '_> {
     /// `found`, consumes it (`len` bytes) as `token`; otherwise recovers.
     fn close(&mut self, found: bool, token: Token, len: usize, err: LexerError, open_start: usize) {
         if found {
-            self.bump_token(token, len);
+            self.cur.bump_token(token, len);
         } else {
             self.unterminated(token, err, open_start);
         }
@@ -144,7 +107,8 @@ impl FormLexer<'_, '_> {
     /// Reports `err` for the construct opened at `open_start` and pushes a
     /// zero-width `token` so the parser still sees it closed.
     fn unterminated(&mut self, token: Token, err: LexerError, open_start: usize) {
-        self.error(err, open_start..self.pos());
-        self.synthetic(token);
+        let span = open_start..self.cur.pos();
+        self.cur.error(err, span);
+        self.cur.synthetic(token);
     }
 }

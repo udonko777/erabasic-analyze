@@ -1,3 +1,4 @@
+mod cursor;
 mod error;
 mod form;
 mod line_lexer;

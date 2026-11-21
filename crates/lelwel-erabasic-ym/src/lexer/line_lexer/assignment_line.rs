@@ -1,5 +1,6 @@
+use crate::lexer::Token;
+use crate::lexer::cursor::Cursor;
 use crate::lexer::whitespace;
-use crate::lexer::{Token, TokenSink};
 
 /// Tracks whether the current line still looks like the head of an assignment
 /// statement (`VAR (':' INDEX)*`), so that the lexer can decide whether a
@@ -75,7 +76,8 @@ impl AssignHead {
     }
 }
 
-/// Tokenizes the right-hand side of an `=` / `==` assignment.
+/// Lexes the right-hand side of an `=` / `==` assignment, right after the
+/// operator was pushed.
 ///
 /// Leading inline whitespace becomes a `Token::Whitespace`, and everything else
 /// up to the end of the logical line (including any `;`)
@@ -87,18 +89,9 @@ impl AssignHead {
 /// S = aaa%S% ;x   →  ..., Eq, Whitespace("␣"), AssignRhs("aaa%S% ;x")
 /// S =             →  ..., Eq
 /// ```
-///
-/// # Arguments
-///
-/// * `out` - Sink that receives the produced tokens and their spans.
-/// * `line` - Text from immediately after the operator up to the end of the
-///   logical line.
-/// * `start` - Absolute byte offset of `line` within the source.
-pub(in crate::lexer) fn push_assign_rhs_tail(out: &mut TokenSink, line: &str, start: usize) {
-    let lead = whitespace::trivia_len(line);
-
-    whitespace::push_trivia(out, &line[..lead], start);
-    if lead < line.len() {
-        out.at(start).push_rel(Token::AssignRhs, lead..line.len());
+pub(in crate::lexer) fn lex_assign_rhs(cur: &mut Cursor<'_, '_>) {
+    cur.bump_trivia(whitespace::trivia_len(cur.rest()));
+    if !cur.at_eol() {
+        cur.bump_token(Token::AssignRhs, cur.rest().len());
     }
 }

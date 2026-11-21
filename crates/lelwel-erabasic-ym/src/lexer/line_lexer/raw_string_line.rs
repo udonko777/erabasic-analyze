@@ -1,7 +1,9 @@
+use crate::lexer::Token;
+use crate::lexer::cursor::Cursor;
 use crate::lexer::whitespace;
-use crate::lexer::{Token, TokenSink};
 
-/// Tokenizes the tail of a raw-string command line.
+/// Lexes the tail of a raw-string command line, right after the
+/// `RawStringCommand` token was pushed.
 ///
 /// Everything after the command up to the end of the logical line is raw text
 /// and is not tokenized further. Only a *single* leading inline whitespace
@@ -15,18 +17,9 @@ use crate::lexer::{Token, TokenSink};
 /// PRINT␣foo   →  RawStringCommand, Whitespace("␣"), RawString("foo")
 /// PRINT      →  RawStringCommand
 /// ```
-///
-/// # Arguments
-///
-/// * `out` - Sink that receives the produced tokens and their spans.
-/// * `line` - Text from immediately after the `RawStringCommand` token up to
-///   the end of the logical line.
-/// * `start` - Absolute byte offset of `line` within the source.
-pub(in crate::lexer) fn push_raw_string_tail(out: &mut TokenSink, line: &str, start: usize) {
-    let ws_len = whitespace::separator_len(line);
-
-    whitespace::push_trivia(out, &line[..ws_len], start);
-    if ws_len < line.len() {
-        out.at(start).push_rel(Token::RawString, ws_len..line.len());
+pub(in crate::lexer) fn lex_raw_string(cur: &mut Cursor<'_, '_>) {
+    cur.bump_trivia(whitespace::separator_len(cur.rest()));
+    if !cur.at_eol() {
+        cur.bump_token(Token::RawString, cur.rest().len());
     }
 }

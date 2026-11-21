@@ -9,16 +9,16 @@ use std::ops::Range;
 
 use logos::Logos;
 
-use crate::lexer::error::LexerError;
-use crate::lexer::token::{LineExtras, Token, ident_len};
+use crate::lexer::cursor::Cursor;
+use crate::lexer::token::{LineExtras, Token};
 use crate::lexer::token_sink::TokenSink;
 use crate::lexer::{form, whitespace};
 use crate::model::diagnostic::Diagnostic;
 
-use assignment_line::{AssignHead, push_assign_rhs_tail};
-use macro_line::push_label_tail;
-use raw_string_line::push_raw_string_tail;
-use rename_ref::push_rename_ref_tail;
+use assignment_line::{AssignHead, lex_assign_rhs};
+use macro_line::lex_label;
+use raw_string_line::lex_raw_string;
+use rename_ref::lex_rename_ref;
 
 /// Lexes the body of one logical line.
 ///
@@ -35,66 +35,33 @@ pub(super) fn lex_line(
 ) {
     let mut lexer = Token::lexer_with_extras(&source[..body.end], extras);
     lexer.bump(body.start);
+    let mut cur = Cursor::new(&mut lexer, out, diags);
     let mut head = AssignHead::LineStart;
-    while let Some(result) = lexer.next() {
-        let span = lexer.span();
-
+    while let Some(token) = cur.lex_next() {
+        // only a lexer error produces `Token::Error`
+        if token == Token::Error {
+            head = AssignHead::NotAssign;
+            continue;
+        }
         let prev_head = head;
-        let token = match result {
-            Ok(token) => token,
-            Err(err) => {
-                head = AssignHead::NotAssign;
-                diags.push(err.into_diagnostic(span.clone()));
-                out.push(Token::Error, span);
-                continue;
-            }
-        };
         head = head.next(&token);
 
-        let end = span.end;
-        out.push(token, span);
         match token {
             Token::Eq | Token::EqEq if prev_head == AssignHead::AfterTerm => {
-                push_assign_rhs_tail(out, lexer.remainder(), end);
-                lexer.bump(lexer.remainder().len());
+                lex_assign_rhs(&mut cur);
             }
-            Token::RawStringCommand => {
-                push_raw_string_tail(out, lexer.remainder(), end);
-                lexer.bump(lexer.remainder().len());
-            }
-            Token::LBrak2 => match push_rename_ref_tail(out, lexer.remainder(), end) {
-                Some(len) => lexer.bump(len),
-                None => {
-                    // only `[[` is an error; the rest is lexed as usual
-                    let lbrak2 = out.replace_last(Token::Error);
-                    diags.push(LexerError::UnterminatedRenameRef.into_diagnostic(lbrak2));
-                }
-            },
-            Token::Dollar => {
-                let rest = lexer.remainder();
-                let name_len = ident_len(rest); // same as Token::Identifier regex
-                if name_len > 0 {
-                    out.push(Token::Identifier, end..end + name_len);
-                }
-
-                let code_len = rest.find(';').unwrap_or(rest.len());
-                push_label_tail(out, &rest[name_len..code_len], end + name_len);
-                lexer.bump(code_len);
-            }
+            Token::RawStringCommand => lex_raw_string(&mut cur),
+            Token::LBrak2 => lex_rename_ref(&mut cur),
+            Token::Dollar => lex_label(&mut cur),
             Token::FormCommand => {
                 // a single leading whitespace (or a line break inside a
                 // continuation block) is a separator, not part of the text
-                let ws_len = whitespace::separator_len(lexer.remainder());
-                whitespace::push_trivia(out, &lexer.remainder()[..ws_len], end);
-                lexer.bump(ws_len);
-                form::lex_form_line(&mut lexer, out, diags);
+                let ws_len = whitespace::separator_len(cur.rest());
+                cur.bump_trivia(ws_len);
+                form::lex_form_line(&mut cur);
             }
-            Token::FormStringOpen => {
-                form::lex_form_string(&mut lexer, out, diags);
-            }
-            Token::YenAtOpen => {
-                form::lex_yen_at(&mut lexer, out, diags);
-            }
+            Token::FormStringOpen => form::lex_form_string(&mut cur),
+            Token::YenAtOpen => form::lex_yen_at(&mut cur),
             _ => {}
         }
     }

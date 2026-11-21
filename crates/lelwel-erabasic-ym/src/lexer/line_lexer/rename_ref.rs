@@ -1,6 +1,9 @@
-use crate::lexer::{Token, TokenSink};
+use crate::lexer::Token;
+use crate::lexer::cursor::Cursor;
+use crate::lexer::error::LexerError;
 
-/// Tokenizes the tail of a rename reference after `[[`.
+/// Lexes the tail of a rename reference, right after the `[[` token was
+/// pushed.
 ///
 /// Everything up to the nearest `]]` is raw text (`Token::RawString`, which
 /// may be empty), followed by `Token::RBrak2`. Rename references inside raw
@@ -12,25 +15,15 @@ use crate::lexer::{Token, TokenSink};
 /// [[a]]]    →  LBrak2, RawString("a"), RBrak2, RBrak
 /// ```
 ///
-/// # Arguments
-///
-/// * `out` - Sink that receives the produced tokens and their spans.
-/// * `rest` - Text from immediately after the `[[` token up to the end of the
-///   logical line.
-/// * `start` - Absolute byte offset of `rest` within the source.
-///
-/// # Returns
-///
-/// The number of bytes of `rest` consumed, or `None` (with nothing pushed)
-/// if there is no closing `]]`.
-pub(in crate::lexer) fn push_rename_ref_tail(
-    out: &mut TokenSink,
-    rest: &str,
-    start: usize,
-) -> Option<usize> {
-    let close = rest.find("]]")?;
-    let mut out = out.at(start);
-    out.push_rel(Token::RawString, 0..close);
-    out.push_rel(Token::RBrak2, close..close + 2);
-    Some(close + 2)
+/// If there is no closing `]]`, only the `[[` becomes `Token::Error` and the
+/// rest of the line is lexed as usual.
+pub(in crate::lexer) fn lex_rename_ref(cur: &mut Cursor<'_, '_>) {
+    let Some(close) = cur.rest().find("]]") else {
+        let lbrak2 = cur.replace_last(Token::Error);
+        cur.error(LexerError::UnterminatedRenameRef, lbrak2);
+        return;
+    };
+    // pushed even if empty
+    cur.bump_token(Token::RawString, close);
+    cur.bump_token(Token::RBrak2, 2);
 }

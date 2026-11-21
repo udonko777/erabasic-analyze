@@ -32,29 +32,8 @@ impl TokenSink {
         self.spans.last().unwrap().clone()
     }
 
-    /// Returns a view that pushes spans relative to `base`, an absolute
-    /// offset into the source.
-    pub(super) fn at(&mut self, base: usize) -> OffsetSink<'_> {
-        OffsetSink { sink: self, base }
-    }
-
     /// Returns the collected tokens and their spans.
     pub(super) fn into_parts(self) -> (Vec<Token>, Vec<Range<usize>>) {
         (self.tokens, self.spans)
-    }
-}
-
-/// A [`TokenSink`] view whose spans are relative to a base offset, so that
-/// code working on a slice of the source can use offsets into that slice.
-pub(super) struct OffsetSink<'a> {
-    sink: &'a mut TokenSink,
-    base: usize,
-}
-
-impl OffsetSink<'_> {
-    /// Pushes `token` with `span` relative to the base offset.
-    pub(super) fn push_rel(&mut self, token: Token, span: Range<usize>) {
-        self.sink
-            .push(token, self.base + span.start..self.base + span.end);
     }
 }

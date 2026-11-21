@@ -1,13 +1,27 @@
+use crate::lexer::Token;
+use crate::lexer::cursor::Cursor;
+use crate::lexer::token::ident_len;
 use crate::lexer::whitespace;
-use crate::lexer::{Token, TokenSink};
 
-pub(in crate::lexer) fn push_label_tail(out: &mut TokenSink, code: &str, start: usize) {
+/// Lexes the tail of a label line, right after the `$` token was pushed.
+///
+/// The label name becomes a `Token::Identifier`, and the rest up to a `;`
+/// comment becomes a single `Token::LabelTrailing` with the surrounding
+/// whitespace split off as trivia. The comment is left to the main lexer.
+pub(in crate::lexer) fn lex_label(cur: &mut Cursor<'_, '_>) {
+    let name_len = ident_len(cur.rest()); // same as Token::Identifier regex
+    if name_len > 0 {
+        cur.bump_token(Token::Identifier, name_len);
+    }
+
+    let rest = cur.rest();
+    let code = &rest[..rest.find(';').unwrap_or(rest.len())];
     let lead = whitespace::trivia_len(code);
     let body_end = code.trim_end_matches(whitespace::is_trivia).len().max(lead);
 
-    whitespace::push_trivia(out, &code[..lead], start);
+    cur.bump_trivia(lead);
     if lead < body_end {
-        out.at(start).push_rel(Token::LabelTrailing, lead..body_end);
+        cur.bump_token(Token::LabelTrailing, body_end - lead);
     }
-    whitespace::push_trivia(out, &code[body_end..], start + body_end);
+    cur.bump_trivia(code.len() - body_end);
 }
