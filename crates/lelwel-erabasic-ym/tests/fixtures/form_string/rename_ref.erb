@@ -1,0 +1,6 @@
+@test_form_rename_ref
+PRINTFORM %[[foo]]%
+PRINTFORM {[[foo]]}
+PRINTFORM \@ [[foo]] ? a # b \@
+PRINTFORM %[[a]] + [[b]]%
+PRINTS @"%[[foo]]%"

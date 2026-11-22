@@ -2,11 +2,12 @@ use crate::lexer::Token;
 use crate::lexer::cursor::Cursor;
 
 /// Lexes the tail of a rename reference, right after the `[[` token was
-/// pushed.
+/// pushed. Called wherever an expression is lexed, including the expressions
+/// embedded in FORM text.
 ///
 /// Everything up to the nearest `]]` is raw text (`Token::RawString`, which
 /// may be empty), followed by `Token::RBrak2`. Rename references inside raw
-/// strings or string literals are not handled.
+/// strings, string literals or literal FORM text are not handled.
 ///
 /// ```text
 /// [[foo]]   →  LBrak2, RawString("foo"), RBrak2

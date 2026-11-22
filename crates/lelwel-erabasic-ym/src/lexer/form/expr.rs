@@ -3,6 +3,7 @@
 use super::FormLexer;
 use super::terminator::ExprEnd;
 use crate::lexer::Token;
+use crate::lexer::nested::lex_nested;
 
 impl FormLexer<'_, '_> {
     /// Lexes an embedded expression with the main lexer up to the terminator
@@ -28,9 +29,7 @@ impl FormLexer<'_, '_> {
             match token {
                 Token::LPar => depth += 1,
                 Token::RPar => depth -= 1,
-                Token::FormStringOpen => self.form_string_rest(),
-                Token::YenAtOpen => self.yen_at_rest(),
-                _ => {}
+                _ => lex_nested(&mut self.cur, token),
             }
         }
     }

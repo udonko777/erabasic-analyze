@@ -3,7 +3,6 @@
 pub(super) mod assignment_line;
 pub(super) mod macro_line;
 pub(super) mod raw_string_line;
-pub(super) mod rename_ref;
 
 use std::ops::Range;
 
@@ -12,13 +11,12 @@ use logos::Logos;
 use crate::lexer::cursor::Cursor;
 use crate::lexer::token::{LineExtras, Token};
 use crate::lexer::token_sink::TokenSink;
-use crate::lexer::{form, whitespace};
+use crate::lexer::{form, nested, whitespace};
 use crate::model::diagnostic::Diagnostic;
 
 use assignment_line::{AssignHead, lex_assign_rhs};
 use macro_line::lex_label;
 use raw_string_line::lex_raw_string;
-use rename_ref::lex_rename_ref;
 
 /// Lexes the body of one logical line.
 ///
@@ -51,7 +49,6 @@ pub(super) fn lex_line(
                 lex_assign_rhs(&mut cur);
             }
             Token::RawStringCommand => lex_raw_string(&mut cur),
-            Token::LBrak2 => lex_rename_ref(&mut cur),
             Token::Dollar => lex_label(&mut cur),
             Token::FormCommand => {
                 // a single leading whitespace (or a line break inside a
@@ -60,9 +57,7 @@ pub(super) fn lex_line(
                 cur.bump_trivia(ws_len);
                 form::lex_form_line(&mut cur);
             }
-            Token::FormStringOpen => form::lex_form_string(&mut cur),
-            Token::YenAtOpen => form::lex_yen_at(&mut cur),
-            _ => {}
+            _ => nested::lex_nested(&mut cur, token),
         }
     }
 }
