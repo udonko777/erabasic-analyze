@@ -46,7 +46,7 @@ file [0..30]
                 LineTerminator "" [30..30]
 
 --- diagnostics ---
-error: invalid syntax, expected one of: <argument>, <argument string>, '@', <comment>, ';#;', 'DO', '$', <end of file>, 'FOR', 'form command', '#DEFINE', '#DIM(S)', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSIZE', '#LOCALSSIZE', '#ONLY', '#PRI', '#SINGLE', <identifier>, 'IF', <lineTerminator>, '[IF', '[SKIPSTART]', ';!;', <Raw String Command>, 'REPEAT', 'RETURN', 'RETURNF', 'RETURNFORM', 'SIF', 'SELECTCASE', 'WHILE'
+error: invalid syntax, expected one of: <argument>, <argument string>, '@', <comment>, ';#;', 'DO', '$', <end of file>, 'FOR', 'form command', '#DEFINE', '#DIM(S)', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSIZE', '#LOCALSSIZE', '#ONLY', '#PRI', '#SINGLE', <identifier>, 'IF', <lineTerminator>, '[IF', '[SKIPSTART]', ';!;', <Raw String Command>, 'REPEAT', 'RETURN', 'RETURNF', 'RETURNFORM', 'SIF', 'single quote literal command', 'SELECTCASE', 'WHILE'
   ┌─ fixture.erb:1:1
   │
 1 │ 1 @ 2

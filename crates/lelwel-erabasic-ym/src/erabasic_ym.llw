@@ -32,7 +32,8 @@ token ContinuationOpen='<{ line>' ContinuationBreak='<continued line break>'
       ContinuationClose='<} line>';
 token NotCommentMarker=';!;' DebugCommentMarker=';#;';
 token Comment='<comment>';
-token LBrak2='[['; token RBrak2=']]';
+token SQuoteLiteralCommand='single quote literal command' SQuoteLiteral='single quote literal';
+token LBrak2='[[' RBrak2=']]';
 token FormCommand='form command' FormLeftBrace='<{>' FormRightBrace='<}>' FormPercentOpen='<%~>'
       FormPercentClose='<~%>' FormTripleSigil='form triple sigil';
 
@@ -104,6 +105,7 @@ pre_processor_special_comment:
 
 statement^:
   command_unquoted_string
+| command_allow_singlequote_literal
 | command_form
 | return_statement
 | identifier_statement
@@ -144,6 +146,17 @@ assignment_tail^:
 
 // RawString consumes `;` literally, so no line comment here
 command_unquoted_string: RawStringCommand RawString LineTerminator;
+
+// PRINTV-family arguments; `'…` (up to the next `,`) is a string literal
+command_allow_singlequote_literal:
+  SQuoteLiteralCommand [single_quote_literal_or_exp (',' single_quote_literal_or_exp)*]
+  line_termination
+;
+
+single_quote_literal_or_exp^:
+  expression
+| SQuoteLiteral
+;
 
 command_form: FormCommand form_text*;
 

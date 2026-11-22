@@ -304,6 +304,12 @@ pub enum Token {
     #[token("[[", check_rename_ref)]
     LBrak2,
     RBrak2,
+    /// A PRINTV-family command; its arguments are lexed by
+    /// `line::print_v_line::lex_print_v`.
+    #[regex(r"PRINTV[KD]?[LWN]?|PRINTSINGLEV[KD]?")]
+    SQuoteLiteralCommand,
+    /// `'…` in PRINTV arguments, up to the next `,` or the end of the line.
+    SQuoteLiteral,
     #[regex(
         r"(?x)
         PRINTSINGLEFORM(?:K|D)?|

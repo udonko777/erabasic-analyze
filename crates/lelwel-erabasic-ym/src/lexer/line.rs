@@ -4,6 +4,7 @@ mod assignment_line;
 mod form;
 mod macro_line;
 mod nested;
+mod print_v_line;
 mod raw_string_line;
 
 use std::ops::Range;
@@ -16,6 +17,7 @@ use crate::model::diagnostic::Diagnostic;
 
 use assignment_line::{AssignHead, lex_assign_rhs};
 use macro_line::lex_label;
+use print_v_line::lex_print_v;
 use raw_string_line::lex_raw_string;
 
 /// Lexes the body of one logical line.
@@ -49,6 +51,7 @@ pub(super) fn lex_line(
                 lex_assign_rhs(&mut cur);
             }
             Token::RawStringCommand => lex_raw_string(&mut cur),
+            Token::SQuoteLiteralCommand => lex_print_v(&mut cur),
             Token::Dollar => lex_label(&mut cur),
             Token::FormCommand => {
                 // a single leading whitespace (or a line break inside a
