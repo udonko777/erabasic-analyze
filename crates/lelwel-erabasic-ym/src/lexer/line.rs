@@ -47,7 +47,7 @@ pub(super) fn lex_line(
         head = head.next(&token);
 
         match token {
-            Token::Eq | Token::EqEq if prev_head == AssignHead::AfterTerm => {
+            Token::Eq | Token::EqEq if prev_head.is_after_term() => {
                 lex_assign_rhs(&mut cur);
             }
             Token::RawStringCommand => lex_raw_string(&mut cur),

@@ -1,0 +1,14 @@
+; a rename reference as an index term
+TALENT:[[foo]]:bar = 1
+CFLAG:[[foo]]:(450 + MAIN_MAP) = 2
+RELATION:[[foo]]:[[bar]] = 150
+EXP:[[foo]]:baz ++
+IF TALENT:[[foo]]:bar || ABL:[[foo]]:baz >= 1
+ENDIF
+
+; `ARG:n` as an index
+TEQUIP:ARG:50 = -1
+SETBIT TCVAR:ARG:26, 0
+
+; a function call as an index term on the left-hand side of `=`
+LOG_SALES:FURNITURE(RES, "x") = MAX(0, 1)

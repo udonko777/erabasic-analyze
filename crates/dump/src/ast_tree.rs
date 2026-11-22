@@ -63,7 +63,7 @@ fn build_function(tree: &mut TreeBuilder, f: &ast::Function<'_>) {
     for arg in f.arguments() {
         tree.add_empty_child(format!(
             "Argument {:?} default={:?}",
-            arg.text(),
+            arg.variable(),
             arg.default().map(|e| e.text())
         ));
     }
@@ -158,14 +158,6 @@ fn build_expression(tree: &mut TreeBuilder, e: &Expression<'_>) {
         }
         Expression::NumericLiteral(n) => {
             tree.add_empty_child(format!("NumericLiteral {:?} [{:?}]", n.text(), n.span()));
-        }
-        Expression::ArgumentRef(a) => {
-            tree.add_empty_child(format!(
-                "ArgumentRef {:?} is_string={} [{:?}]",
-                a.text(),
-                a.is_string(),
-                a.span()
-            ));
         }
     }
 }

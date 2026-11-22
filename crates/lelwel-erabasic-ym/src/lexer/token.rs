@@ -200,10 +200,6 @@ pub enum Token {
     Dollar,
     #[token("@")]
     At,
-    #[regex(r"ARG\:[0-9]+")]
-    Argument,
-    #[regex(r"ARGS\:[0-9]+")]
-    ArgumentString,
     #[regex("#DIMS?")]
     HashDIM,
     #[token("#SINGLE")]

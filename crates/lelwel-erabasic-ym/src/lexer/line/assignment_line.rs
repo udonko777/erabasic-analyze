@@ -21,13 +21,22 @@ pub(super) enum AssignHead {
     AfterTerm,
     /// Right after `:`; expects an index term.
     AfterColon,
-    /// Inside a parenthesized index term, with the nesting depth.
+    /// Right after an identifier index term; expects `(` (a function call),
+    /// `:` or an assignment operator.
+    AfterIndexIdentifier,
+    /// Inside a parenthesized index term or a function call's arguments,
+    /// with the nesting depth.
     InParen(u32),
     /// The line is not an assignment (or its operator was already handled).
     NotAssign,
 }
 
 impl AssignHead {
+    /// Whether an `=` / `==` here is an assignment operator.
+    pub(super) fn is_after_term(self) -> bool {
+        matches!(self, Self::AfterTerm | Self::AfterIndexIdentifier)
+    }
+
     /// Returns the state after `token`.
     ///
     /// `Whitespace` and the line continuation tokens never change the state
@@ -46,21 +55,28 @@ impl AssignHead {
         }
         match self {
             LineStart => match token {
-                // `ARG:0` / `ARGS:0` are single tokens
-                Token::Identifier | Token::Argument | Token::ArgumentString => AfterTerm,
+                Token::Identifier => AfterTerm,
                 _ => NotAssign,
             },
             AfterTerm => match token {
                 Token::Colon => AfterColon,
                 _ => NotAssign,
             },
+            AfterIndexIdentifier => match token {
+                Token::Colon => AfterColon,
+                Token::LPar => InParen(1),
+                _ => NotAssign,
+            },
             AfterColon => match token {
-                Token::Identifier
-                | Token::DecimalConst
+                Token::Identifier => AfterIndexIdentifier,
+                Token::DecimalConst
                 | Token::HexConst
                 | Token::BinaryConst
                 | Token::ScaledPowerOfTwoConst
                 | Token::ExponentIntegerConst => AfterTerm,
+                // `lex_rename_ref` consumes the whole `[[…]]` right after
+                // the `[[` token, so the term is already complete
+                Token::LBrak2 => AfterTerm,
                 Token::LPar => InParen(1),
                 _ => NotAssign,
             },

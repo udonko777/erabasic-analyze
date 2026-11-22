@@ -146,41 +146,9 @@ impl<'t> NumericLiteral<'t> {
     }
 }
 
-/// A bare `@ARG`/`@ARGS` argument reference token (`argument_type` is elided).
-#[derive(Debug, Clone, Copy)]
-pub struct ArgumentRef<'t> {
-    node: NodeRef,
-    cst: &'t Cst<'t>,
-}
-
-impl<'t> ArgumentRef<'t> {
-    pub(crate) fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
-        match cst.get(node) {
-            Node::Token(Token::Argument | Token::ArgumentString, _) => Some(Self { node, cst }),
-            _ => None,
-        }
-    }
-
-    pub fn is_string(&self) -> bool {
-        matches!(
-            self.cst.get(self.node),
-            Node::Token(Token::ArgumentString, _)
-        )
-    }
-
-    pub fn text(&self) -> &'t str {
-        &self.cst.source()[self.cst.span(self.node)]
-    }
-
-    pub fn span(&self) -> Span {
-        self.cst.span(self.node)
-    }
-}
-
 /// A parsed `expression`, covering both real rule nodes (binary/unary/
 /// ternary/parenthesized/string-literal) and the bare leaf tokens that
-/// elision leaves directly in the parent's child list (numeric literals,
-/// argument references).
+/// elision leaves directly in the parent's child list (numeric literals).
 #[derive(Debug, Clone, Copy)]
 pub enum Expression<'t> {
     Binary(BinaryExpr<'t>),
@@ -189,7 +157,6 @@ pub enum Expression<'t> {
     Parenthesis(ParenExpr<'t>),
     StringLiteral(StringLiteral<'t>),
     NumericLiteral(NumericLiteral<'t>),
-    ArgumentRef(ArgumentRef<'t>),
 }
 
 impl<'t> Expression<'t> {
@@ -201,7 +168,6 @@ impl<'t> Expression<'t> {
             .or_else(|| ParenExpr::cast(node, cst).map(Self::Parenthesis))
             .or_else(|| StringLiteral::cast(node, cst).map(Self::StringLiteral))
             .or_else(|| NumericLiteral::cast(node, cst).map(Self::NumericLiteral))
-            .or_else(|| ArgumentRef::cast(node, cst).map(Self::ArgumentRef))
     }
 
     pub fn syntax(&self) -> NodeRef {
@@ -212,7 +178,6 @@ impl<'t> Expression<'t> {
             Self::Parenthesis(n) => n.syntax(),
             Self::StringLiteral(n) => n.syntax(),
             Self::NumericLiteral(n) => n.node,
-            Self::ArgumentRef(n) => n.node,
         }
     }
 
@@ -224,7 +189,6 @@ impl<'t> Expression<'t> {
             Self::Parenthesis(n) => n.cst(),
             Self::StringLiteral(n) => n.cst(),
             Self::NumericLiteral(n) => n.cst,
-            Self::ArgumentRef(n) => n.cst,
         }
     }
 

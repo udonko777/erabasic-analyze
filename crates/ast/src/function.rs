@@ -1,11 +1,12 @@
 use lelwel_erabasic_ym::lexer::Token;
-use lelwel_erabasic_ym::parser::{Cst, Node, NodeRef, Rule};
+use lelwel_erabasic_ym::parser::{Cst, NodeRef, Rule};
 
-use crate::expression::{ArgumentRef, Expression};
+use crate::expression::Expression;
 use crate::node::{AstNode, ErrorNode, ast_node, non_trivia_children};
 use crate::pre_processor::PreProcessor;
 
 ast_node!(Function, Rule::Function);
+ast_node!(Argument, Rule::ArgumentDeclaration);
 ast_node!(FunctionBody, Rule::FunctionBody);
 ast_node!(InnerDefinition, Rule::InnerDefinition);
 ast_node!(ReturnStatement, Rule::ReturnStatement);
@@ -21,30 +22,11 @@ impl<'t> Function<'t> {
             .map(|(text, _)| text)
     }
 
-    /// The function's declared arguments (`arguments`/`argument_type` are
-    /// elided in the grammar, so entries are just `Argument`/`ArgumentString`
-    /// tokens directly among `function`'s children, each optionally followed
-    /// by `= <default expression>`).
+    /// The function's declared arguments (`arguments` is elided in the
+    /// grammar, so each `argument_declaration` is a direct child of
+    /// `function`).
     pub fn arguments(&self) -> impl Iterator<Item = Argument<'t>> + 't {
-        let cst = self.cst();
-        let children: Vec<NodeRef> = non_trivia_children(cst, self.syntax()).collect();
-        children
-            .clone()
-            .into_iter()
-            .enumerate()
-            .filter_map(move |(i, node)| {
-                let arg = ArgumentRef::cast(node, cst)?;
-                let default = match children.get(i + 1).map(|n| cst.get(*n)) {
-                    Some(Node::Token(Token::Eq, _)) => {
-                        children.get(i + 2).and_then(|n| Expression::cast(*n, cst))
-                    }
-                    _ => None,
-                };
-                Some(Argument {
-                    token: arg,
-                    default,
-                })
-            })
+        self.children()
     }
 
     pub fn body(&self) -> Option<FunctionBody<'t>> {
@@ -52,23 +34,39 @@ impl<'t> Function<'t> {
     }
 }
 
-#[derive(Debug, Clone, Copy)]
-pub struct Argument<'t> {
-    token: ArgumentRef<'t>,
-    default: Option<Expression<'t>>,
-}
-
 impl<'t> Argument<'t> {
-    pub fn is_string(&self) -> bool {
-        self.token.is_string()
+    /// The variable name (`ARG`, `ARGS`, a `#DIM`-ed local, ...).
+    pub fn name(&self) -> Option<&'t str> {
+        self.cst()
+            .match_token(
+                non_trivia_children(self.cst(), self.syntax()).next()?,
+                Token::Identifier,
+            )
+            .map(|(text, _)| text)
     }
 
-    pub fn text(&self) -> &'t str {
-        self.token.text()
+    /// The variable with its indices but without the default value, e.g.
+    /// `"ARG:1"` for `ARG:1 = 0`.
+    pub fn variable(&self) -> &'t str {
+        let cst = self.cst();
+        let mut end = None;
+        for n in non_trivia_children(cst, self.syntax()) {
+            if cst.match_token(n, Token::Eq).is_some() {
+                break;
+            }
+            end = Some(cst.span(n).end);
+        }
+        let span = self.span();
+        &cst.source()[span.start..end.unwrap_or(span.start)]
     }
 
+    /// The default value expression after `=`, if any.
     pub fn default(&self) -> Option<Expression<'t>> {
-        self.default
+        let cst = self.cst();
+        non_trivia_children(cst, self.syntax())
+            .skip_while(|n| cst.match_token(*n, Token::Eq).is_none())
+            .skip(1)
+            .find_map(|n| Expression::cast(n, cst))
     }
 }
 
