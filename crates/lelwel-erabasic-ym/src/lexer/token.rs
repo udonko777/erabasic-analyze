@@ -86,7 +86,10 @@ pub enum Token {
         [^\s !-/ :-@ \[-^ {-~]*
     ")]
     Identifier,
-    #[regex(r"[0-9]+")]
+    /// A decimal literal, optionally with a fractional part (`1.5`, `1.`).
+    /// Emuera only accepts a fractional part as the second argument of
+    /// `TIMES`; that restriction is left to semantic analysis.
+    #[regex(r"[0-9]+(\.[0-9]*)?")]
     DecimalConst,
     #[regex(r"0(x|X)[0-9a-fA-F]+")]
     HexConst,
