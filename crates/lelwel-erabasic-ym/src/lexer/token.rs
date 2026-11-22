@@ -340,6 +340,12 @@ pub enum Token {
     "
     )]
     FormCommand,
+    /// A CALLFORM-family command (`CALLFORM`, `JUMPFORM`, `GOTOFORM` and
+    /// their `TRY` variants). The function name is FORM text up to `(`, `[`,
+    /// `,` or `;` (lexed by `line::form::lex_call_form_name`); the arguments
+    /// after it are ordinary expressions.
+    #[regex(r"(?:TRY)?(?:CALL|JUMP|GOTO)FORM")]
+    CallFormCommand,
     FormLeftBrace,
     FormRightBrace,
     FormPercentOpen,

@@ -56,6 +56,14 @@ pub(super) fn lex_form_line(cur: &mut Cursor<'_, '_>) {
     debug_assert_eq!(stop, FormStop::Eol);
 }
 
+/// Lexes the function name of a CALLFORM-family command up to, but not
+/// including, `(`, `[`, `,`, `;` or the line terminator. The rest of the
+/// line is left to the main lexer.
+pub(super) fn lex_call_form_name(cur: &mut Cursor<'_, '_>) {
+    let stop = FormLexer::new(cur).form(FormEnd::CallName);
+    debug_assert!(matches!(stop, FormStop::Eol | FormStop::CallName));
+}
+
 /// Lexes the rest of `@"…"` right after [`Token::FormStringOpen`] was pushed.
 pub(super) fn lex_form_string(cur: &mut Cursor<'_, '_>) {
     FormLexer::new(cur).form_string_rest();

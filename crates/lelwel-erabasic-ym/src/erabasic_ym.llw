@@ -35,6 +35,7 @@ token SQuoteLiteralCommand='single quote literal command' SQuoteLiteral='single 
 token LBrak2='[[' RBrak2=']]';
 token FormCommand='form command' FormLeftBrace='<{>' FormRightBrace='<}>' FormPercentOpen='<%~>'
       FormPercentClose='<~%>' FormTripleSigil='form triple sigil';
+token CallFormCommand='callform command';
 
 // A `{` line, the line breaks up to the next `}` line, and the `}` line join
 // physical lines into one logical line (see `lexer/logical_line.rs`).
@@ -119,6 +120,7 @@ statement^:
   command_unquoted_string
 | command_allow_singlequote_literal
 | command_form
+| command_call_form
 | return_statement
 | identifier_statement
 | labeled_statement
@@ -170,6 +172,16 @@ single_quote_literal_or_exp^:
 ;
 
 command_form: FormCommand form_text*;
+
+// `CALLFORM name(args)` / `CALLFORM name, args` (also JUMPFORM, GOTOFORM and
+// the TRY variants). The name is FORM text ending at `(`, `[`, `,` or `;`.
+// TODO: the deprecated `CALLFORM name[subnames]` form
+command_call_form: CallFormCommand form_text* [call_form_arguments] line_termination;
+
+call_form_arguments^:
+  '(' call_args ')'
+| ',' call_args
+;
 
 // FORM text shared by FORM commands, `@"…"` and the branches of `\@…\@`.
 // The lexer never emits YenAtOpen inside a `\@` branch (`\@` ends it there),

@@ -59,6 +59,10 @@ pub(super) fn lex_line(
                 cur.bump_separator();
                 form::lex_form_line(&mut cur);
             }
+            Token::CallFormCommand => {
+                cur.bump_separator();
+                form::lex_call_form_name(&mut cur);
+            }
             _ => nested::lex_nested(&mut cur, token),
         }
     }
