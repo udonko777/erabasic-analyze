@@ -9,7 +9,7 @@ use crate::model::Span;
 use crate::model::diagnostic::Diagnostic;
 use cursor::TokenSink;
 use line::lex_line;
-use logical_line::BraceLine;
+use logical_line::{BraceLine, LineKind};
 use token::LineExtras;
 
 pub use token::Token;
@@ -18,15 +18,21 @@ pub use token::Token;
 pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, Vec<Span>) {
     let mut out = TokenSink::default();
     for line in logical_line::split(source, diags) {
-        if let Some(open) = &line.open {
-            push_brace_line(&mut out, source, open);
+        match &line.kind {
+            LineKind::Plain => {}
+            LineKind::Stray(brace) => push_brace_line(&mut out, source, brace, Token::Error),
+            LineKind::Block { open, .. } => {
+                push_brace_line(&mut out, source, open, Token::ContinuationOpen);
+            }
         }
+        // a block body ends before its `}` line, never at the end of input
+        let is_block = matches!(line.kind, LineKind::Block { .. });
         let extras = LineExtras {
-            at_end_of_input: line.close.is_none() && line.terminator.is_none(),
+            at_end_of_input: !is_block && line.terminator.is_none(),
         };
         lex_line(source, line.body, extras, &mut out, diags);
-        if let Some(close) = &line.close {
-            push_brace_line(&mut out, source, close);
+        if let LineKind::Block { close, .. } = &line.kind {
+            push_brace_line(&mut out, source, close, Token::ContinuationClose);
         }
         if let Some(terminator) = line.terminator {
             out.push(Token::LineTerminator, terminator);
@@ -46,11 +52,11 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, V
     out.into_parts()
 }
 
-/// Pushes the tokens of a `{` / `}` line: whitespace, the brace, and any
-/// characters after it as [`Token::Error`].
-fn push_brace_line(out: &mut TokenSink, source: &str, line: &BraceLine) {
+/// Pushes the tokens of a `{` / `}` line: whitespace, the brace as `token`,
+/// and any characters after it as [`Token::Error`].
+fn push_brace_line(out: &mut TokenSink, source: &str, line: &BraceLine, token: Token) {
     out.push_trivia(&source[line.lead.clone()], line.lead.start);
-    out.push(line.token, line.brace.clone());
+    out.push(token, line.brace.clone());
 
     let junk = logical_line::trim(source, line.trailing.clone());
     out.push_trivia(

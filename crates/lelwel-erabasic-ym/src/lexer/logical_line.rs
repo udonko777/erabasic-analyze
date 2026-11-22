@@ -41,6 +41,7 @@
 use std::iter;
 use std::ops::Range;
 
+#[cfg(doc)]
 use crate::lexer::Token;
 use crate::lexer::error::LexerError;
 use crate::lexer::whitespace::is_inline_ws;
@@ -50,24 +51,35 @@ use crate::model::diagnostic::Diagnostic;
 /// source.
 #[derive(Debug, Clone)]
 pub(super) struct LogicalLine {
-    /// Text before the body: the `{` line of a block, or a stray `{` / `}`.
-    pub(super) open: Option<BraceLine>,
+    /// What surrounds the body.
+    pub(super) kind: LineKind,
     /// The text to lex. Inside a block, it spans from the end of the `{`
     /// line to the start of the `}` line, including both line breaks.
     pub(super) body: Range<usize>,
-    /// The `}` line of a block.
-    pub(super) close: Option<BraceLine>,
     /// The line break ending this line, absent at the end of input.
     pub(super) terminator: Option<Range<usize>>,
+}
+
+/// The kind of a logical line, by the `{` / `}` lines around its body.
+#[derive(Debug, Clone)]
+pub(super) enum LineKind {
+    /// Just one physical line.
+    Plain,
+    /// A `{` / `}` that does not open or close a block, followed by the
+    /// body on the same physical line. The brace becomes a
+    /// [`Token::Error`]; its `trailing` is always empty.
+    Stray(BraceLine),
+    /// A block from the `{` line to the `}` line. The braces become
+    /// [`Token::ContinuationOpen`] / [`Token::ContinuationClose`].
+    Block { open: BraceLine, close: BraceLine },
 }
 
 impl LogicalLine {
     /// A logical line that is just one physical line.
     fn plain(line: &PhysicalLine) -> Self {
         Self {
-            open: None,
+            kind: LineKind::Plain,
             body: line.text.clone(),
-            close: None,
             terminator: line.terminator.clone(),
         }
     }
@@ -76,9 +88,6 @@ impl LogicalLine {
 /// A `{` / `}` at the start of a physical line, which the lexer does not see.
 #[derive(Debug, Clone)]
 pub(super) struct BraceLine {
-    /// Token for the brace: a continuation token, or [`Token::Error`] if
-    /// the brace does not open or close a block.
-    pub(super) token: Token,
     /// Whitespace before the brace.
     pub(super) lead: Range<usize>,
     /// The brace itself.
@@ -89,9 +98,8 @@ pub(super) struct BraceLine {
 }
 
 impl BraceLine {
-    fn new(token: Token, brace: LeadingBrace, trailing: Range<usize>) -> Self {
+    fn new(brace: LeadingBrace, trailing: Range<usize>) -> Self {
         Self {
-            token,
             lead: brace.lead,
             brace: brace.span,
             trailing,
@@ -140,9 +148,8 @@ fn logical_line(source: &str, line: PhysicalLine, diags: &mut Vec<Diagnostic<()>
 fn stray_brace(line: &PhysicalLine, brace: LeadingBrace) -> LogicalLine {
     let body = line.after(&brace);
     LogicalLine {
-        open: Some(BraceLine::new(Token::Error, brace, body.start..body.start)),
+        kind: LineKind::Stray(BraceLine::new(brace, body.start..body.start)),
         body,
-        close: None,
         terminator: line.terminator.clone(),
     }
 }
@@ -183,17 +190,11 @@ fn block(
     );
 
     LogicalLine {
-        open: Some(BraceLine::new(
-            Token::ContinuationOpen,
-            open_brace,
-            open_trailing,
-        )),
+        kind: LineKind::Block {
+            open: BraceLine::new(open_brace, open_trailing),
+            close: BraceLine::new(close_brace, close_trailing),
+        },
         body: open.text.end..close.text.start,
-        close: Some(BraceLine::new(
-            Token::ContinuationClose,
-            close_brace,
-            close_trailing,
-        )),
         terminator: close.terminator,
     }
 }
