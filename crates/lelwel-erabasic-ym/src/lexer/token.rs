@@ -88,13 +88,13 @@ pub enum Token {
     Identifier,
     /// A decimal literal, optionally with a fractional part (`1.5`, `1.`,
     /// `.5`). A literal with a fractional part may also take an exponent
-    /// (`1.5e3`, `1.5e-3`), like Emuera's `LexicalAnalyzer.ReadDouble`.
+    /// (`1.5e3`, `1.5e-3`, `1.5e+3`).
     /// Emuera only accepts a fractional part as the second argument of
     /// `TIMES`; that restriction is left to semantic analysis.
     #[regex(
         r"(?x)
         [0-9]+|
-         ([0-9]+ \. [0-9]* | \. [0-9]+) ([eE] -? [0-9]+)?
+         ([0-9]+ \. [0-9]* | \. [0-9]+) ([eE] [+-]? [0-9]+)?
     "
     )]
     DecimalConst,
@@ -102,7 +102,10 @@ pub enum Token {
     HexConst,
     #[regex(r"0(b|B)[01]+")]
     BinaryConst,
-    #[regex(r"[0-9]+(p|P)[0-9]+")]
+    /// An integer scaled by a power of two (`1p5`). The exponent may be
+    /// signed (`1p-3`, `1p+3`), as Emuera's `LexicalAnalyzer.ReadInt64`
+    /// reads it; the value is truncated to an integer.
+    #[regex(r"[0-9]+(p|P)[+-]?[0-9]+")]
     ScaledPowerOfTwoConst,
     /// An integer with a decimal exponent (`13e3`). The exponent may be
     /// signed (`1e-3`, `1e+3`), as Emuera's `LexicalAnalyzer.ReadInt64`
