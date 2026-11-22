@@ -31,6 +31,12 @@ pub enum LexerError {
     NotCloseLineContinuation,
     /// `[[…` without the closing `]]`.
     UnterminatedRenameRef,
+    /// Characters after `[SKIPSTART]` / `[SKIPEND]` (a warning in Emuera).
+    CharacterAfterSkipDirective,
+    /// A `[SKIPSTART]` without the closing `[SKIPEND]` (a warning in Emuera).
+    UnterminatedSkip,
+    /// A `[SKIPEND]` without the opening `[SKIPSTART]` (a warning in Emuera).
+    UnexpectedSkipEnd,
     // TODO: add more errors if required
 }
 
@@ -77,6 +83,18 @@ impl LexerError {
                 "unterminated line continuation: missing closing `}` line",
             ),
             Self::UnterminatedRenameRef => (Diagnostic::error(), "missing closing `]]`"),
+            Self::CharacterAfterSkipDirective => (
+                Diagnostic::warning(),
+                "characters after a `[SKIPSTART]` / `[SKIPEND]` directive are ignored",
+            ),
+            Self::UnterminatedSkip => (
+                Diagnostic::warning(),
+                "unterminated `[SKIPSTART]`: missing `[SKIPEND]`; the rest of the file is skipped",
+            ),
+            Self::UnexpectedSkipEnd => (
+                Diagnostic::warning(),
+                "`[SKIPEND]` without a matching `[SKIPSTART]` is ignored",
+            ),
         };
         diagnostic
             .with_message(message)

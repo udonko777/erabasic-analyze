@@ -31,12 +31,15 @@
 //! Differences from Emuera:
 //!
 //! - Emuera does not recognize `{` / `}` lines inside a disabled
-//!   `[SKIPSTART]` / `[IF]` region. Whether an `[IF]` is enabled is unknown
-//!   here, so blocks are always recognized.
+//!   `[SKIPSTART]` / `[IF]` region. A `[SKIPSTART]` region is a single
+//!   token (see [`skip`]), but whether an `[IF]` is enabled is unknown here,
+//!   so blocks are always recognized inside one.
 //! - Emuera reports the joined line at the `}` line; spans here point to the
 //!   original lines.
 //! - A nested `{` line is an error in Emuera. It is reported here too, but
 //!   then lexed as an ordinary `{` inside the body.
+
+mod skip;
 
 use std::iter;
 use std::ops::Range;
@@ -72,6 +75,10 @@ pub(super) enum LineKind {
     /// A block from the `{` line to the `}` line. The braces become
     /// [`Token::ContinuationOpen`] / [`Token::ContinuationClose`].
     Block { open: BraceLine, close: BraceLine },
+    /// A `[SKIPSTART]` / `[SKIPEND]` region. The body becomes a
+    /// [`Token::SkipRegion`] without being lexed; `head` (whitespace and
+    /// `;!;` / `;#;` markers before the directive) is lexed as usual.
+    Skip { head: Range<usize> },
 }
 
 impl LogicalLine {
@@ -107,12 +114,15 @@ impl BraceLine {
     }
 }
 
-/// Splits `source` into logical lines, reporting malformed `{` / `}` lines.
+/// Splits `source` into logical lines, reporting malformed `{` / `}` lines
+/// and SKIP regions.
 pub(super) fn split(source: &str, diags: &mut Vec<Diagnostic<()>>) -> Vec<LogicalLine> {
     let mut lines = vec![];
     let mut pos = 0;
     while pos < source.len() {
-        let logical = logical_line(source, PhysicalLine::at(source, pos), diags);
+        let line = PhysicalLine::at(source, pos);
+        let logical =
+            skip::region(source, &line, diags).unwrap_or_else(|| logical_line(source, line, diags));
         pos = logical
             .terminator
             .as_ref()

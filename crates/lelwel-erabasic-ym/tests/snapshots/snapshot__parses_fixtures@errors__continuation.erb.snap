@@ -85,7 +85,7 @@ error: unterminated line continuation: missing closing `}` line
 13 │ {
    │ ^
 
-error: invalid syntax, expected one of: <argument>, <argument string>, '@', <comment>, ';#;', 'DO', '$', <end of file>, 'FOR', 'form command', '#DEFINE', '#DIM(S)', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSIZE', '#LOCALSSIZE', '#ONLY', '#PRI', '#SINGLE', <identifier>, 'IF', <lineTerminator>, '[ELSE]', '[ELSEIF', '[ENDIF]', '[IF', '[SKIPEND]', '[SKIPSTART]', ';!;', <Raw String Command>, 'REPEAT', 'RETURN', 'RETURNF', 'RETURNFORM', 'SIF', 'single quote literal command', 'SELECTCASE', 'WHILE'
+error: invalid syntax, expected one of: <argument>, <argument string>, '@', <comment>, ';#;', 'DO', '$', <end of file>, 'FOR', 'form command', '#DEFINE', '#DIM(S)', '#FUNCTION', '#FUNCTIONS', '#LATER', '#LOCALSIZE', '#LOCALSSIZE', '#ONLY', '#PRI', '#SINGLE', <identifier>, 'IF', <lineTerminator>, '[ELSE]', '[ELSEIF', '[ENDIF]', '[IF', ';!;', <Raw String Command>, 'REPEAT', 'RETURN', 'RETURNF', 'RETURNFORM', 'SIF', 'single quote literal command', 'SELECTCASE', 'WHILE'
   ┌─ fixture.erb:7:1
   │
 7 │ {

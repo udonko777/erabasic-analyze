@@ -19,9 +19,8 @@ token HashSINGLE='#SINGLE' HashPRI='#PRI' HashLATER='#LATER' HashONLY='#ONLY'
       HashLOCALSSIZE='#LOCALSSIZE' HashDEFINE='#DEFINE';
 token SaveDataSpecifier='SAVEDATA' CharaDataSpecifier='CHARADATA' GlobalSpecifier='GLOBAL'
       DynamicSpecifier='DYNAMIC' StaticSpecifier='STATIC' ConstSpecifier='CONST' RefSpecifier='REF';
-token MetaSkipStart='[SKIPSTART]' MetaSkipEnd='[SKIPEND]' MetaIfDef='[IF' MetaIfDebug='[IF_DEBUG]'
-      MetaIfNotDebug='[IF_NDEBUG]' MetaElseIf='[ELSEIF' MetaElse='[ELSE]' MetaEndIf='[ENDIF]'
-      RBrak=']';
+token MetaIfDef='[IF' MetaIfDebug='[IF_DEBUG]' MetaIfNotDebug='[IF_NDEBUG]' MetaElseIf='[ELSEIF'
+      MetaElse='[ELSE]' MetaEndIf='[ENDIF]' RBrak=']';
 token SIf='SIF' If='IF' ElseIf='ELSEIF' Else='ELSE' EndIf='ENDIF' SelectCase='SELECTCASE'
       Case='CASE' CaseElse='CASEELSE' EndSelect='ENDSELECT' Is='IS' To='TO';
 token Repeat='REPEAT' Rend='REND' For='FOR' Next='NEXT' While='WHILE' Wend='WEND' Do='DO'
@@ -31,15 +30,17 @@ token Whitespace LineTerminator='<lineTerminator>';
 token ContinuationOpen='<{ line>' ContinuationBreak='<continued line break>'
       ContinuationClose='<} line>';
 token NotCommentMarker=';!;' DebugCommentMarker=';#;';
-token Comment='<comment>';
+token Comment='<comment>' SkipRegion='<[SKIPSTART] region>';
 token SQuoteLiteralCommand='single quote literal command' SQuoteLiteral='single quote literal';
 token LBrak2='[[' RBrak2=']]';
 token FormCommand='form command' FormLeftBrace='<{>' FormRightBrace='<}>' FormPercentOpen='<%~>'
       FormPercentClose='<~%>' FormTripleSigil='form triple sigil';
 
 // A `{` line, the line breaks up to the next `}` line, and the `}` line join
-// physical lines into one logical line (see `lexer/continuation.rs`).
-skip Whitespace ContinuationOpen ContinuationBreak ContinuationClose;
+// physical lines into one logical line (see `lexer/logical_line.rs`).
+// A `[SKIPSTART]` ... `[SKIPEND]` region is a single token, so it leaves an
+// empty line behind (see `lexer/logical_line/skip.rs`).
+skip Whitespace ContinuationOpen ContinuationBreak ContinuationClose SkipRegion;
 
 start file;
 
@@ -88,8 +89,7 @@ storage_specifier^:
 ;
 
 pre_processor_block:
-  MetaSkipStart definition* MetaSkipEnd
-| meta_if_def block_body (meta_else_if block_body)* [MetaElse block_body] MetaEndIf
+  meta_if_def block_body (meta_else_if block_body)* [MetaElse block_body] MetaEndIf
 ;
 
 meta_if_def: MetaIfDef Identifier ']';

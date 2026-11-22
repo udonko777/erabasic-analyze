@@ -238,10 +238,6 @@ pub enum Token {
     ConstSpecifier,
     #[token("REF")]
     RefSpecifier,
-    #[token("[SKIPSTART]")]
-    MetaSkipStart,
-    #[token("[SKIPEND]")]
-    MetaSkipEnd,
     #[token("[IF")]
     MetaIfDef,
     #[token("[IF_DEBUG]")]
@@ -316,6 +312,10 @@ pub enum Token {
     ContinuationClose,
     #[regex(";", lex_comment)]
     Comment,
+    /// A `[SKIPSTART]` / `[SKIPEND]` region, from the `[` of `[SKIPSTART]` to
+    /// the end of the `[SKIPEND]` line. Pushed by [`tokenize`](super::tokenize);
+    /// see `logical_line::skip`.
+    SkipRegion,
     Error,
     #[token("[[", check_rename_ref)]
     LBrak2,

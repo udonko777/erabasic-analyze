@@ -19,6 +19,15 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, V
     let mut out = TokenSink::default();
     for line in logical_line::split(source, diags) {
         match &line.kind {
+            LineKind::Skip { head } => {
+                // only whitespace and `;!;` / `;#;`, never the end of input
+                lex_line(source, head.clone(), LineExtras::default(), &mut out, diags);
+                out.push(Token::SkipRegion, line.body);
+                if let Some(terminator) = line.terminator {
+                    out.push(Token::LineTerminator, terminator);
+                }
+                continue;
+            }
             LineKind::Plain => {}
             LineKind::Stray(brace) => push_brace_line(&mut out, source, brace, Token::Error),
             LineKind::Block { open, .. } => {
