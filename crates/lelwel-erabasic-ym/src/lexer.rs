@@ -4,7 +4,6 @@ mod form;
 mod line_lexer;
 mod logical_line;
 mod nested;
-mod rename_ref;
 mod token;
 mod token_sink;
 mod whitespace;
