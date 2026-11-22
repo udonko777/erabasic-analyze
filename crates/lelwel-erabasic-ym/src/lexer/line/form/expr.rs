@@ -3,6 +3,7 @@
 use super::FormLexer;
 use super::terminator::ExprEnd;
 use crate::lexer::Token;
+use crate::lexer::line::nested::lex_nested;
 
 impl FormLexer<'_, '_> {
     /// Lexes an embedded expression with the main lexer up to the terminator
@@ -12,32 +13,23 @@ impl FormLexer<'_, '_> {
     pub(super) fn expr(&mut self, end: ExprEnd) -> bool {
         let mut depth: i32 = 0;
         loop {
-            if self.at_eol() {
+            if self.cur.at_eol() {
                 return false;
             }
-            let rest = self.lex.remainder();
+            let rest = self.cur.rest();
             // Terminators are checked on the raw text so that e.g. `%=` after
             // `%A` is not lexed as a compound assignment operator.
             if end.terminates(rest, depth) {
                 return true;
             }
 
-            let Some(res) = self.lex.next() else {
+            let Some(token) = self.cur.lex_next() else {
                 return false;
             };
-            let span = self.lex.span();
-            let token = res.unwrap_or_else(|err| {
-                self.error(err, span.clone());
-                Token::Error
-            });
-            self.out.push(token, span);
-
             match token {
                 Token::LPar => depth += 1,
                 Token::RPar => depth -= 1,
-                Token::FormStringOpen => self.form_string_rest(),
-                Token::YenAtOpen => self.yen_at_rest(),
-                _ => {}
+                _ => lex_nested(&mut self.cur, token),
             }
         }
     }

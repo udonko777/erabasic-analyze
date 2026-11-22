@@ -10,7 +10,7 @@ struct Cli {
 
 #[derive(clap::Subcommand)]
 enum Command {
-    /// Lex/parse every `.erb`/`.erh` file under a directory and summarize the diagnostics.
+    /// Lex/parse every `.erb`/`.erh` file under each project's `ERB/` folder and summarize the diagnostics.
     Corpus(corpus::Args),
 }
 

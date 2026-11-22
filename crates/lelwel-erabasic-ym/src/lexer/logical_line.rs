@@ -31,43 +31,62 @@
 //! Differences from Emuera:
 //!
 //! - Emuera does not recognize `{` / `}` lines inside a disabled
-//!   `[SKIPSTART]` / `[IF]` region. Whether an `[IF]` is enabled is unknown
-//!   here, so blocks are always recognized.
+//!   `[SKIPSTART]` / `[IF]` region. A `[SKIPSTART]` region is a single
+//!   token (see [`skip`]), but whether an `[IF]` is enabled is unknown here,
+//!   so blocks are always recognized inside one.
 //! - Emuera reports the joined line at the `}` line; spans here point to the
 //!   original lines.
 //! - A nested `{` line is an error in Emuera. It is reported here too, but
 //!   then lexed as an ordinary `{` inside the body.
 
+mod skip;
+
 use std::iter;
 use std::ops::Range;
 
+#[cfg(doc)]
+use crate::lexer::Token;
 use crate::lexer::error::LexerError;
-use crate::lexer::whitespace::{is_inline_ws, push_trivia};
-use crate::lexer::{Token, TokenSink};
+use crate::lexer::whitespace::is_inline_ws;
 use crate::model::diagnostic::Diagnostic;
 
 /// One logical line of the source. All ranges are byte offsets into the
 /// source.
 #[derive(Debug, Clone)]
-pub(crate) struct LogicalLine {
-    /// Text before the body: the `{` line of a block, or a stray `{` / `}`.
-    pub open: Option<BraceLine>,
+pub(super) struct LogicalLine {
+    /// What surrounds the body.
+    pub(super) kind: LineKind,
     /// The text to lex. Inside a block, it spans from the end of the `{`
     /// line to the start of the `}` line, including both line breaks.
-    pub body: Range<usize>,
-    /// The `}` line of a block.
-    pub close: Option<BraceLine>,
+    pub(super) body: Range<usize>,
     /// The line break ending this line, absent at the end of input.
-    pub terminator: Option<Range<usize>>,
+    pub(super) terminator: Option<Range<usize>>,
+}
+
+/// The kind of a logical line, by the `{` / `}` lines around its body.
+#[derive(Debug, Clone)]
+pub(super) enum LineKind {
+    /// Just one physical line.
+    Plain,
+    /// A `{` / `}` that does not open or close a block, followed by the
+    /// body on the same physical line. The brace becomes a
+    /// [`Token::Error`]; its `trailing` is always empty.
+    Stray(BraceLine),
+    /// A block from the `{` line to the `}` line. The braces become
+    /// [`Token::ContinuationOpen`] / [`Token::ContinuationClose`].
+    Block { open: BraceLine, close: BraceLine },
+    /// A `[SKIPSTART]` / `[SKIPEND]` region. The body becomes a
+    /// [`Token::SkipRegion`] without being lexed; `head` (whitespace and
+    /// `;!;` / `;#;` markers before the directive) is lexed as usual.
+    Skip { head: Range<usize> },
 }
 
 impl LogicalLine {
     /// A logical line that is just one physical line.
     fn plain(line: &PhysicalLine) -> Self {
         Self {
-            open: None,
+            kind: LineKind::Plain,
             body: line.text.clone(),
-            close: None,
             terminator: line.terminator.clone(),
         }
     }
@@ -75,54 +94,35 @@ impl LogicalLine {
 
 /// A `{` / `}` at the start of a physical line, which the lexer does not see.
 #[derive(Debug, Clone)]
-pub(crate) struct BraceLine {
-    /// Token for the brace: a continuation token, or [`Token::Error`] if
-    /// the brace does not open or close a block.
-    pub token: Token,
+pub(super) struct BraceLine {
     /// Whitespace before the brace.
-    pub lead: Range<usize>,
+    pub(super) lead: Range<usize>,
     /// The brace itself.
-    pub brace: Range<usize>,
+    pub(super) brace: Range<usize>,
     /// Rest of the physical line after the brace, excluding the line break.
     /// Only whitespace is allowed here; anything else was already reported.
-    pub trailing: Range<usize>,
+    pub(super) trailing: Range<usize>,
 }
 
 impl BraceLine {
-    fn new(token: Token, brace: LeadingBrace, trailing: Range<usize>) -> Self {
+    fn new(brace: LeadingBrace, trailing: Range<usize>) -> Self {
         Self {
-            token,
             lead: brace.lead,
             brace: brace.span,
             trailing,
         }
     }
-
-    /// Pushes the tokens of this line: whitespace, the brace, and any
-    /// characters after it as [`Token::Error`].
-    pub(super) fn push_to(&self, out: &mut TokenSink, source: &str) {
-        push_trivia(out, &source[self.lead.clone()], self.lead.start);
-        out.push(self.token, self.brace.clone());
-
-        let junk = trim(source, self.trailing.clone());
-        push_trivia(
-            out,
-            &source[self.trailing.start..junk.start],
-            self.trailing.start,
-        );
-        if !junk.is_empty() {
-            out.push(Token::Error, junk.clone());
-        }
-        push_trivia(out, &source[junk.end..self.trailing.end], junk.end);
-    }
 }
 
-/// Splits `source` into logical lines, reporting malformed `{` / `}` lines.
-pub(crate) fn split(source: &str, diags: &mut Vec<Diagnostic<()>>) -> Vec<LogicalLine> {
+/// Splits `source` into logical lines, reporting malformed `{` / `}` lines
+/// and SKIP regions.
+pub(super) fn split(source: &str, diags: &mut Vec<Diagnostic<()>>) -> Vec<LogicalLine> {
     let mut lines = vec![];
     let mut pos = 0;
     while pos < source.len() {
-        let logical = logical_line(source, PhysicalLine::at(source, pos), diags);
+        let line = PhysicalLine::at(source, pos);
+        let logical =
+            skip::region(source, &line, diags).unwrap_or_else(|| logical_line(source, line, diags));
         pos = logical
             .terminator
             .as_ref()
@@ -158,9 +158,8 @@ fn logical_line(source: &str, line: PhysicalLine, diags: &mut Vec<Diagnostic<()>
 fn stray_brace(line: &PhysicalLine, brace: LeadingBrace) -> LogicalLine {
     let body = line.after(&brace);
     LogicalLine {
-        open: Some(BraceLine::new(Token::Error, brace, body.start..body.start)),
+        kind: LineKind::Stray(BraceLine::new(brace, body.start..body.start)),
         body,
-        close: None,
         terminator: line.terminator.clone(),
     }
 }
@@ -201,17 +200,11 @@ fn block(
     );
 
     LogicalLine {
-        open: Some(BraceLine::new(
-            Token::ContinuationOpen,
-            open_brace,
-            open_trailing,
-        )),
+        kind: LineKind::Block {
+            open: BraceLine::new(open_brace, open_trailing),
+            close: BraceLine::new(close_brace, close_trailing),
+        },
         body: open.text.end..close.text.start,
-        close: Some(BraceLine::new(
-            Token::ContinuationClose,
-            close_brace,
-            close_trailing,
-        )),
         terminator: close.terminator,
     }
 }
@@ -265,7 +258,7 @@ fn report_junk(
 }
 
 /// `range` with leading and trailing white space removed.
-fn trim(source: &str, range: Range<usize>) -> Range<usize> {
+pub(super) fn trim(source: &str, range: Range<usize>) -> Range<usize> {
     let text = &source[range.clone()];
     let start = range.start + (text.len() - text.trim_start().len());
     start..start + text.trim().len()

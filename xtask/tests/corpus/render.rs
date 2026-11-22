@@ -1,6 +1,6 @@
 use xtask::corpus::analyze::Stage;
 use xtask::corpus::render::{
-    snippet, write_diagnostics, write_failures, write_jsonl, write_samples,
+    encodings, snippet, write_diagnostics, write_failures, write_jsonl, write_samples,
 };
 use xtask::corpus::report::Report;
 
@@ -104,5 +104,22 @@ fn samples_under_kind_headers() {
     assert_eq!(
         headers,
         ["==== [lex] bad (3) ====", "==== [parse] worse (1) ===="]
+    );
+}
+
+#[test]
+fn encodings_one_line_per_readable_file() {
+    let mut r = Report::new(0);
+    r.add("a.erb".into(), Ok(b"x".to_vec()), |_| vec![]);
+    r.add("b.erb".into(), Ok(b"\xEF\xBB\xBF\x82".to_vec()), |_| vec![]);
+    r.add("c.erb".into(), Ok(vec![0x82, 0xa0]), |_| vec![]);
+    r.add(
+        "gone.erb".into(),
+        Err(std::io::Error::other("gone")),
+        |_| unreachable!(),
+    );
+    assert_eq!(
+        encodings(&r),
+        "Utf8\ta.erb\nUtf8 bom malformed\tb.erb\nShiftJis\tc.erb\n"
     );
 }

@@ -19,7 +19,7 @@ file [0..19]
                 LineTerminator "\n" [18..19]
 
 --- diagnostics ---
-error: invalid syntax, expected one of: <comment>, '=', <lineTerminator>
+error: invalid syntax, expected one of: ',', <comment>, '=', <lineTerminator>
   ┌─ fixture.erb:1:9
   │
 1 │ #DIMS a '= "hello"

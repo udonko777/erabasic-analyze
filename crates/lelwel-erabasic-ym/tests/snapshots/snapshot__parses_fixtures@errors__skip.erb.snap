@@ -1,0 +1,58 @@
+---
+source: crates/lelwel-erabasic-ym/tests/snapshot.rs
+expression: render(&source)
+input_file: crates/lelwel-erabasic-ym/tests/fixtures/errors/skip.erb
+---
+file [0..131]
+    SkipRegion "[SKIPEND]" [0..9]
+    line_termination [9..10]
+        LineTerminator "\n" [9..10]
+    SkipRegion "[SKIPSTART] ; trailing comment\n[SKIPEND]abc" [10..53]
+    line_termination [53..54]
+        LineTerminator "\n" [53..54]
+    function [54..131]
+        At "@" [54..55]
+        Identifier "func" [55..59]
+        line_termination [59..60]
+            LineTerminator "\n" [59..60]
+        Whitespace "  " [60..62]
+        ContinuationOpen "{" [62..63]
+        ContinuationBreak "\n" [63..64]
+        Whitespace "    " [64..68]
+        function_body [68..131]
+            command_unquoted_string [68..95]
+                RawStringCommand "PRINTL" [68..74]
+                ContinuationBreak "\n" [74..75]
+                RawString "    [SKIPSTART]\n" [75..91]
+                Whitespace "  " [91..93]
+                ContinuationClose "}" [93..94]
+                LineTerminator "\n" [94..95]
+            Whitespace "  " [95..97]
+            SkipRegion "[SKIPSTART]\n  PRINTL never closed" [97..130]
+            line_termination [130..131]
+                LineTerminator "\n" [130..131]
+
+--- diagnostics ---
+warning: `[SKIPEND]` without a matching `[SKIPSTART]` is ignored
+  ┌─ fixture.erb:1:1
+  │
+1 │ [SKIPEND]
+  │ ^^^^^^^^^
+
+warning: characters after a `[SKIPSTART]` / `[SKIPEND]` directive are ignored
+  ┌─ fixture.erb:2:13
+  │
+2 │ [SKIPSTART] ; trailing comment
+  │             ^^^^^^^^^^^^^^^^^^
+
+warning: characters after a `[SKIPSTART]` / `[SKIPEND]` directive are ignored
+  ┌─ fixture.erb:3:10
+  │
+3 │ [SKIPEND]abc
+  │          ^^^
+
+warning: unterminated `[SKIPSTART]`: missing `[SKIPEND]`; the rest of the file is skipped
+  ┌─ fixture.erb:9:3
+  │
+9 │   [SKIPSTART]
+  │   ^^^^^^^^^^^

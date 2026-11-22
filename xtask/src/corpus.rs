@@ -1,9 +1,11 @@
 //! `cargo xtask corpus`: run the lexer (and optionally the parser) over a real-world
 //! corpus of erabasic scripts and summarize which diagnostics show up.
 //!
-//! Only UTF-8 files are analyzed for now; other encodings (e.g. Shift_JIS) are counted and
-//! skipped. A UTF-8 BOM is deliberately *not* stripped here: handling it is the job of
-//! the lexer itself, so until then it shows up as a diagnostic.
+//! Each file is decoded with [`erabasic_analyze::decode`] (which also strips any BOM), and
+//! the detected encodings are counted. Each direct subdirectory of the root is one project,
+//! and only the scripts under its `ERB/` folder are analyzed: projects also ship `.erb` files
+//! as documentation or patches elsewhere, which are not necessarily valid erabasic and only
+//! add noise.
 //!
 //! - [`analyze`]: running the pipeline on one source and describing its diagnostics.
 //! - [`report`]: collecting per-file results and grouping diagnostics by kind.
@@ -27,7 +29,8 @@ use report::Report;
 
 #[derive(clap::Args)]
 pub struct Args {
-    /// Root directory to scan recursively [default: external]
+    /// Directory whose subdirectories are the projects to scan; only each project's
+    /// `ERB/` folder is analyzed [default: external]
     root: Option<PathBuf>,
 
     /// How far to run the pipeline
@@ -110,12 +113,34 @@ pub fn run(args: Args) -> anyhow::Result<ExitCode> {
     })
 }
 
-/// Every `.erb`/`.erh` file under `root`, in a stable order.
+/// Every `.erb`/`.erh` file under `<project>/ERB/` for each project directly under
+/// `root`, in a stable order. Projects without an `ERB/` folder are reported and skipped.
 fn scripts(root: &Path) -> impl Iterator<Item = PathBuf> {
     WalkDir::new(root)
+        .min_depth(1)
+        .max_depth(1)
         .sort_by_file_name()
         .into_iter()
         .filter_map(Result::ok)
-        .filter(|e| e.file_type().is_file() && is_script(e.path()))
-        .map(walkdir::DirEntry::into_path)
+        .filter(|e| e.file_type().is_dir())
+        .filter_map(|project| {
+            let erb = project.path().join("ERB");
+            if erb.is_dir() {
+                Some(erb)
+            } else {
+                eprintln!(
+                    "warning: {} has no ERB/ folder; skipped",
+                    project.path().display()
+                );
+                None
+            }
+        })
+        .flat_map(|erb| {
+            WalkDir::new(erb)
+                .sort_by_file_name()
+                .into_iter()
+                .filter_map(Result::ok)
+                .filter(|e| e.file_type().is_file() && is_script(e.path()))
+                .map(walkdir::DirEntry::into_path)
+        })
 }

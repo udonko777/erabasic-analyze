@@ -33,7 +33,7 @@ pub trait AstNode<'t>: Sized {
 }
 
 fn is_trivia_token(token: Token) -> bool {
-    matches!(token, Token::Whitespace)
+    matches!(token, Token::Whitespace | Token::SkipRegion)
 }
 
 /// Direct children of `node`, with skipped trivia tokens filtered out.

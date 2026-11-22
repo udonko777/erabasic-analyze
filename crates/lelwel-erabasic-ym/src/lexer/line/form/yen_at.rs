@@ -9,26 +9,29 @@ impl FormLexer<'_, '_> {
     /// The rest of `\@ cond ? true # false \@`. Must be called right after
     /// `\@` was consumed.
     pub(super) fn yen_at_rest(&mut self) {
-        let open_start = self.pos() - "\\@".len();
+        let open_start = self.cur.pos() - "\\@".len();
 
         // condition
         if !self.expr(ExprEnd::Question) {
-            self.error(LexerError::MissingYenAtQuestion, open_start..self.pos());
-            self.synthetic(Token::YenAtQuest);
-            self.synthetic(Token::YenAtClose);
+            self.unterminated(
+                Token::YenAtQuest,
+                LexerError::MissingYenAtQuestion,
+                open_start,
+            );
+            self.cur.synthetic(Token::YenAtClose);
             return;
         }
-        self.bump_token(Token::YenAtQuest, 1);
+        self.cur.bump_token(Token::YenAtQuest, 1);
 
         // true branch
         match self.form(FormEnd::Sharp) {
-            FormStop::Sharp => self.bump_token(Token::YenAtSharp, 1),
+            FormStop::Sharp => self.cur.bump_token(Token::YenAtSharp, 1),
             FormStop::YenAt => {
                 // `\@ cond ? true \@`: Emuera accepts it with a warning, and
                 // the false branch evaluates to "".
-                let at = self.pos();
-                self.error(LexerError::MissingYenAtSharp, at..at + 2);
-                self.bump_token(Token::YenAtClose, 2);
+                let at = self.cur.pos();
+                self.cur.error(LexerError::MissingYenAtSharp, at..at + 2);
+                self.cur.bump_token(Token::YenAtClose, 2);
                 return;
             }
             _ => {

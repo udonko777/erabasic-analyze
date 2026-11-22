@@ -14,6 +14,9 @@ pub(super) enum FormEnd {
     Sharp,
     /// False branch of `\@ cond ? … # … \@`, terminated by `\@`.
     YenAt,
+    /// Function name of `CALLFORM` and friends, terminated by `(`, `[`, `,`
+    /// or `;` (Emuera's `LeftParenthesis_Bracket_Comma_Semicolon`).
+    CallName,
 }
 
 /// What stopped `FormLexer::form`. The terminator itself is not consumed.
@@ -27,6 +30,8 @@ pub(super) enum FormStop {
     Sharp,
     /// `\@` (only with [`FormEnd::Sharp`] / [`FormEnd::YenAt`]).
     YenAt,
+    /// `(`, `[`, `,` or `;` (only with [`FormEnd::CallName`]).
+    CallName,
 }
 
 impl FormEnd {
@@ -41,6 +46,9 @@ impl FormEnd {
             FormEnd::DoubleQuote => rest.starts_with('"').then_some(FormStop::DoubleQuote),
             FormEnd::Sharp if rest.starts_with('#') => Some(FormStop::Sharp),
             FormEnd::Sharp | FormEnd::YenAt => rest.starts_with("\\@").then_some(FormStop::YenAt),
+            FormEnd::CallName => rest
+                .starts_with(['(', '[', ',', ';'])
+                .then_some(FormStop::CallName),
         }
     }
 }

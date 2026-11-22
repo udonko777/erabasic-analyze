@@ -13,9 +13,9 @@ impl FormLexer<'_, '_> {
     /// as-is; decoding them (and trimming the `\@` branches) is up to later
     /// stages.
     pub(super) fn form(&mut self, end: FormEnd) -> FormStop {
-        let mut text_start = self.pos();
+        let mut text_start = self.cur.pos();
         loop {
-            let rest = self.lex.remainder();
+            let rest = self.cur.rest();
             if let Some(stop) = end.stop_at(rest) {
                 self.flush_text(text_start);
                 return stop;
@@ -39,12 +39,12 @@ impl FormLexer<'_, '_> {
                     LexerError::UnterminatedFormBrace,
                 ),
                 FormSpecial::YenAt => {
-                    self.bump_token(Token::YenAtOpen, 2);
+                    self.cur.bump_token(Token::YenAtOpen, 2);
                     self.yen_at_rest();
                 }
-                FormSpecial::TripleSigil => self.bump_token(Token::FormTripleSigil, 3),
+                FormSpecial::TripleSigil => self.cur.bump_token(Token::FormTripleSigil, 3),
             }
-            text_start = self.pos();
+            text_start = self.cur.pos();
         }
     }
 
@@ -59,28 +59,29 @@ impl FormLexer<'_, '_> {
                 Some(escaped) => 1 + escaped.len_utf8(),
                 None => {
                     // keep the lone `\` as text to avoid cascading parse errors
-                    let at = self.pos();
-                    self.error(LexerError::MissingCharacterAfterEscape, at..at + 1);
+                    let at = self.cur.pos();
+                    self.cur
+                        .error(LexerError::MissingCharacterAfterEscape, at..at + 1);
                     1
                 }
             },
             Some(c) => c.len_utf8(),
             None => unreachable!("end of the line is handled by `FormEnd::stop_at`"),
         };
-        self.lex.bump(len);
+        self.cur.skip_untracked(len);
     }
 
     /// `%expr%` or `{expr}`, starting at the opening character.
     fn embedded_expr(&mut self, open: Token, end: ExprEnd, err: LexerError) {
-        let open_start = self.pos();
-        self.bump_token(open, 1);
+        let open_start = self.cur.pos();
+        self.cur.bump_token(open, 1);
         let found = self.expr(end);
         self.close(found, end.close_token(), 1, err, open_start);
     }
 
     /// The rest of `@"…"`. Must be called right after `@"` was consumed.
     pub(super) fn form_string_rest(&mut self) {
-        let open_start = self.pos() - "@\"".len();
+        let open_start = self.cur.pos() - "@\"".len();
         let found = self.form(FormEnd::DoubleQuote) == FormStop::DoubleQuote;
         self.close(
             found,

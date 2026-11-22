@@ -14,11 +14,10 @@ ast_node!(PreProcessorArguments, Rule::PreProcessorArguments);
 ast_node!(StorageSpecifier, Rule::StorageSpecifier);
 ast_node!(PreProcessorSpecialComment, Rule::PreProcessorSpecialComment);
 
-/// A `pre_processor_block` whose branch is `meta_if_def (...) MetaEndIf`.
+/// A `pre_processor_block`: `meta_if_def (...) MetaEndIf`.
 ///
-/// `pre_processor_block` also has a `MetaSkipStart definition* MetaSkipEnd`
-/// branch, but that one isn't modeled yet, so `cast` rejects it and callers
-/// see an unrecognized `PreProcessor` instead of a `Block`.
+/// `[SKIPSTART]` ... `[SKIPEND]` is not a block: the lexer turns the whole
+/// region into a single skipped `SkipRegion` token.
 #[derive(Debug, Clone, Copy)]
 pub struct PreProcessorBlock<'t> {
     node: NodeRef,

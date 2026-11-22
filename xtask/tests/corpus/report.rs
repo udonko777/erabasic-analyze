@@ -1,7 +1,8 @@
 use std::io;
 
+use erabasic_analyze::SourceEncoding;
 use xtask::corpus::analyze::Stage;
-use xtask::corpus::report::{Counts, Report};
+use xtask::corpus::report::{Counts, Decoding, Report};
 
 use crate::corpus::error;
 
@@ -12,7 +13,10 @@ fn outcomes_are_counted() {
     r.add("diag.erb".into(), Ok(b"abc".to_vec()), |_| {
         vec![(Stage::Lex, error::error("bad", 0..1))]
     });
-    r.add("sjis.erb".into(), Ok(vec![0x82, 0xa0]), |_| unreachable!());
+    r.add("sjis.erb".into(), Ok(vec![0x82, 0xa0]), |source| {
+        assert_eq!(source, "あ");
+        vec![]
+    });
     r.add(
         "gone.erb".into(),
         Err(io::Error::other("gone")),
@@ -24,29 +28,58 @@ fn outcomes_are_counted() {
         r.counts(),
         Counts {
             scanned: 5,
-            clean: 1,
+            clean: 2,
             with_diagnostics: 1,
             panicked: 1,
-            not_utf8: 1,
             read_errors: 1,
+            utf8: 3,
+            utf16: 0,
+            shift_jis: 1,
+            with_bom: 0,
+            with_decode_errors: 0,
         }
     );
-    assert_eq!(r.counts().analyzed(), 3);
+    assert_eq!(r.counts().analyzed(), 4);
     assert!(!r.is_ok());
-    assert_eq!(r.not_utf8().collect::<Vec<_>>(), ["sjis.erb"]);
     assert_eq!(r.read_errors().collect::<Vec<_>>(), [("gone.erb", "gone")]);
     assert_eq!(r.panics().collect::<Vec<_>>(), [("boom.erb", "boom")]);
     assert_eq!(
         r.analyzed().map(|(f, _, n)| (f, n)).collect::<Vec<_>>(),
-        [("clean.erb", 0), ("diag.erb", 1)]
+        [("clean.erb", 0), ("diag.erb", 1), ("sjis.erb", 0)]
     );
 }
 
 #[test]
-fn not_utf8_alone_is_ok() {
+fn decoding_is_recorded() {
     let mut r = Report::new(3);
-    r.add("sjis.erb".into(), Ok(vec![0x82, 0xa0]), |_| unreachable!());
-    assert!(r.is_ok());
+    r.add("bom.erb".into(), Ok(b"\xEF\xBB\xBFx".to_vec()), |source| {
+        assert_eq!(source, "x", "the BOM is stripped");
+        vec![]
+    });
+    r.add("broken.erb".into(), Ok(vec![b'x', 0x82]), |_| vec![]);
+    r.add(
+        "gone.erb".into(),
+        Err(io::Error::other("gone")),
+        |_| unreachable!(),
+    );
+
+    let decoding = |encoding, bom, had_errors| Decoding {
+        encoding,
+        bom,
+        had_errors,
+    };
+    assert_eq!(
+        r.decodings().collect::<Vec<_>>(),
+        [
+            ("bom.erb", decoding(SourceEncoding::Utf8, true, false)),
+            (
+                "broken.erb",
+                decoding(SourceEncoding::ShiftJis, false, true)
+            ),
+        ]
+    );
+    let c = r.counts();
+    assert_eq!((c.with_bom, c.with_decode_errors), (1, 1));
 }
 
 #[test]

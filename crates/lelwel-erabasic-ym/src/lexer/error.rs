@@ -29,11 +29,19 @@ pub enum LexerError {
     CharacterAfterContinuationEnd,
     /// A line continuation block without the closing `}` line.
     NotCloseLineContinuation,
+    /// `[[…` without the closing `]]`.
+    UnterminatedRenameRef,
+    /// Characters after `[SKIPSTART]` / `[SKIPEND]` (a warning in Emuera).
+    CharacterAfterSkipDirective,
+    /// A `[SKIPSTART]` without the closing `[SKIPEND]` (a warning in Emuera).
+    UnterminatedSkip,
+    /// A `[SKIPEND]` without the opening `[SKIPSTART]` (a warning in Emuera).
+    UnexpectedSkipEnd,
     // TODO: add more errors if required
 }
 
 impl LexerError {
-    pub fn into_diagnostic(self, span: Span) -> Diagnostic<()> {
+    pub(super) fn into_diagnostic(self, span: Span) -> Diagnostic<()> {
         let (diagnostic, message) = match self {
             Self::Invalid => (Diagnostic::error(), "invalid token"),
             Self::UnterminatedString => (Diagnostic::error(), "unterminated string"),
@@ -73,6 +81,19 @@ impl LexerError {
             Self::NotCloseLineContinuation => (
                 Diagnostic::error(),
                 "unterminated line continuation: missing closing `}` line",
+            ),
+            Self::UnterminatedRenameRef => (Diagnostic::error(), "missing closing `]]`"),
+            Self::CharacterAfterSkipDirective => (
+                Diagnostic::warning(),
+                "characters after a `[SKIPSTART]` / `[SKIPEND]` directive are ignored",
+            ),
+            Self::UnterminatedSkip => (
+                Diagnostic::warning(),
+                "unterminated `[SKIPSTART]`: missing `[SKIPEND]`; the rest of the file is skipped",
+            ),
+            Self::UnexpectedSkipEnd => (
+                Diagnostic::warning(),
+                "`[SKIPEND]` without a matching `[SKIPSTART]` is ignored",
             ),
         };
         diagnostic
