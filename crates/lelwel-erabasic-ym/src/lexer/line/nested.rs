@@ -6,7 +6,7 @@
 
 use crate::lexer::Token;
 use crate::lexer::cursor::Cursor;
-use crate::lexer::form;
+use super::form;
 
 /// Lexes the rest of the construct opened by `token`, right after `token`
 /// was pushed. Does nothing if `token` does not open one.

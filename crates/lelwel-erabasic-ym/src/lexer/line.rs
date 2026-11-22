@@ -1,8 +1,10 @@
 //! Lexing the body of one logical line.
 
-pub(super) mod assignment_line;
-pub(super) mod macro_line;
-pub(super) mod raw_string_line;
+mod assignment_line;
+mod form;
+mod macro_line;
+mod nested;
+mod raw_string_line;
 
 use std::ops::Range;
 
@@ -11,7 +13,7 @@ use logos::Logos;
 use crate::lexer::cursor::Cursor;
 use crate::lexer::token::{LineExtras, Token};
 use crate::lexer::token_sink::TokenSink;
-use crate::lexer::{form, nested, whitespace};
+use crate::lexer::whitespace;
 use crate::model::diagnostic::Diagnostic;
 
 use assignment_line::{AssignHead, lex_assign_rhs};

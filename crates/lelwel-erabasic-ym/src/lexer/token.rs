@@ -98,11 +98,11 @@ pub enum Token {
     ExponentIntegerConst,
     #[token("\"", parse_string)]
     StringConst,
-    /// `@"`; the body is lexed by `form::lex_form_string`.
+    /// `@"`; the body is lexed by `line::form::lex_form_string`.
     #[token("@\"")]
     FormStringOpen,
     FormStringClose,
-    /// `\@`; the rest is lexed by `form::lex_yen_at`.
+    /// `\@`; the rest is lexed by `line::form::lex_yen_at`.
     #[token("\\@")]
     YenAtOpen,
     YenAtQuest,

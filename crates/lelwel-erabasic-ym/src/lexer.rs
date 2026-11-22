@@ -1,16 +1,14 @@
 mod cursor;
 mod error;
-mod form;
-mod line_lexer;
+mod line;
 mod logical_line;
-mod nested;
 mod token;
 mod token_sink;
 mod whitespace;
 
 use crate::model::Span;
 use crate::model::diagnostic::Diagnostic;
-use line_lexer::lex_line;
+use line::lex_line;
 use token_sink::TokenSink;
 
 pub use token::{LineExtras, Token};

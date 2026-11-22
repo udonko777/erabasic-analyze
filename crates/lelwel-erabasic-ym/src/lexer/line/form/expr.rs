@@ -3,7 +3,7 @@
 use super::FormLexer;
 use super::terminator::ExprEnd;
 use crate::lexer::Token;
-use crate::lexer::nested::lex_nested;
+use crate::lexer::line::nested::lex_nested;
 
 impl FormLexer<'_, '_> {
     /// Lexes an embedded expression with the main lexer up to the terminator
