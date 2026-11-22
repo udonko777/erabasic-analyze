@@ -11,14 +11,17 @@ use crate::lexer::cursor::Cursor;
 /// line continuation block, a line break may also be the separator
 /// (`Token::ContinuationBreak`), and the raw text may span physical lines.
 ///
+/// `Token::RawString` is always pushed, even when it is empty (e.g. a bare
+/// `PRINTL` outputs only a line break). Whether a command accepts an empty
+/// argument is checked by semantic analysis, not here.
+///
 /// ```text
-/// PRINT␣␣foo   →  RawStringCommand, Whitespace("␣"), RawString("␣foo")
+/// PRINT␣␣foo  →  RawStringCommand, Whitespace("␣"), RawString("␣foo")
 /// PRINT␣foo   →  RawStringCommand, Whitespace("␣"), RawString("foo")
-/// PRINT      →  RawStringCommand
+/// PRINT␣      →  RawStringCommand, Whitespace("␣"), RawString("")
+/// PRINT       →  RawStringCommand, RawString("")
 /// ```
 pub(super) fn lex_raw_string(cur: &mut Cursor<'_, '_>) {
     cur.bump_separator();
-    if !cur.at_eol() {
-        cur.bump_token(Token::RawString, cur.rest().len());
-    }
+    cur.bump_token(Token::RawString, cur.rest().len());
 }
