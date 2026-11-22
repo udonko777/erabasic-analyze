@@ -1,6 +1,5 @@
 use crate::lexer::Token;
 use crate::lexer::cursor::Cursor;
-use crate::lexer::whitespace;
 
 /// Tracks whether the current line still looks like the head of an assignment
 /// statement (`VAR (':' INDEX)*`), so that the lexer can decide whether a
@@ -90,7 +89,7 @@ impl AssignHead {
 /// S =             →  ..., Eq
 /// ```
 pub(in crate::lexer) fn lex_assign_rhs(cur: &mut Cursor<'_, '_>) {
-    cur.bump_trivia(whitespace::trivia_len(cur.rest()));
+    cur.bump_leading_trivia();
     if !cur.at_eol() {
         cur.bump_token(Token::AssignRhs, cur.rest().len());
     }

@@ -1,6 +1,5 @@
 use crate::lexer::Token;
 use crate::lexer::cursor::Cursor;
-use crate::lexer::whitespace;
 
 /// Lexes the tail of a raw-string command line, right after the
 /// `RawStringCommand` token was pushed.
@@ -18,7 +17,7 @@ use crate::lexer::whitespace;
 /// PRINT      →  RawStringCommand
 /// ```
 pub(in crate::lexer) fn lex_raw_string(cur: &mut Cursor<'_, '_>) {
-    cur.bump_trivia(whitespace::separator_len(cur.rest()));
+    cur.bump_separator();
     if !cur.at_eol() {
         cur.bump_token(Token::RawString, cur.rest().len());
     }

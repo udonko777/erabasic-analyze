@@ -98,6 +98,18 @@ impl<'a, 's> Cursor<'a, 's> {
         self.lex.bump(len);
     }
 
+    /// Consumes the separator right after a command (a single whitespace
+    /// character, or a line break inside a continuation block) as trivia,
+    /// if any.
+    pub(super) fn bump_separator(&mut self) {
+        self.bump_trivia(whitespace::separator_len(self.rest()));
+    }
+
+    /// Consumes all leading whitespace and line breaks as trivia.
+    pub(super) fn bump_leading_trivia(&mut self) {
+        self.bump_trivia(whitespace::trivia_len(self.rest()));
+    }
+
     /// Pushes a zero-width `token` at the current position.
     pub(super) fn synthetic(&mut self, token: Token) {
         let at = self.pos();

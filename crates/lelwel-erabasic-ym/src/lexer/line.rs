@@ -13,7 +13,6 @@ use logos::Logos;
 use crate::lexer::cursor::Cursor;
 use crate::lexer::token::{LineExtras, Token};
 use crate::lexer::token_sink::TokenSink;
-use crate::lexer::whitespace;
 use crate::model::diagnostic::Diagnostic;
 
 use assignment_line::{AssignHead, lex_assign_rhs};
@@ -55,8 +54,7 @@ pub(super) fn lex_line(
             Token::FormCommand => {
                 // a single leading whitespace (or a line break inside a
                 // continuation block) is a separator, not part of the text
-                let ws_len = whitespace::separator_len(cur.rest());
-                cur.bump_trivia(ws_len);
+                cur.bump_separator();
                 form::lex_form_line(&mut cur);
             }
             _ => nested::lex_nested(&mut cur, token),
