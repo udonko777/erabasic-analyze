@@ -20,17 +20,6 @@ impl TokenSink {
         self.tokens.last().copied()
     }
 
-    /// Replaces the most recently pushed token with `token`, keeping its
-    /// span, and returns that span.
-    ///
-    /// # Panics
-    ///
-    /// Panics if nothing has been pushed yet.
-    pub(super) fn replace_last(&mut self, token: Token) -> Range<usize> {
-        let last = self.tokens.last_mut().expect("no token to replace");
-        *last = token;
-        self.spans.last().unwrap().clone()
-    }
 
     /// Returns the collected tokens and their spans.
     pub(super) fn into_parts(self) -> (Vec<Token>, Vec<Range<usize>>) {

@@ -1,0 +1,30 @@
+---
+source: crates/lelwel-erabasic-ym/tests/snapshot.rs
+expression: render(&source)
+input_file: crates/lelwel-erabasic-ym/tests/fixtures/errors/rename_ref_unterminated_in_form.erb
+---
+file [0..56]
+    function [0..56]
+        At "@" [0..1]
+        Identifier "test_rename_ref_unterminated_in_form" [1..37]
+        line_termination [37..38]
+            LineTerminator "\n" [37..38]
+        function_body [38..56]
+            command_form [38..55]
+                FormCommand "PRINTFORM" [38..47]
+                Whitespace " " [47..48]
+                string_form_literal [48..55]
+                    FormPercentOpen "%" [48..49]
+                    Error "[[" [49..51]
+                    variable_access [51..54]
+                        Identifier "foo" [51..54]
+                    FormPercentClose "%" [54..55]
+            line_termination [55..56]
+                LineTerminator "\n" [55..56]
+
+--- diagnostics ---
+error: missing closing `]]`
+  ┌─ fixture.erb:2:12
+  │
+2 │ PRINTFORM %[[foo%
+  │            ^^

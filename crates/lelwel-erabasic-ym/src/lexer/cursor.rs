@@ -113,11 +113,6 @@ impl<'a, 's> Cursor<'a, 's> {
         self.out.push(token, start..end);
     }
 
-    /// Replaces the most recently pushed token with `token`, keeping its
-    /// span, and returns that span.
-    pub(super) fn replace_last(&mut self, token: Token) -> Range<usize> {
-        self.out.replace_last(token)
-    }
 
     pub(super) fn error(&mut self, err: LexerError, span: Range<usize>) {
         self.diags.push(err.into_diagnostic(span));

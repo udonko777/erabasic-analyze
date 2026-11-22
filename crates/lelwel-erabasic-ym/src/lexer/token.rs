@@ -49,6 +49,17 @@ fn lex_comment(lexer: &mut Lexer<'_, Token>) -> Result<(), LexerError> {
     Ok(())
 }
 
+// `[[` only starts a rename reference if `]]` closes it later in the logical
+// line. Otherwise the `[[` itself is the error, and the rest of the line is
+// lexed as usual.
+fn check_rename_ref(lexer: &mut Lexer<'_, Token>) -> Result<(), LexerError> {
+    if lexer.remainder().contains("]]") {
+        Ok(())
+    } else {
+        Err(LexerError::UnterminatedRenameRef)
+    }
+}
+
 // TODO: implement lexer
 #[derive(Logos, Debug, PartialEq, Copy, Clone)]
 #[logos(error = LexerError, extras = LineExtras)]
@@ -290,7 +301,7 @@ pub enum Token {
     #[regex(";", lex_comment)]
     Comment,
     Error,
-    #[token("[[")]
+    #[token("[[", check_rename_ref)]
     LBrak2,
     RBrak2,
     #[regex(
