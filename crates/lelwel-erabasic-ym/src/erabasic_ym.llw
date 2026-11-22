@@ -129,7 +129,7 @@ labeled_statement: '$' Identifier [LabelTrailing];
 // `a:b:2` is `a[b][2]`, not `a[b[2]]`. 
 index_term:
   numeric_const
-| Identifier
+| Identifier ['(' call_args ')' @function_call]
 | '(' expression ')'
 ;
 
@@ -251,7 +251,7 @@ repeat_head: Repeat expression line_termination;
 
 block_for_next: for_head structure_body Next line_termination;
 
-for_head: For variable_access ',' expression ',' expression [',' expression] line_termination;
+for_head: For identifier_expression ',' expression ',' expression [',' expression] line_termination;
 
 block_while_wend: while_head structure_body Wend line_termination;
 
@@ -278,7 +278,7 @@ expression:
 | form_string ^
 | yen_at_ternary ^
 | argument_type ^
-| variable_access ^
+| identifier_expression ^
 | rename_ref ^
 | '(' expression ')' @expression_parenthesis
 ;
@@ -298,10 +298,16 @@ numeric_const^:
 | ExponentIntegerConst
 ;
 
-variable_access: Identifier (':' index_term)*;
+identifier_expression:
+  Identifier (
+    '(' call_args ')' @function_call
+  | (':' index_term)* @variable_access
+  )
+;
 
-rename_ref:
-  '[[' RawString ']]';
+call_args: [expression] (',' [expression])*;
+
+rename_ref: '[[' RawString ']]';
 
 // lelwel reserves the EOF token, so it cannot be referenced from grammar rules.
 // Instead, the lexer synthesizes a zero-width LineTerminator right before EOF
