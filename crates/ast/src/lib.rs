@@ -12,8 +12,8 @@ mod node;
 mod pre_processor;
 
 pub use expression::{
-    BinaryExpr, Expression, NumericLiteral, OperatorToken, ParenExpr, StringLiteral,
-    TernaryExpr, UnaryExpr,
+    BinaryExpr, Expression, NumericLiteral, OperatorToken, ParenExpr, StringLiteral, TernaryExpr,
+    UnaryExpr,
 };
 pub use file::{Definition, File};
 pub use function::{
