@@ -207,7 +207,7 @@ inner_definition^:
 | line_termination
 ;
 
-return_statement: return_keyword expression line_termination;
+return_statement: return_keyword [expression] line_termination;
 
 return_keyword^: 'RETURN' | 'RETURNF' | 'RETURNFORM';
 
