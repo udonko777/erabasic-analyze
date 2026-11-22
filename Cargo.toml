@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/lelwel-erabasic-ym", "crates/ast", "crates/erabasic-analyze", "crates/dump", "xtask"]
+members = ["crates/lelwel-erabasic-ym", "crates/ast", "crates/encoding-resolve", "crates/erabasic-analyze", "crates/dump", "xtask"]
 
 [workspace.lints.rust]
 unreachable_pub = "deny"
@@ -9,6 +9,7 @@ unreachable_pub = "deny"
 logos = "0.16"
 codespan-reporting = "0.13"
 lelwel = "0.10"
+encoding_rs = "0.8"
 insta = { version = "1", features = ["glob"] }
 
 [workspace.package]
