@@ -14,7 +14,10 @@ impl TokenSink {
     /// previous token ended so the spans cover the source without gaps or
     /// overlaps.
     pub(in crate::lexer) fn push(&mut self, token: Token, span: Range<usize>) {
-        debug_assert!(span.start <= span.end, "inverted span {span:?} for {token:?}");
+        debug_assert!(
+            span.start <= span.end,
+            "inverted span {span:?} for {token:?}"
+        );
         debug_assert_eq!(
             span.start,
             self.end(),
