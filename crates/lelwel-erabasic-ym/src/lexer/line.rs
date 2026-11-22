@@ -45,16 +45,8 @@ pub(super) fn lex_line(
             Token::RawStringCommand => lex_raw_string(&mut cur),
             Token::SQuoteLiteralCommand => lex_print_v(&mut cur),
             Token::Dollar => lex_label(&mut cur),
-            Token::FormCommand => {
-                // a single leading whitespace (or a line break inside a
-                // continuation block) is a separator, not part of the text
-                cur.bump_separator();
-                form::lex_form_line(&mut cur);
-            }
-            Token::CallFormCommand => {
-                cur.bump_separator();
-                form::lex_call_form_name(&mut cur);
-            }
+            Token::FormCommand => form::lex_form_line(&mut cur),
+            Token::CallFormCommand => form::lex_call_form_name(&mut cur),
             _ => nested::lex_nested(&mut cur, token),
         }
         head = head.next(&token);

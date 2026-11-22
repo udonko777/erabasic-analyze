@@ -49,17 +49,26 @@ use terminator::FormStop;
 // Entry points
 // ---------------------------------------------------------------------------
 
-/// Lexes a whole FORM line (e.g. the argument of `PRINTFORM`) up to, but not
-/// including, the line terminator.
+/// Lexes the argument of a FORM command (e.g. `PRINTFORM`) up to, but not
+/// including, the line terminator, right after the `FormCommand` token was
+/// pushed.
+///
+/// A single leading whitespace character (or a line break inside a
+/// continuation block) is a separator, not part of the text.
 pub(super) fn lex_form_line(cur: &mut Cursor<'_, '_>) {
+    cur.bump_separator();
     let stop = FormLexer::new(cur).form(FormEnd::Eol);
     debug_assert_eq!(stop, FormStop::Eol);
 }
 
 /// Lexes the function name of a CALLFORM-family command up to, but not
-/// including, `(`, `[`, `,`, `;` or the line terminator. The rest of the
-/// line is left to the main lexer.
+/// including, `(`, `[`, `,`, `;` or the line terminator, right after the
+/// `CallFormCommand` token was pushed. The rest of the line is left to the
+/// main lexer.
+///
+/// The separator after the command is split off as in [`lex_form_line`].
 pub(super) fn lex_call_form_name(cur: &mut Cursor<'_, '_>) {
+    cur.bump_separator();
     let stop = FormLexer::new(cur).form(FormEnd::CallName);
     debug_assert!(matches!(stop, FormStop::Eol | FormStop::CallName));
 }
