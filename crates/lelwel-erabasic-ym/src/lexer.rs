@@ -9,6 +9,7 @@ use crate::model::Span;
 use crate::model::diagnostic::Diagnostic;
 use cursor::TokenSink;
 use line::lex_line;
+use logical_line::BraceLine;
 
 pub use token::{LineExtras, Token};
 
@@ -17,14 +18,14 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, V
     let mut out = TokenSink::default();
     for line in logical_line::split(source, diags) {
         if let Some(open) = &line.open {
-            open.push_to(&mut out, source);
+            push_brace_line(&mut out, source, open);
         }
         let extras = LineExtras {
             at_end_of_input: line.close.is_none() && line.terminator.is_none(),
         };
         lex_line(source, line.body, extras, &mut out, diags);
         if let Some(close) = &line.close {
-            close.push_to(&mut out, source);
+            push_brace_line(&mut out, source, close);
         }
         if let Some(terminator) = line.terminator {
             out.push(Token::LineTerminator, terminator);
@@ -42,4 +43,21 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, V
     }
 
     out.into_parts()
+}
+
+/// Pushes the tokens of a `{` / `}` line: whitespace, the brace, and any
+/// characters after it as [`Token::Error`].
+fn push_brace_line(out: &mut TokenSink, source: &str, line: &BraceLine) {
+    out.push_trivia(&source[line.lead.clone()], line.lead.start);
+    out.push(line.token, line.brace.clone());
+
+    let junk = logical_line::trim(source, line.trailing.clone());
+    out.push_trivia(
+        &source[line.trailing.start..junk.start],
+        line.trailing.start,
+    );
+    if !junk.is_empty() {
+        out.push(Token::Error, junk.clone());
+    }
+    out.push_trivia(&source[junk.end..line.trailing.end], junk.end);
 }

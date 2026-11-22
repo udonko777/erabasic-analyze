@@ -42,7 +42,6 @@ use std::iter;
 use std::ops::Range;
 
 use crate::lexer::Token;
-use crate::lexer::cursor::TokenSink;
 use crate::lexer::error::LexerError;
 use crate::lexer::whitespace::is_inline_ws;
 use crate::model::diagnostic::Diagnostic;
@@ -97,23 +96,6 @@ impl BraceLine {
             brace: brace.span,
             trailing,
         }
-    }
-
-    /// Pushes the tokens of this line: whitespace, the brace, and any
-    /// characters after it as [`Token::Error`].
-    pub(super) fn push_to(&self, out: &mut TokenSink, source: &str) {
-        out.push_trivia(&source[self.lead.clone()], self.lead.start);
-        out.push(self.token, self.brace.clone());
-
-        let junk = trim(source, self.trailing.clone());
-        out.push_trivia(
-            &source[self.trailing.start..junk.start],
-            self.trailing.start,
-        );
-        if !junk.is_empty() {
-            out.push(Token::Error, junk.clone());
-        }
-        out.push_trivia(&source[junk.end..self.trailing.end], junk.end);
     }
 }
 
@@ -265,7 +247,7 @@ fn report_junk(
 }
 
 /// `range` with leading and trailing white space removed.
-fn trim(source: &str, range: Range<usize>) -> Range<usize> {
+pub(super) fn trim(source: &str, range: Range<usize>) -> Range<usize> {
     let text = &source[range.clone()];
     let start = range.start + (text.len() - text.trim_start().len());
     start..start + text.trim().len()
