@@ -41,16 +41,20 @@ pub fn write_counts(w: &mut impl fmt::Write, report: &Report, total: Duration) -
     let in_analysis: Duration = report.analyzed().map(|(_, time, _)| time).sum();
     writeln!(
         w,
-        "files:  {} scanned, {} analyzed, {} skipped (not UTF-8), {} read errors",
+        "files:  {} scanned, {} analyzed, {} read errors",
         c.scanned,
         c.analyzed(),
-        c.not_utf8,
         c.read_errors
     )?;
     writeln!(
         w,
         "        {} clean, {} with diagnostics, {} panicked",
         c.clean, c.with_diagnostics, c.panicked
+    )?;
+    writeln!(
+        w,
+        "encoding: {} UTF-8, {} Shift_JIS, {} UTF-16 ({} with BOM, {} with malformed bytes)",
+        c.utf8, c.shift_jis, c.utf16, c.with_bom, c.with_decode_errors
     )?;
     writeln!(
         w,
@@ -142,7 +146,7 @@ pub fn snippet(text: &str) -> String {
 }
 
 /// Writes `{stage}-summary.txt`, `{stage}-diagnostics.jsonl`, `{stage}-samples.txt`
-/// and the stage-independent `not-utf8.txt` into `out_dir`.
+/// and the stage-independent `encodings.txt` into `out_dir`.
 pub fn write_files(
     out_dir: &Path,
     stage: Stage,
@@ -153,13 +157,7 @@ pub fn write_files(
     let path = |name: &str| out_dir.join(format!("{stage}-{name}"));
     fs::create_dir_all(out_dir)?;
     fs::write(path("summary.txt"), summary)?;
-    fs::write(
-        out_dir.join("not-utf8.txt"),
-        report
-            .not_utf8()
-            .map(|f| format!("{f}\n"))
-            .collect::<String>(),
-    )?;
+    fs::write(out_dir.join("encodings.txt"), encodings(report))?;
 
     let mut jsonl = BufWriter::new(fs::File::create(path("diagnostics.jsonl"))?);
     write_jsonl(&mut jsonl, report.records())?;
@@ -168,6 +166,18 @@ pub fn write_files(
     let mut samples = BufWriter::new(fs::File::create(path("samples.txt"))?);
     write_samples(&mut samples, kinds)?;
     samples.flush()
+}
+
+/// One `{encoding}[ bom][ malformed]\t{path}` line per file that could be read.
+pub fn encodings(report: &Report) -> String {
+    report
+        .decodings()
+        .map(|(path, d)| {
+            let bom = if d.bom { " bom" } else { "" };
+            let malformed = if d.had_errors { " malformed" } else { "" };
+            format!("{:?}{bom}{malformed}\t{path}\n", d.encoding)
+        })
+        .collect()
 }
 
 /// One JSON object per line.

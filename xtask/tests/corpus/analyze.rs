@@ -2,7 +2,7 @@ use std::path::Path;
 
 use codespan_reporting::diagnostic::Diagnostic;
 use codespan_reporting::files::SimpleFile;
-use xtask::corpus::analyze::{Kind, Record, Stage, is_script, unhandled_bom};
+use xtask::corpus::analyze::{Kind, Record, Stage, is_script};
 
 use crate::corpus::error;
 
@@ -70,9 +70,4 @@ fn record_json_is_flat() {
         serde_json::to_string(&record).unwrap(),
         r#"{"file":"a.erb","stage":"parse","message":"bad","line":1,"col":2,"start":1,"end":2,"text":"b"}"#
     );
-}
-
-#[test]
-fn no_bom_no_diagnostic() {
-    assert!(unhandled_bom("@FOO\n").is_none());
 }

@@ -1,16 +1,13 @@
 mod ast_tree;
 
+use erabasic_analyze::Diagnostic;
 use lelwel_erabasic_ym::lexer::Token;
 use lelwel_erabasic_ym::parser::*;
-
-use lelwel_erabasic_ym::model::diagnostic;
 
 use clap::Parser as _;
 use codespan_reporting::files::SimpleFile;
 use codespan_reporting::term::termcolor::{ColorChoice, StandardStream};
 use codespan_reporting::term::{self, Config};
-
-type Diagnostic = diagnostic::Diagnostic<()>;
 
 /// Which tree to print.
 #[derive(Clone, Copy, Debug, clap::ValueEnum)]
@@ -72,14 +69,20 @@ fn report_diagnostics(path: &str, source: &str, diags: &[Diagnostic]) {
 fn main() -> std::io::Result<()> {
     let cli = Cli::parse();
 
-    let source = std::fs::read_to_string(&cli.path)?;
+    let source = erabasic_analyze::load(&cli.path)?;
+    if source.had_errors {
+        eprintln!(
+            "warning: {}: malformed {:?} sequences were replaced with U+FFFD",
+            cli.path, source.encoding
+        );
+    }
     let mut diags = vec![];
-    let cst = Parser::new(&source, &mut diags).parse(&mut diags);
+    let cst = erabasic_analyze::parse(&source, &mut diags);
     match cli.tree {
         TreeKind::Cst => print_cst(&cst, cli.hide_skip),
         TreeKind::Ast => ast_tree::print(&cst),
     }
-    report_diagnostics(&cli.path, &source, &diags);
+    report_diagnostics(&cli.path, &source.text, &diags);
 
     Ok(())
 }

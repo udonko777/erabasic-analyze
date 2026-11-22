@@ -3,9 +3,9 @@
 use std::fmt;
 use std::path::Path;
 
-use codespan_reporting::diagnostic::{Diagnostic, Label};
+use codespan_reporting::diagnostic::Diagnostic;
 use codespan_reporting::files::{Files as _, SimpleFile};
-use lelwel_erabasic_ym::lexer::{Token, tokenize};
+use lelwel_erabasic_ym::lexer::tokenize;
 use lelwel_erabasic_ym::parser::Parser;
 
 #[derive(
@@ -87,7 +87,7 @@ pub fn is_script(path: &Path) -> bool {
 
 /// Runs the pipeline up to `stage` and tags each diagnostic with the stage it came from.
 pub fn diagnose(stage: Stage, source: &str) -> Vec<(Stage, Diagnostic<()>)> {
-    let mut lex = Vec::from_iter(unhandled_bom(source));
+    let mut lex = Vec::new();
     let mut parse = Vec::new();
     match stage {
         Stage::Lex => drop(tokenize(source, &mut lex)),
@@ -96,28 +96,4 @@ pub fn diagnose(stage: Stage, source: &str) -> Vec<(Stage, Diagnostic<()>)> {
     let lex = lex.into_iter().map(|d| (Stage::Lex, d));
     let parse = parse.into_iter().map(|d| (Stage::Parse, d));
     lex.chain(parse).collect()
-}
-
-/// TODO: remove once the lexer handles a leading UTF-8 BOM.
-///
-/// The lexer does not handle a leading UTF-8 BOM yet and silently lexes it as an
-/// identifier. Report it as a lexer diagnostic until the lexer skips or strips it
-/// (i.e. the BOM is covered only by `Whitespace` tokens).
-pub fn unhandled_bom(source: &str) -> Option<Diagnostic<()>> {
-    const BOM: char = '\u{feff}';
-    if !source.starts_with(BOM) {
-        return None;
-    }
-    let line_end = source.find(['\r', '\n']).unwrap_or(source.len());
-    let (tokens, spans) = tokenize(&source[..line_end], &mut Vec::new());
-    let handled = tokens
-        .iter()
-        .zip(&spans)
-        .filter(|(_, span)| span.start < BOM.len_utf8() && span.end > 0)
-        .all(|(token, _)| *token == Token::Whitespace);
-    (!handled).then(|| {
-        Diagnostic::error()
-            .with_message("UTF-8 BOM is not handled by the lexer")
-            .with_label(Label::primary((), 0..BOM.len_utf8()))
-    })
 }

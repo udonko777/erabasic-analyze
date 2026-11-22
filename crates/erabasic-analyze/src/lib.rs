@@ -2,3 +2,27 @@
 //!
 //! Front-ends such as `dump` (and, later, the language server) depend on
 //! this crate instead of wiring the lower-level crates together themselves.
+//!
+//! Loading and parsing are separate steps because the CST borrows the source
+//! text: the caller owns the [`Decoded`] returned by [`load`] and lends it to
+//! [`parse`].
+
+use std::io;
+use std::path::Path;
+
+use lelwel_erabasic_ym::model::diagnostic;
+use lelwel_erabasic_ym::parser::{Cst, Parser};
+
+pub use encoding_resolve::{Decoded, SourceEncoding, decode};
+
+pub type Diagnostic = diagnostic::Diagnostic<()>;
+
+/// Reads the file at `path` and decodes it into UTF-8.
+pub fn load(path: impl AsRef<Path>) -> io::Result<Decoded> {
+    Ok(decode(std::fs::read(path)?))
+}
+
+/// Parses `source`, appending any syntax errors to `diags`.
+pub fn parse<'a>(source: &'a Decoded, diags: &mut Vec<Diagnostic>) -> Cst<'a> {
+    Parser::new(&source.text, diags).parse(diags)
+}

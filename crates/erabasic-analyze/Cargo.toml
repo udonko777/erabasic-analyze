@@ -6,6 +6,7 @@ license = "MIT OR Apache-2.0"
 
 [dependencies]
 encoding-resolve = { path = "../encoding-resolve" }
+lelwel-erabasic-ym = { path = "../lelwel-erabasic-ym" }
 
 [lints]
 workspace = true

@@ -1,13 +1,11 @@
 //! `cargo xtask corpus`: run the lexer (and optionally the parser) over a real-world
 //! corpus of erabasic scripts and summarize which diagnostics show up.
 //!
-//! Only UTF-8 files are analyzed for now; other encodings (e.g. Shift_JIS) are counted and
-//! skipped. Each direct subdirectory of the root is one project, and only the scripts under
-//! its `ERB/` folder are analyzed: projects also ship `.erb` files as documentation or
-//! patches elsewhere, which are not necessarily valid erabasic and only add noise.
-//!
-//! A UTF-8 BOM is deliberately *not* stripped here: handling it is the job of
-//! the lexer itself, so until then it shows up as a diagnostic.
+//! Each file is decoded with [`erabasic_analyze::decode`] (which also strips any BOM), and
+//! the detected encodings are counted. Each direct subdirectory of the root is one project,
+//! and only the scripts under its `ERB/` folder are analyzed: projects also ship `.erb` files
+//! as documentation or patches elsewhere, which are not necessarily valid erabasic and only
+//! add noise.
 //!
 //! - [`analyze`]: running the pipeline on one source and describing its diagnostics.
 //! - [`report`]: collecting per-file results and grouping diagnostics by kind.

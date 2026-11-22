@@ -15,6 +15,7 @@ name = "tests"
 path = "tests/main.rs"
 
 [dependencies]
+erabasic-analyze = { path = "../crates/erabasic-analyze" }
 lelwel-erabasic-ym = { path = "../crates/lelwel-erabasic-ym" }
 codespan-reporting = { workspace = true }
 clap = { version = "4", features = ["derive"] }

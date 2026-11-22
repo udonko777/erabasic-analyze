@@ -372,6 +372,7 @@ name = "erabasic-analyze"
 version = "0.1.0"
 dependencies = [
  "encoding-resolve",
+ "lelwel-erabasic-ym",
 ]
 
 [[package]]
@@ -1268,6 +1269,7 @@ dependencies = [
  "anyhow",
  "clap",
  "codespan-reporting",
+ "erabasic-analyze",
  "itertools",
  "lelwel-erabasic-ym",
  "serde",

@@ -10,6 +10,7 @@ use std::time::{Duration, Instant};
 use codespan_reporting::diagnostic::Diagnostic;
 use codespan_reporting::files::SimpleFile;
 use codespan_reporting::term;
+use erabasic_analyze::SourceEncoding;
 use itertools::Itertools as _;
 
 use super::analyze::{Kind, Record, Stage};
@@ -22,16 +23,25 @@ pub enum Outcome {
         time: Duration,
         diagnostics: usize,
     },
-    /// Not valid UTF-8 (e.g. Shift_JIS); skipped.
-    NotUtf8,
     ReadError(String),
     /// The pipeline panicked; holds the panic message.
     Panicked(String),
 }
 
+/// How a file's bytes were decoded.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Decoding {
+    pub encoding: SourceEncoding,
+    pub bom: bool,
+    /// Malformed sequences were replaced with U+FFFD.
+    pub had_errors: bool,
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub struct FileResult {
     pub path: String,
+    /// `None` if the file could not be read.
+    pub decoding: Option<Decoding>,
     pub outcome: Outcome,
 }
 
@@ -42,8 +52,12 @@ pub struct Counts {
     pub clean: usize,
     pub with_diagnostics: usize,
     pub panicked: usize,
-    pub not_utf8: usize,
     pub read_errors: usize,
+    pub utf8: usize,
+    pub utf16: usize,
+    pub shift_jis: usize,
+    pub with_bom: usize,
+    pub with_decode_errors: usize,
 }
 
 impl Counts {
@@ -93,30 +107,41 @@ impl Report {
         contents: io::Result<Vec<u8>>,
         diagnose: impl FnOnce(&str) -> Vec<(Stage, Diagnostic<()>)>,
     ) {
-        let outcome = self.analyze(&path, contents, diagnose);
-        self.files.push(FileResult { path, outcome });
+        let (decoding, outcome) = match contents {
+            Ok(bytes) => {
+                let decoded = erabasic_analyze::decode(bytes);
+                let decoding = Decoding {
+                    encoding: decoded.encoding,
+                    bom: decoded.bom_len > 0,
+                    had_errors: decoded.had_errors,
+                };
+                let outcome = self.analyze(&path, &decoded.text, diagnose);
+                (Some(decoding), outcome)
+            }
+            Err(e) => (None, Outcome::ReadError(e.to_string())),
+        };
+        self.files.push(FileResult {
+            path,
+            decoding,
+            outcome,
+        });
     }
 
     fn analyze(
         &mut self,
         path: &str,
-        contents: io::Result<Vec<u8>>,
+        source: &str,
         diagnose: impl FnOnce(&str) -> Vec<(Stage, Diagnostic<()>)>,
     ) -> Outcome {
-        let source = match contents.map(String::from_utf8) {
-            Ok(Ok(source)) => source,
-            Ok(Err(_)) => return Outcome::NotUtf8,
-            Err(e) => return Outcome::ReadError(e.to_string()),
-        };
         // The default panic hook still prints the panic (with its location) to stderr.
         let start = Instant::now();
-        let diags = match panic::catch_unwind(AssertUnwindSafe(|| diagnose(&source))) {
+        let diags = match panic::catch_unwind(AssertUnwindSafe(|| diagnose(source))) {
             Ok(diags) => diags,
             Err(payload) => return Outcome::Panicked(panic_message(payload)),
         };
         let time = start.elapsed();
 
-        let file = SimpleFile::new(path, source.as_str());
+        let file = SimpleFile::new(path, source);
         for (stage, diag) in &diags {
             let record = Record::new(&file, *stage, diag);
             let samples = self.samples.entry(record.kind.clone()).or_default();
@@ -152,8 +177,16 @@ impl Report {
                 Outcome::Analyzed { diagnostics: 0, .. } => c.clean += 1,
                 Outcome::Analyzed { .. } => c.with_diagnostics += 1,
                 Outcome::Panicked(_) => c.panicked += 1,
-                Outcome::NotUtf8 => c.not_utf8 += 1,
                 Outcome::ReadError(_) => c.read_errors += 1,
+            }
+            if let Some(d) = f.decoding {
+                match d.encoding {
+                    SourceEncoding::Utf8 => c.utf8 += 1,
+                    SourceEncoding::Utf16Le | SourceEncoding::Utf16Be => c.utf16 += 1,
+                    SourceEncoding::ShiftJis => c.shift_jis += 1,
+                }
+                c.with_bom += usize::from(d.bom);
+                c.with_decode_errors += usize::from(d.had_errors);
             }
         }
         c
@@ -189,11 +222,11 @@ impl Report {
         })
     }
 
-    pub fn not_utf8(&self) -> impl Iterator<Item = &str> {
+    /// `(path, decoding)` of every file that could be read.
+    pub fn decodings(&self) -> impl Iterator<Item = (&str, Decoding)> {
         self.files
             .iter()
-            .filter(|f| f.outcome == Outcome::NotUtf8)
-            .map(|f| f.path.as_str())
+            .filter_map(|f| Some((f.path.as_str(), f.decoding?)))
     }
 
     /// Records grouped by kind, most frequent first (ties broken by kind).
