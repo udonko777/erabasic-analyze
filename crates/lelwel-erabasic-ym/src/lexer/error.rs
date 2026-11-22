@@ -35,7 +35,7 @@ pub enum LexerError {
 }
 
 impl LexerError {
-    pub fn into_diagnostic(self, span: Span) -> Diagnostic<()> {
+    pub(super) fn into_diagnostic(self, span: Span) -> Diagnostic<()> {
         let (diagnostic, message) = match self {
             Self::Invalid => (Diagnostic::error(), "invalid token"),
             Self::UnterminatedString => (Diagnostic::error(), "unterminated string"),

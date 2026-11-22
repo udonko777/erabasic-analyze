@@ -8,7 +8,7 @@ use crate::lexer::error::LexerError;
 #[derive(Debug, Default, Clone, Copy)]
 pub struct LineExtras {
     /// Whether the line ends at the end of input, without a line break.
-    pub at_end_of_input: bool,
+    pub(super) at_end_of_input: bool,
 }
 
 // The lexer only sees one logical line, so a string never spans logical
@@ -327,28 +327,4 @@ pub enum Token {
     FormPercentOpen,
     FormPercentClose,
     FormTripleSigil,
-}
-
-fn is_ident_start(c: char) -> bool {
-    !c.is_whitespace() && (!c.is_ascii_punctuation() || c == '_' || c == '`') && !c.is_ascii_digit()
-}
-
-fn is_ident_continue(c: char) -> bool {
-    !c.is_whitespace() && (!c.is_ascii_punctuation() || c == '_' || c == '`')
-}
-
-pub(super) fn ident_len(s: &str) -> usize {
-    let mut chars = s.char_indices();
-
-    let Some((_, first)) = chars.next() else {
-        return 0;
-    };
-
-    if !is_ident_start(first) {
-        return 0;
-    }
-
-    chars
-        .find(|&(_, c)| !is_ident_continue(c))
-        .map_or(s.len(), |(i, _)| i)
 }

@@ -16,7 +16,7 @@ use crate::lexer::cursor::Cursor;
 /// PRINT␣foo   →  RawStringCommand, Whitespace("␣"), RawString("foo")
 /// PRINT      →  RawStringCommand
 /// ```
-pub(in crate::lexer) fn lex_raw_string(cur: &mut Cursor<'_, '_>) {
+pub(super) fn lex_raw_string(cur: &mut Cursor<'_, '_>) {
     cur.bump_separator();
     if !cur.at_eol() {
         cur.bump_token(Token::RawString, cur.rest().len());

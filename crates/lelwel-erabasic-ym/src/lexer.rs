@@ -10,8 +10,9 @@ use crate::model::diagnostic::Diagnostic;
 use cursor::TokenSink;
 use line::lex_line;
 use logical_line::BraceLine;
+use token::LineExtras;
 
-pub use token::{LineExtras, Token};
+pub use token::Token;
 
 // TODO: extend tokenization (e.g. check for mismatched parentheses)
 pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, Vec<Span>) {

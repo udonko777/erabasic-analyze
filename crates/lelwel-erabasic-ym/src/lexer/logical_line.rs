@@ -49,16 +49,16 @@ use crate::model::diagnostic::Diagnostic;
 /// One logical line of the source. All ranges are byte offsets into the
 /// source.
 #[derive(Debug, Clone)]
-pub(crate) struct LogicalLine {
+pub(super) struct LogicalLine {
     /// Text before the body: the `{` line of a block, or a stray `{` / `}`.
-    pub open: Option<BraceLine>,
+    pub(super) open: Option<BraceLine>,
     /// The text to lex. Inside a block, it spans from the end of the `{`
     /// line to the start of the `}` line, including both line breaks.
-    pub body: Range<usize>,
+    pub(super) body: Range<usize>,
     /// The `}` line of a block.
-    pub close: Option<BraceLine>,
+    pub(super) close: Option<BraceLine>,
     /// The line break ending this line, absent at the end of input.
-    pub terminator: Option<Range<usize>>,
+    pub(super) terminator: Option<Range<usize>>,
 }
 
 impl LogicalLine {
@@ -75,17 +75,17 @@ impl LogicalLine {
 
 /// A `{` / `}` at the start of a physical line, which the lexer does not see.
 #[derive(Debug, Clone)]
-pub(crate) struct BraceLine {
+pub(super) struct BraceLine {
     /// Token for the brace: a continuation token, or [`Token::Error`] if
     /// the brace does not open or close a block.
-    pub token: Token,
+    pub(super) token: Token,
     /// Whitespace before the brace.
-    pub lead: Range<usize>,
+    pub(super) lead: Range<usize>,
     /// The brace itself.
-    pub brace: Range<usize>,
+    pub(super) brace: Range<usize>,
     /// Rest of the physical line after the brace, excluding the line break.
     /// Only whitespace is allowed here; anything else was already reported.
-    pub trailing: Range<usize>,
+    pub(super) trailing: Range<usize>,
 }
 
 impl BraceLine {
@@ -100,7 +100,7 @@ impl BraceLine {
 }
 
 /// Splits `source` into logical lines, reporting malformed `{` / `}` lines.
-pub(crate) fn split(source: &str, diags: &mut Vec<Diagnostic<()>>) -> Vec<LogicalLine> {
+pub(super) fn split(source: &str, diags: &mut Vec<Diagnostic<()>>) -> Vec<LogicalLine> {
     let mut lines = vec![];
     let mut pos = 0;
     while pos < source.len() {

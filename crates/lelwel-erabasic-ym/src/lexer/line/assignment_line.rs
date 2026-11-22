@@ -13,7 +13,7 @@ use crate::lexer::cursor::Cursor;
 /// All other assignment operators (`'=`, `+=`, `++`, ...) take an ordinary
 /// expression regardless of the type, so they are lexed as usual.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(in crate::lexer) enum AssignHead {
+pub(super) enum AssignHead {
     /// At the beginning of a line (only inline whitespace has been seen).
     LineStart,
     /// Right after the variable name or an index term; expects `:` or an
@@ -34,7 +34,7 @@ impl AssignHead {
     /// and `LineTerminator` always resets it to [`AssignHead::LineStart`]. An `=` / `==` seen in
     /// [`AssignHead::AfterTerm`] is where the caller defers the rest of the
     /// line; the state after it is [`AssignHead::NotAssign`].
-    pub(in crate::lexer) fn next(self, token: &Token) -> Self {
+    pub(super) fn next(self, token: &Token) -> Self {
         use AssignHead::*;
         match token {
             Token::LineTerminator => return LineStart,
@@ -88,7 +88,7 @@ impl AssignHead {
 /// S = aaa%S% ;x   →  ..., Eq, Whitespace("␣"), AssignRhs("aaa%S% ;x")
 /// S =             →  ..., Eq
 /// ```
-pub(in crate::lexer) fn lex_assign_rhs(cur: &mut Cursor<'_, '_>) {
+pub(super) fn lex_assign_rhs(cur: &mut Cursor<'_, '_>) {
     cur.bump_leading_trivia();
     if !cur.at_eol() {
         cur.bump_token(Token::AssignRhs, cur.rest().len());
