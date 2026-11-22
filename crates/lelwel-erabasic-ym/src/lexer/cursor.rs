@@ -7,9 +7,12 @@ use logos::Lexer;
 
 use crate::lexer::error::LexerError;
 use crate::lexer::token::Token;
-use crate::lexer::token_sink::TokenSink;
 use crate::lexer::whitespace;
 use crate::model::diagnostic::Diagnostic;
+
+mod sink;
+
+pub(super) use sink::TokenSink;
 
 /// The main lexer over one logical line, together with where its tokens and
 /// diagnostics go.
@@ -94,7 +97,7 @@ impl<'a, 's> Cursor<'a, 's> {
     /// breaks, pushing them as trivia tokens.
     pub(super) fn bump_trivia(&mut self, len: usize) {
         let start = self.pos();
-        whitespace::push_trivia(self.out, &self.rest()[..len], start);
+        self.out.push_trivia(&self.rest()[..len], start);
         self.lex.bump(len);
     }
 
@@ -124,7 +127,6 @@ impl<'a, 's> Cursor<'a, 's> {
         debug_assert!(start <= end, "`start` is ahead of the cursor");
         self.out.push(token, start..end);
     }
-
 
     pub(super) fn error(&mut self, err: LexerError, span: Range<usize>) {
         self.diags.push(err.into_diagnostic(span));

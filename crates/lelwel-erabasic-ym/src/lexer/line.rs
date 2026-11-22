@@ -10,9 +10,8 @@ use std::ops::Range;
 
 use logos::Logos;
 
-use crate::lexer::cursor::Cursor;
+use crate::lexer::cursor::{Cursor, TokenSink};
 use crate::lexer::token::{LineExtras, Token};
-use crate::lexer::token_sink::TokenSink;
 use crate::model::diagnostic::Diagnostic;
 
 use assignment_line::{AssignHead, lex_assign_rhs};

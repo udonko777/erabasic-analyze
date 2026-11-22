@@ -3,13 +3,12 @@ mod error;
 mod line;
 mod logical_line;
 mod token;
-mod token_sink;
 mod whitespace;
 
 use crate::model::Span;
 use crate::model::diagnostic::Diagnostic;
+use cursor::TokenSink;
 use line::lex_line;
-use token_sink::TokenSink;
 
 pub use token::{LineExtras, Token};
 

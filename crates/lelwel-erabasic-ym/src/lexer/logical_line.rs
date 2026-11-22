@@ -41,9 +41,10 @@
 use std::iter;
 use std::ops::Range;
 
+use crate::lexer::Token;
+use crate::lexer::cursor::TokenSink;
 use crate::lexer::error::LexerError;
-use crate::lexer::whitespace::{is_inline_ws, push_trivia};
-use crate::lexer::{Token, TokenSink};
+use crate::lexer::whitespace::is_inline_ws;
 use crate::model::diagnostic::Diagnostic;
 
 /// One logical line of the source. All ranges are byte offsets into the
@@ -101,19 +102,18 @@ impl BraceLine {
     /// Pushes the tokens of this line: whitespace, the brace, and any
     /// characters after it as [`Token::Error`].
     pub(super) fn push_to(&self, out: &mut TokenSink, source: &str) {
-        push_trivia(out, &source[self.lead.clone()], self.lead.start);
+        out.push_trivia(&source[self.lead.clone()], self.lead.start);
         out.push(self.token, self.brace.clone());
 
         let junk = trim(source, self.trailing.clone());
-        push_trivia(
-            out,
+        out.push_trivia(
             &source[self.trailing.start..junk.start],
             self.trailing.start,
         );
         if !junk.is_empty() {
             out.push(Token::Error, junk.clone());
         }
-        push_trivia(out, &source[junk.end..self.trailing.end], junk.end);
+        out.push_trivia(&source[junk.end..self.trailing.end], junk.end);
     }
 }
 
