@@ -39,14 +39,17 @@ impl AssignHead {
 
     /// Returns the state after `token`.
     ///
-    /// `Whitespace` and the line continuation tokens never change the state
-    /// and `LineTerminator` always resets it to [`AssignHead::LineStart`]. An `=` / `==` seen in
-    /// [`AssignHead::AfterTerm`] is where the caller defers the rest of the
-    /// line; the state after it is [`AssignHead::NotAssign`].
+    /// `Whitespace` and the line continuation tokens never change the state,
+    /// `LineTerminator` always resets it to [`AssignHead::LineStart`], and a
+    /// lexer error (`Error`) always makes it [`AssignHead::NotAssign`]. An
+    /// `=` / `==` seen in [`AssignHead::AfterTerm`] is where the caller defers
+    /// the rest of the line; the state after it is [`AssignHead::NotAssign`].
     pub(super) fn next(self, token: &Token) -> Self {
         use AssignHead::*;
         match token {
             Token::LineTerminator => return LineStart,
+            // only a lexer error produces `Token::Error`
+            Token::Error => return NotAssign,
             Token::Whitespace
             | Token::ContinuationOpen
             | Token::ContinuationBreak

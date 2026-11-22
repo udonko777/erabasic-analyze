@@ -38,16 +38,8 @@ pub(super) fn lex_line(
     let mut cur = Cursor::new(&mut lexer, out, diags);
     let mut head = AssignHead::LineStart;
     while let Some(token) = cur.lex_next() {
-        // only a lexer error produces `Token::Error`
-        if token == Token::Error {
-            head = AssignHead::NotAssign;
-            continue;
-        }
-        let prev_head = head;
-        head = head.next(&token);
-
         match token {
-            Token::Eq | Token::EqEq if prev_head.is_after_term() => {
+            Token::Eq | Token::EqEq if head.is_after_term() => {
                 lex_assign_rhs(&mut cur);
             }
             Token::RawStringCommand => lex_raw_string(&mut cur),
@@ -65,6 +57,7 @@ pub(super) fn lex_line(
             }
             _ => nested::lex_nested(&mut cur, token),
         }
+        head = head.next(&token);
     }
     debug_assert_eq!(out.end(), body.end, "tokens do not cover the line body");
 }
