@@ -66,4 +66,5 @@ pub(super) fn lex_line(
             _ => nested::lex_nested(&mut cur, token),
         }
     }
+    debug_assert_eq!(out.end(), body.end, "tokens do not cover the line body");
 }

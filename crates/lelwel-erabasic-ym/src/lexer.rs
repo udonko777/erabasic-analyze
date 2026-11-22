@@ -58,6 +58,7 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, V
         out.push(Token::LineTerminator, end..end);
     }
 
+    debug_assert_eq!(out.end(), source.len(), "tokens do not cover the whole source");
     out.into_parts()
 }
 
