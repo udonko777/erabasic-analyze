@@ -36,7 +36,7 @@ enum Command {
     "
     )]
     Form,
-    #[regex(r"(?:TRY)?(?:CALL|JUMP|GOTO)FORM")]
+    #[regex(r"(?:TRYC?)?(?:CALL|JUMP|GOTO)FORMF?")]
     CallForm,
 }
 
@@ -68,6 +68,11 @@ mod tests {
         assert_eq!(command_token("DATA"), Some(Token::RawStringCommand));
         assert_eq!(command_token("DATAFORM"), Some(Token::FormCommand));
         assert_eq!(command_token("TRYCALLFORM"), Some(Token::CallFormCommand));
+        assert_eq!(command_token("TRYCCALLFORM"), Some(Token::CallFormCommand));
+        assert_eq!(command_token("TRYCJUMPFORM"), Some(Token::CallFormCommand));
+        assert_eq!(command_token("TRYCGOTOFORM"), Some(Token::CallFormCommand));
+        assert_eq!(command_token("CALLFORMF"), Some(Token::CallFormCommand));
+        assert_eq!(command_token("CCALLFORM"), None);
         assert_eq!(command_token("PRINTFORMX"), None);
         assert_eq!(command_token("XPRINT"), None);
         assert_eq!(command_token("A"), None);
