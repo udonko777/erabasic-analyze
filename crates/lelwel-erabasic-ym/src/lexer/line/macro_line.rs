@@ -35,7 +35,7 @@ fn is_ident_continue(c: char) -> bool {
 
 /// Length of the identifier at the start of `s`, matching the
 /// [`Token::Identifier`] regex. `0` if `s` does not start with one.
-fn ident_len(s: &str) -> usize {
+pub(super) fn ident_len(s: &str) -> usize {
     let mut chars = s.char_indices();
 
     let Some((_, first)) = chars.next() else {
