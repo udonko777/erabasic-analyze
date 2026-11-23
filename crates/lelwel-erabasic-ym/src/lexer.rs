@@ -22,10 +22,10 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, V
             at_end_of_input: line.terminator.is_none(),
         };
         match &line.kind {
-            LineKind::Skip { head } => {
+            LineKind::Directive { head, token } => {
                 // only whitespace and `;!;` / `;#;`, never the end of input
                 lex_line(source, head.clone(), LineExtras::default(), &mut out, diags);
-                out.push(Token::SkipRegion, line.body);
+                out.push(*token, line.body);
             }
             LineKind::Plain => lex_line(source, line.body, extras, &mut out, diags),
             LineKind::Stray(brace) => {

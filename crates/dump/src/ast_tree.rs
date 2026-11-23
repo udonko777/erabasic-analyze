@@ -44,13 +44,6 @@ fn build_pre_processor(tree: &mut TreeBuilder, pp: &ast::PreProcessor<'_>) {
         Some(PreProcessorKind::EventModifier(m)) => {
             tree.add_empty_child(format!("EventModifier {:?} [{:?}]", m.modifier(), m.span()));
         }
-        Some(PreProcessorKind::Block(b)) => {
-            tree.begin_child(format!("PreProcessorBlock [{:?}]", b.span()));
-            for def in b.definitions() {
-                build_definition(tree, &def);
-            }
-            tree.end_child();
-        }
         Some(PreProcessorKind::SpecialComment(c)) => {
             tree.add_empty_child(format!("SpecialComment {:?} [{:?}]", c.text(), c.span()));
         }

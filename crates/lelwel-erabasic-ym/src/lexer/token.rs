@@ -232,18 +232,6 @@ pub enum Token {
     StaticSpecifier,
     ConstSpecifier,
     RefSpecifier,
-    #[token("[IF")]
-    MetaIfDef,
-    #[token("[IF_DEBUG]")]
-    MetaIfDebug,
-    #[token("[IF_NDEBUG]")]
-    MetaIfNotDebug,
-    #[token("[ELSEIF")]
-    MetaElseIf,
-    #[token("[ELSE]")]
-    MetaElse,
-    #[token("[ENDIF]")]
-    MetaEndIf,
     #[token("]")]
     RBrak,
     #[token("SIF")]
@@ -310,6 +298,10 @@ pub enum Token {
     /// the end of the `[SKIPEND]` line. Pushed by [`tokenize`](super::tokenize);
     /// see `logical_line::skip`.
     SkipRegion,
+    /// An `[IF]` / `[IF_DEBUG]` / `[IF_NDEBUG]` / `[ELSEIF]` / `[ELSE]` /
+    /// `[ENDIF]` directive, from its `[` to the end of the line. Pushed by
+    /// [`tokenize`](super::tokenize); see `logical_line::conditional`.
+    ConditionalDirective,
     Error,
     #[token("[[", check_rename_ref)]
     LBrak2,

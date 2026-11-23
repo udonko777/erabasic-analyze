@@ -22,6 +22,6 @@ pub use function::{
 };
 pub use node::{AstNode, ErrorNode};
 pub use pre_processor::{
-    DimDeclaration, EventModifierLine, PreProcessor, PreProcessorArguments, PreProcessorBlock,
-    PreProcessorKind, PreProcessorSpecialComment, StorageSpecifier,
+    DimDeclaration, EventModifierLine, PreProcessor, PreProcessorArguments, PreProcessorKind,
+    PreProcessorSpecialComment, StorageSpecifier,
 };

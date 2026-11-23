@@ -14,45 +14,6 @@ ast_node!(PreProcessorArguments, Rule::PreProcessorArguments);
 ast_node!(StorageSpecifier, Rule::StorageSpecifier);
 ast_node!(PreProcessorSpecialComment, Rule::PreProcessorSpecialComment);
 
-/// A `pre_processor_block`: `meta_if_def (...) MetaEndIf`.
-///
-/// `[SKIPSTART]` ... `[SKIPEND]` is not a block: the lexer turns the whole
-/// region into a single skipped `SkipRegion` token.
-#[derive(Debug, Clone, Copy)]
-pub struct PreProcessorBlock<'t> {
-    node: NodeRef,
-    cst: &'t Cst<'t>,
-}
-
-impl<'t> AstNode<'t> for PreProcessorBlock<'t> {
-    fn can_cast(rule: Rule) -> bool {
-        rule == Rule::PreProcessorBlock
-    }
-
-    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
-        if !cst.match_rule(node, Rule::PreProcessorBlock) {
-            return None;
-        }
-        non_trivia_children(cst, node)
-            .find_map(|n| MetaIfDef::cast(n, cst))
-            .map(|_| Self { node, cst })
-    }
-
-    fn syntax(&self) -> NodeRef {
-        self.node
-    }
-
-    fn cst(&self) -> &'t Cst<'t> {
-        self.cst
-    }
-}
-
-ast_node!(
-    #[expect(unreachable_pub)]
-    MetaIfDef,
-    Rule::MetaIfDef
-);
-
 impl<'t> PreProcessor<'t> {
     pub fn kind(&self) -> Option<PreProcessorKind<'t>> {
         non_trivia_children(self.cst(), self.syntax())
@@ -64,7 +25,6 @@ impl<'t> PreProcessor<'t> {
 pub enum PreProcessorKind<'t> {
     DimDeclaration(DimDeclaration<'t>),
     EventModifier(EventModifierLine<'t>),
-    Block(PreProcessorBlock<'t>),
     SpecialComment(PreProcessorSpecialComment<'t>),
 }
 
@@ -73,7 +33,6 @@ impl<'t> PreProcessorKind<'t> {
         DimDeclaration::cast(node, cst)
             .map(Self::DimDeclaration)
             .or_else(|| EventModifierLine::cast(node, cst).map(Self::EventModifier))
-            .or_else(|| PreProcessorBlock::cast(node, cst).map(Self::Block))
             .or_else(|| PreProcessorSpecialComment::cast(node, cst).map(Self::SpecialComment))
     }
 }
@@ -138,18 +97,6 @@ impl<'t> EventModifierLine<'t> {
 
     pub fn argument(&self) -> Option<PreProcessorArguments<'t>> {
         self.child()
-    }
-}
-
-impl<'t> PreProcessorBlock<'t> {
-    /// The `definition`s nested inside this `[IF ...]` block, ignoring the
-    /// `[IF ...]`/`[ELSEIF ...]`/`[ELSE]`/`[ENDIF]` markers themselves.
-    /// Branch structure isn't modeled yet since the grammar doesn't
-    /// distinguish branches beyond the marker tokens.
-    pub fn definitions(&self) -> impl Iterator<Item = crate::file::Definition<'t>> + 't {
-        let cst = self.cst();
-        non_trivia_children(cst, self.syntax())
-            .filter_map(move |n| crate::file::Definition::cast(n, cst))
     }
 }
 
