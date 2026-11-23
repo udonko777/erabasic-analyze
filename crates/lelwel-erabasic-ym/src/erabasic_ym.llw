@@ -262,7 +262,7 @@ block_select_case:
   [case_else_head structure_body] EndSelect line_termination
 ;
 
-case_head: Case case_clause (',' case_clause)* line_termination;
+case_head: Case case_clause (',' [case_clause])* line_termination;
 case_else_head: CaseElse line_termination;
 
 case_is_operator^:
