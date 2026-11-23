@@ -4,6 +4,8 @@ use erabasic_analyze::Diagnostic;
 use lelwel_erabasic_ym::lexer::Token;
 use lelwel_erabasic_ym::parser::*;
 
+use std::io::{IsTerminal as _, Read as _};
+
 use clap::Parser as _;
 use codespan_reporting::files::SimpleFile;
 use codespan_reporting::term::termcolor::{ColorChoice, StandardStream};
@@ -21,7 +23,7 @@ enum TreeKind {
 /// Parses an erabasic script and prints its concrete syntax tree or typed AST.
 #[derive(clap::Parser)]
 struct Cli {
-    /// Path to the erabasic source file
+    /// Path to the erabasic source file, or `-` to read from standard input
     path: String,
 
     /// Which tree to print
@@ -58,7 +60,14 @@ fn print_cst(cst: &Cst<'_>, hide_skip: bool) {
 }
 
 fn report_diagnostics(path: &str, source: &str, diags: &[Diagnostic]) {
-    let writer = StandardStream::stderr(ColorChoice::Auto);
+    // `ColorChoice::Auto` only looks at environment variables such as `TERM`/`NO_COLOR`,
+    // so also check that stderr is actually a terminal before emitting color codes.
+    let color = if std::io::stderr().is_terminal() {
+        ColorChoice::Auto
+    } else {
+        ColorChoice::Never
+    };
+    let writer = StandardStream::stderr(color);
     let config = Config::default();
     let file = SimpleFile::new(path, source);
     for diag in diags {
@@ -69,11 +78,17 @@ fn report_diagnostics(path: &str, source: &str, diags: &[Diagnostic]) {
 fn main() -> std::io::Result<()> {
     let cli = Cli::parse();
 
-    let source = erabasic_analyze::load(&cli.path)?;
+    let (name, source) = if cli.path == "-" {
+        let mut bytes = Vec::new();
+        std::io::stdin().read_to_end(&mut bytes)?;
+        ("<stdin>", erabasic_analyze::decode(bytes))
+    } else {
+        (cli.path.as_str(), erabasic_analyze::load(&cli.path)?)
+    };
     if source.had_errors {
         eprintln!(
-            "warning: {}: malformed {:?} sequences were replaced with U+FFFD",
-            cli.path, source.encoding
+            "warning: {name}: malformed {:?} sequences were replaced with U+FFFD",
+            source.encoding
         );
     }
     let mut diags = vec![];
@@ -82,7 +97,7 @@ fn main() -> std::io::Result<()> {
         TreeKind::Cst => print_cst(&cst, cli.hide_skip),
         TreeKind::Ast => ast_tree::print(&cst),
     }
-    report_diagnostics(&cli.path, &source.text, &diags);
+    report_diagnostics(name, &source.text, &diags);
 
     Ok(())
 }
