@@ -105,8 +105,8 @@ name = "ast"
 version = "0.1.0"
 dependencies = [
  "codespan-reporting",
- "insta",
  "lelwel-erabasic-ym",
+ "ptree",
 ]
 
 [[package]]
@@ -334,7 +334,6 @@ dependencies = [
  "codespan-reporting",
  "erabasic-analyze",
  "lelwel-erabasic-ym",
- "ptree",
 ]
 
 [[package]]
@@ -416,6 +415,7 @@ checksum = "0ce7134b9999ecaf8bcd65542e436736ef32ddca1b3e06094cb6ec5755203b80"
 name = "fixture-tests"
 version = "0.1.0"
 dependencies = [
+ "ast",
  "codespan-reporting",
  "insta",
  "lelwel-erabasic-ym",

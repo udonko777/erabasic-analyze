@@ -1,0 +1,14 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/statements/for_next.erb
+---
+File [0..103]
+└─ Function Some("TEST_FOR_NEXT") [0..103]
+   └─ FunctionBody [19..103]
+
+--- uncovered ---
+line_termination "\n" [14..15]
+pre_processor "#DIM num = 1,0\n" [19..34]
+control_structure "FOR num:1,1,2*3,1\n…" [38..89]
+line_termination "; expect 12345" [89..103]

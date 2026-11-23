@@ -1,0 +1,22 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/expressions/function_call.erb
+---
+File [0..209]
+└─ Function Some("TEST_FUNCTION_CALL") [0..209]
+   └─ FunctionBody [20..209]
+
+--- uncovered ---
+line_termination "\n" [19..20]
+return_statement "RETURNF F()\n" [20..32]
+return_statement "RETURNF F(1, X + 2)\n" [32..52]
+return_statement "RETURNF F(G(1), H())\n" [52..73]
+return_statement "RETURNF F (1)\n" [73..87]
+return_statement "RETURNF F(1,,2)\n" [87..103]
+return_statement "RETURNF F(,1)\n" [103..117]
+return_statement "RETURNF F(1,)\n" [117..131]
+return_statement "RETURNF B:F(1)\n" [131..146]
+return_statement "RETURNF B:C:F()\n" [146..162]
+command_others "CALL GETMAP(LOCATION, , 1)\n" [162..189]
+control_structure "FOR F(), 0, 10\n…" [189..209]

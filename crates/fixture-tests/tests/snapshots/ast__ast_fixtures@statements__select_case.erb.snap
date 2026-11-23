@@ -1,0 +1,9 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/statements/select_case.erb
+---
+File [0..267]
+
+--- uncovered ---
+control_structure "SELECTCASE num + 2\n…" [0..267]

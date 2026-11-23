@@ -1,0 +1,24 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/statements/command_unquoted_string.erb
+---
+File [0..171]
+├─ LineTermination [0..9]
+├─ LineTermination [20..21]
+├─ LineTermination [21..31]
+├─ LineTermination [56..57]
+├─ LineTermination [57..84]
+├─ LineTermination [113..114]
+├─ LineTermination [114..126]
+├─ LineTermination [141..142]
+└─ LineTermination [142..165]
+
+--- uncovered ---
+command_unquoted_string "PRINT text\n" [9..20]
+command_unquoted_string "PRINT  text\n" [31..43]
+command_unquoted_string "PRINTL  text\n" [43..56]
+command_unquoted_string "PRINT ;this is not a comment\n" [84..113]
+command_unquoted_string "PRINTL\n" [126..133]
+command_unquoted_string "PRINTL \n" [133..141]
+command_unquoted_string "PRINTL" [165..171]

@@ -1,0 +1,17 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/preprocessor/local_size.erb
+---
+File [0..70]
+├─ EventModifier Some("#LOCALSIZE") [0..13]
+├─ EventModifier Some("#LOCALSSIZE") [13..28]
+├─ EventModifier Some("#DEFINE") [28..46]
+└─ EventModifier Some("#DEFINE") [46..70]
+
+--- uncovered ---
+line_termination "\n" [12..13]
+line_termination "\n" [27..28]
+line_termination "\n" [45..46]
+variable_access "TIME:2" [63..69]
+line_termination "\n" [69..70]

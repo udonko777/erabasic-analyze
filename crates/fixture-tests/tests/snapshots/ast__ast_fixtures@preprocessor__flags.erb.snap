@@ -1,0 +1,26 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/preprocessor/flags.erb
+---
+File [0..107]
+├─ EventModifier Some("#SINGLE") [0..8]
+├─ EventModifier Some("#PRI") [8..13]
+├─ EventModifier Some("#LATER") [13..20]
+├─ EventModifier Some("#ONLY") [20..26]
+├─ EventModifier Some("#FUNCTION") [26..45]
+├─ EventModifier Some("#FUNCTIONS") [45..67]
+├─ EventModifier Some("#LOCALSIZE") [67..78]
+├─ EventModifier Some("#LOCALSSIZE") [78..90]
+└─ EventModifier Some("#DEFINE") [90..107]
+
+--- uncovered ---
+line_termination "\n" [7..8]
+line_termination "\n" [12..13]
+line_termination "\n" [19..20]
+line_termination "\n" [25..26]
+line_termination "\n" [44..45]
+line_termination "\n" [66..67]
+line_termination "\n" [77..78]
+line_termination "\n" [89..90]
+line_termination "\n" [106..107]

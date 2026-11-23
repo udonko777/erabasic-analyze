@@ -1,0 +1,24 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/preprocessor/special_comment.erb
+---
+File [0..240]
+├─ SpecialComment ";!;" [0..3]
+├─ LineTermination [80..81]
+├─ SpecialComment ";#;" [81..84]
+├─ LineTermination [134..135]
+├─ SpecialComment ";!;" [135..138]
+├─ LineTermination [164..165]
+├─ LineTermination [165..166]
+└─ Function Some("valid_function_definition") [166..240]
+   ├─ Argument "ARG:0"
+   └─ FunctionBody [203..240]
+
+--- uncovered ---
+command_unquoted_string "PRINTL This line is treated as a comment in systems that do not support it.\n" [4..80]
+command_unquoted_string "PRINTL This line is executed only in debug mode.\n" [85..134]
+index_term "0" [198..199]
+line_termination "\n" [200..201]
+line_termination "; comment on function!\n" [203..226]
+return_statement "RETURN ARG:0" [228..240]

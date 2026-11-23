@@ -1,5 +1,3 @@
-mod ast_tree;
-
 use erabasic_analyze::Diagnostic;
 use lelwel_erabasic_ym::lexer::Token;
 use lelwel_erabasic_ym::parser::*;
@@ -103,7 +101,7 @@ fn main() -> std::io::Result<()> {
     let mut out = BufWriter::new(io::stdout().lock());
     let written = match cli.tree {
         TreeKind::Cst => write_cst(&mut out, &cst, cli.hide_skip),
-        TreeKind::Ast => ast_tree::write(&mut out, &cst),
+        TreeKind::Ast => write!(out, "{}", ast::debug::render(&cst)),
     }
     .and_then(|()| out.flush());
     match written {

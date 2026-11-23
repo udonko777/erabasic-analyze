@@ -7,9 +7,7 @@ license = "MIT OR Apache-2.0"
 [dependencies]
 lelwel-erabasic-ym = { path = "../lelwel-erabasic-ym" }
 codespan-reporting = { workspace = true }
-
-[dev-dependencies]
-insta = { workspace = true }
+ptree = "0.5"
 
 [lints]
 workspace = true

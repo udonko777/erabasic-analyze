@@ -1,0 +1,20 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/statements/call_form.erb
+---
+File [0..219]
+└─ Function Some("FUNC") [0..219]
+   └─ FunctionBody [6..219]
+
+--- uncovered ---
+line_termination "\n" [5..6]
+command_call_form "CALLFORM FOO_{X}\n" [6..23]
+command_call_form "CALLFORM FOO_%S%(A, B)\n" [23..46]
+command_call_form "CALLFORM FOO_{X}, A, , B\n" [46..71]
+command_call_form "TRYCALLFORM FOO_{X}(A) ; comment\n" [71..104]
+command_call_form "JUMPFORM BAR_%S%, 1\n" [104..124]
+command_call_form "TRYJUMPFORM BAR_{X}()\n" [124..146]
+command_call_form "GOTOFORM LABEL_{X}\n" [146..165]
+command_call_form "TRYGOTOFORM LABEL_{X};comment\n" [165..195]
+command_others "CALLFORMF_NOT_A_COMMAND\n" [195..219]

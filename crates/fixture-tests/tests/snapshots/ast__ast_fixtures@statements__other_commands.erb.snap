@@ -1,0 +1,11 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/statements/other_commands.erb
+---
+File [0..37]
+
+--- uncovered ---
+command_others "UNKNOWN_COMMAND AA,23,4\n" [0..24]
+command_others "DRAWLINE\n" [24..33]
+command_others "WAIT" [33..37]

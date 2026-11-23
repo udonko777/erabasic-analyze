@@ -1,0 +1,16 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/expressions/rename_ref.erb
+---
+File [0..114]
+└─ Function Some("test_rename_ref") [0..114]
+   └─ FunctionBody [17..114]
+
+--- uncovered ---
+line_termination "\n" [16..17]
+pre_processor "#DIM a = [[foo]]\n" [17..34]
+pre_processor "#DIM b = [[ spaced name ]]\n" [34..61]
+pre_processor "#DIM c = [[]]\n" [61..75]
+pre_processor "#DIM d = [[x]]]\n" [75..91]
+pre_processor "#DIM e = [[a]] + [[b]]\n" [91..114]

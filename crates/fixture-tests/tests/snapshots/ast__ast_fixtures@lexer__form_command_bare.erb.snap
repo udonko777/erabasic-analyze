@@ -1,0 +1,16 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/lexer/form_command_bare.erb
+---
+File [0..44]
+└─ Function Some("FUNC") [0..44]
+   └─ FunctionBody [6..44]
+
+--- uncovered ---
+line_termination "\n" [5..6]
+command_form "PRINTFORML" [6..16]
+line_termination "\n" [16..17]
+command_unquoted_string "PRINTL next\n" [17..29]
+command_form "PRINTFORML" [31..41]
+line_termination "\n" [43..44]

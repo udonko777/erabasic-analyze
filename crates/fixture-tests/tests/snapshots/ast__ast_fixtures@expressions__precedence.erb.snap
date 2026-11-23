@@ -1,0 +1,15 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/expressions/precedence.erb
+---
+File [0..155]
+
+--- uncovered ---
+assignment_statement "aa += 1 + 2 * 3 - 4 / 2 % 3\n" [0..28]
+assignment_statement "ba += 1 << 2 >> 1\n" [28..46]
+assignment_statement "ca += 1 < 2 >= 3 <= 4 > 5\n" [46..72]
+assignment_statement "da += 1 == 2 != 3\n" [72..90]
+assignment_statement "ea += 1 & 2 ^ 3\n" [90..106]
+assignment_statement "fa += 1 && 2 || 3 ^^ 4 !& 5 !| 6\n" [106..139]
+assignment_statement "ga += 1 ? 2 # 3\n" [139..155]

@@ -1,0 +1,36 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/statements/assignment.erb
+---
+File [0..411]
+├─ LineTermination [0..20]
+├─ LineTermination [45..46]
+├─ LineTermination [46..102]
+├─ LineTermination [123..124]
+├─ LineTermination [124..149]
+├─ LineTermination [158..159]
+├─ LineTermination [159..182]
+├─ LineTermination [248..249]
+├─ LineTermination [249..273]
+├─ LineTermination [281..282]
+├─ LineTermination [282..317]
+├─ LineTermination [366..367]
+└─ LineTermination [367..385]
+
+--- uncovered ---
+assignment_statement "strValue = aaa%strValue%\n" [20..45]
+assignment_statement "num = 1 + 2 ;comment\n" [102..123]
+assignment_statement "num == 3\n" [149..158]
+assignment_statement "STR:0 = abc, def\n" [182..199]
+assignment_statement "STR:(1 + (2)):idx = {num}\n" [199..225]
+assignment_statement "ARGS:0 = arg\n" [225..238]
+assignment_statement "LOCAL:1=2\n" [238..248]
+assignment_statement "STR:1 =\n" [273..281]
+assignment_statement "STR '= \"a\", \"b\"\n" [317..333]
+assignment_statement "STR += \"c\"\n" [333..344]
+assignment_statement "num -= 1\n" [344..353]
+assignment_statement "num++\n" [353..359]
+assignment_statement "num --\n" [359..366]
+command_others "CALL FOO, A == 1\n" [385..402]
+command_others "DRAWLINE\n" [402..411]

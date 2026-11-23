@@ -1,0 +1,37 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/functions/arguments.erb
+---
+File [0..141]
+├─ LineTermination [0..56]
+├─ Function Some("f1") [56..65]
+│  ├─ Argument "ARG"
+│  └─ FunctionBody [65..65]
+├─ Function Some("f2") [65..80]
+│  ├─ Argument "ARGS"
+│  ├─ Argument "ARG"
+│  └─ FunctionBody [80..80]
+├─ Function Some("f3") [80..118]
+│  ├─ Argument "CHARA"
+│  ├─ Argument "ARG:1"
+│  ├─ Argument "S"
+│  │  └─ StringLiteral Some("\"\"") [102..104]
+│  ├─ Argument "L_FEED"
+│  │  └─ NumericLiteral "3" [115..116]
+│  └─ FunctionBody [118..118]
+├─ Function Some("f4") [118..124]
+│  └─ FunctionBody [124..124]
+└─ Function Some("f5") [124..141]
+   ├─ Argument "ARG"
+   ├─ Argument "ARGS:1"
+   └─ FunctionBody [141..141]
+
+--- uncovered ---
+line_termination "\n" [64..65]
+line_termination "\n" [79..80]
+index_term "1" [95..96]
+line_termination "\n" [117..118]
+line_termination "\n" [123..124]
+index_term "1" [139..140]
+line_termination "\n" [140..141]

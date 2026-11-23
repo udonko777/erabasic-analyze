@@ -1,0 +1,13 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/errors/rename_ref_unterminated_in_form.erb
+---
+File [0..56]
+└─ Function Some("test_rename_ref_unterminated_in_form") [0..56]
+   └─ FunctionBody [38..56]
+
+--- uncovered ---
+line_termination "\n" [37..38]
+command_form "PRINTFORM %[[foo%" [38..55]
+line_termination "\n" [55..56]
