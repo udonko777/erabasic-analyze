@@ -1,15 +1,17 @@
 use ast::{AstNode, Definition, Expression, File, InnerDefinitionKind, PreProcessorKind};
 use lelwel_erabasic_ym::parser::{Cst, NodeRef};
 
+use std::io::{self, Write};
+
 use ptree::TreeBuilder;
 
-pub(super) fn print(cst: &Cst<'_>) {
+pub(super) fn write(out: &mut impl Write, cst: &Cst<'_>) -> io::Result<()> {
     let file = File::cast(NodeRef::ROOT, cst).expect("root node is always `file`");
     let mut tree = TreeBuilder::new(format!("File [{:?}]", file.span()));
     for def in file.definitions() {
         build_definition(&mut tree, &def);
     }
-    ptree::print_tree(&tree.build()).unwrap();
+    ptree::write_tree(&tree.build(), out)
 }
 
 fn build_definition(tree: &mut TreeBuilder, def: &Definition<'_>) {
