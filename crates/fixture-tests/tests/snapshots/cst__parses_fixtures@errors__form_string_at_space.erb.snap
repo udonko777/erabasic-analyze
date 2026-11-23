@@ -1,0 +1,29 @@
+---
+source: crates/fixture-tests/tests/cst.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/errors/form_string_at_space.erb
+---
+file [0..15]
+    Identifier "PRINTS" [0..6]
+    Whitespace " " [6..7]
+    function [7..15]
+        At "@" [7..8]
+        Whitespace " " [8..9]
+        error [9..14]
+            StringConst "\"abc\"" [9..14]
+        line_termination [14..15]
+            LineTerminator "\n" [14..15]
+        function_body [15..15]
+
+--- diagnostics ---
+error: invalid syntax, expected one of: <binary literal>, ':', ',', <comment>, <compound assign>, <decimal literal>, '=', '==', '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '[[', '(', <lineTerminator>, '-', '--', '+', '++', <single quote equal>, <power of two literal>, <string literal>, '~', '\@'
+  ┌─ fixture.erb:1:8
+  │
+1 │ PRINTS @ "abc"
+  │        ^
+
+error: invalid syntax, expected: <identifier>
+  ┌─ fixture.erb:1:10
+  │
+1 │ PRINTS @ "abc"
+  │          ^^^^^
