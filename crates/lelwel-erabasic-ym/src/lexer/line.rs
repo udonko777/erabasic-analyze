@@ -4,6 +4,7 @@ mod assignment_line;
 mod command;
 mod dim_line;
 mod form;
+mod goto_line;
 mod macro_line;
 mod nested;
 mod print_v_line;
@@ -81,6 +82,7 @@ fn lex_statement_head(cur: &mut Cursor<'_, '_>, token: Token) {
         Token::Dollar => lex_label(cur),
         Token::FormCommand => form::lex_form_line(cur),
         Token::CallFormCommand => form::lex_call_form_name(cur),
+        Token::GotoCommand => goto_line::lex_goto_label(cur),
         Token::HashDIM => dim_line::lex_dim_specifiers(cur),
         _ => nested::lex_nested(cur, token),
     }

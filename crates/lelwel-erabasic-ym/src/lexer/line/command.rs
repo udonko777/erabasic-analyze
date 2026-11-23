@@ -38,6 +38,8 @@ enum Command {
     Form,
     #[regex(r"(?:TRYC?)?(?:CALL|JUMP|GOTO)FORMF?")]
     CallForm,
+    #[regex(r"(?:TRYC?)?GOTO")]
+    Goto,
 }
 
 /// Returns the command token for `name`, the text of an identifier at the
@@ -53,6 +55,7 @@ pub(super) fn command_token(name: &str) -> Option<Token> {
         Command::SQuoteLiteral => Token::SQuoteLiteralCommand,
         Command::Form => Token::FormCommand,
         Command::CallForm => Token::CallFormCommand,
+        Command::Goto => Token::GotoCommand,
     })
 }
 
@@ -72,6 +75,11 @@ mod tests {
         assert_eq!(command_token("TRYCJUMPFORM"), Some(Token::CallFormCommand));
         assert_eq!(command_token("TRYCGOTOFORM"), Some(Token::CallFormCommand));
         assert_eq!(command_token("CALLFORMF"), Some(Token::CallFormCommand));
+        assert_eq!(command_token("GOTO"), Some(Token::GotoCommand));
+        assert_eq!(command_token("TRYGOTO"), Some(Token::GotoCommand));
+        assert_eq!(command_token("TRYCGOTO"), Some(Token::GotoCommand));
+        assert_eq!(command_token("GOTOFORM"), Some(Token::CallFormCommand));
+        assert_eq!(command_token("CGOTO"), None);
         assert_eq!(command_token("CCALLFORM"), None);
         assert_eq!(command_token("PRINTFORMX"), None);
         assert_eq!(command_token("XPRINT"), None);

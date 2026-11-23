@@ -36,6 +36,7 @@ token LBrak2='[[' RBrak2=']]';
 token FormCommand='form command' FormLeftBrace='<{>' FormRightBrace='<}>' FormPercentOpen='<%~>'
       FormPercentClose='<~%>' FormTripleSigil='form triple sigil';
 token CallFormCommand='callform command';
+token GotoCommand='goto command';
 
 // A `{` line, the line breaks up to the next `}` line, and the `}` line join
 // physical lines into one logical line (see `lexer/logical_line.rs`).
@@ -121,6 +122,7 @@ statement^:
 | command_allow_singlequote_literal
 | command_form
 | command_call_form
+| command_goto
 | return_statement
 | identifier_statement
 | labeled_statement
@@ -177,6 +179,10 @@ command_form: FormCommand form_text*;
 // the TRY variants). The name is FORM text ending at `(`, `[`, `,` or `;`.
 // TODO: the deprecated `CALLFORM name[subnames]` form
 command_call_form: CallFormCommand form_text* [call_form_arguments] line_termination;
+
+// `GOTO label` (also TRYGOTO, TRYCGOTO). The lexer reads the label as an
+// Identifier even if it is a keyword, e.g. `GOTO LOOP`.
+command_goto: GotoCommand [Identifier] line_termination;
 
 call_form_arguments^:
   '(' call_args ')'

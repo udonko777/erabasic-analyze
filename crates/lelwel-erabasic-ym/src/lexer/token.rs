@@ -330,6 +330,11 @@ pub enum Token {
     /// after it are ordinary expressions.
     /// Recognized only at the start of a statement (`line::command`).
     CallFormCommand,
+    /// A GOTO-family command (`GOTO`, `TRYGOTO`, `TRYCGOTO`). The word right
+    /// after it is the label name, lexed as an [`Token::Identifier`] even if
+    /// it is a keyword (`line::goto_line`).
+    /// Recognized only at the start of a statement (`line::command`).
+    GotoCommand,
     FormLeftBrace,
     FormRightBrace,
     FormPercentOpen,
