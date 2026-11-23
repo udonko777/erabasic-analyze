@@ -75,12 +75,24 @@ impl<'a, 's> Cursor<'a, 's> {
     /// Lexes the next token with the main lexer and pushes it. A lexer error
     /// is reported and pushed as [`Token::Error`].
     pub(super) fn lex_next(&mut self) -> Option<Token> {
+        self.lex_next_as(|token, _| token)
+    }
+
+    /// Like [`Self::lex_next`], but `classify` decides the kind of the token
+    /// from the kind and text the main lexer gave it, before it is pushed.
+    pub(super) fn lex_next_as(
+        &mut self,
+        classify: impl FnOnce(Token, &str) -> Token,
+    ) -> Option<Token> {
         let result = self.lex.next()?;
         let span = self.lex.span();
-        let token = result.unwrap_or_else(|err| {
-            self.error(err, span.clone());
-            Token::Error
-        });
+        let token = match result {
+            Ok(token) => classify(token, self.lex.slice()),
+            Err(err) => {
+                self.error(err, span.clone());
+                Token::Error
+            }
+        };
         self.out.push(token, span);
         Some(token)
     }

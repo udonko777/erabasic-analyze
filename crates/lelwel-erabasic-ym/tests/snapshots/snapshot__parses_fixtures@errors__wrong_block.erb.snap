@@ -33,14 +33,13 @@ file [0..106]
                     Whitespace " " [56..57]
                     line_termination [57..57]
                     structure_body [57..90]
-                        command_form [57..72]
-                            FormCommand "PRINTFORM" [57..66]
-                            Whitespace " " [66..67]
-                            numeric_form_literal [67..72]
-                                FormLeftBrace "{" [67..68]
-                                variable_access [68..71]
-                                    Identifier "num" [68..71]
-                                FormRightBrace "}" [71..72]
+                        Identifier "PRINTFORM" [57..66]
+                        Whitespace " " [66..67]
+                        error [67..68]
+                            LBrace "{" [67..68]
+                        Identifier "num" [68..71]
+                        error [71..72]
+                            RBrace "}" [71..72]
                         line_termination [72..73]
                             LineTerminator "\n" [72..73]
                         Whitespace "        " [73..81]
@@ -73,3 +72,15 @@ error: invalid syntax, expected one of: <comment>, <lineTerminator>
   │
 4 │     DO PRINTFORM {num}
   │        ^^^^^^^^^
+
+error: invalid syntax, expected one of: <binary literal>, ':', ',', <comment>, <compound assign>, <decimal literal>, '=', '==', '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '[[', '(', <lineTerminator>, '-', '--', '+', '++', <single quote equal>, <power of two literal>, <string literal>, '~', '\@'
+  ┌─ fixture.erb:4:18
+  │
+4 │     DO PRINTFORM {num}
+  │                  ^
+
+error: invalid syntax, expected one of: <binary literal>, ':', ',', <comment>, <compound assign>, <decimal literal>, '=', '==', '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '[[', '(', <lineTerminator>, '-', '--', '+', '++', <single quote equal>, <power of two literal>, <string literal>, '~', '\@'
+  ┌─ fixture.erb:4:22
+  │
+4 │     DO PRINTFORM {num}
+  │                      ^
