@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/lelwel-erabasic-ym", "crates/fixture-tests", "crates/ast", "crates/encoding-resolve", "crates/erabasic-analyze", "crates/dump", "xtask"]
+members = ["crates/lelwel-erabasic-ym", "crates/fixture-tests", "crates/ast", "crates/encoding-resolve", "crates/erabasic-analyze", "crates/dump", "crates/ide", "xtask"]
 
 [workspace.lints.rust]
 unreachable_pub = "deny"

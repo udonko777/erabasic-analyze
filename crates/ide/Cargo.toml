@@ -1,0 +1,17 @@
+[package]
+name = "ide"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[[bin]]
+name = "erabasic-ls"
+path = "src/main.rs"
+
+[dependencies]
+erabasic-analyze = { path = "../erabasic-analyze" }
+tower-lsp-server = "0.23"
+tokio = { version = "1", features = ["io-std", "macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true

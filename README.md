@@ -39,6 +39,7 @@ LSP で必要になった機能を起点に、AST と意味解析を拡充して
 | `crates/ast` | CST 上の型付き AST |
 | `crates/encoding-resolve` | 文字コード判定（UTF-8 / Shift_JIS / UTF-16）とデコード |
 | `crates/erabasic-analyze` | 各 crate を束ねるアプリケーション向けの入口 |
+| `crates/ide` | 言語サーバー（`erabasic-ls`、tower-lsp-server ベース） |
 | `crates/dump` | CST / AST を表示する開発用 CLI |
 | `crates/fixture-tests` | fixture に対する CST / AST のスナップショットテスト |
 | `xtask` | コーパステストなどの開発タスク |
