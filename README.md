@@ -43,7 +43,7 @@ LSP で必要になった機能を起点に、AST と意味解析を拡充して
 | `crates/dump` | CST / AST を表示する開発用 CLI |
 | `crates/fixture-tests` | fixture に対する CST / AST のスナップショットテスト |
 | `xtask` | コーパステストなどの開発タスク |
-| `extension` | VSCode 拡張（現状は lelwel 文法ファイルの開発用） |
+| `clients/vscode` | VSCode 拡張（`erabasic-ls` を起動する LSP クライアント） |
 | `doc` | 設計メモ・言語仕様の資料 (非公開) |
 
 ## 開発
@@ -53,6 +53,23 @@ cargo xtask corpus --stage parse      # コーパステスト（結果は target
 cargo dump <file> --hide-skip         # CST を表示（--tree ast で AST を表示）
 cargo insta test -p fixture-tests     # スナップショットテスト
 ```
+
+### VSCode 拡張
+
+Node.js 側のコードは `clients/` 以下に pnpm workspace として置いています（Node.js 22.18 以上が必要）。
+
+```sh
+cd clients
+pnpm install
+pnpm build    # tsdown で clients/vscode/dist/extension.cjs を生成
+pnpm check    # 型チェック
+```
+
+リポジトリのルートを VSCode で開き、実行とデバッグから「Run VSCode Extension」を起動すると（F5）、
+`cargo build -p ide` と拡張のビルドを済ませたうえで、`example/` を開いた Extension Development Host が立ち上がります。
+このとき言語サーバーにはリポジトリの `target/debug/erabasic-ls` が使われます。
+設定 `erabasic.server.path` を指定すれば、そちらが優先されます。
+LSP の通信内容は、設定 `erabasic.trace.server` を `verbose` にすると出力パネルの「erabasic Language Server」に出ます。
 
 ## LICENSE
 

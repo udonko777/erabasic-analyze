@@ -1,0 +1,63 @@
+{
+  "name": "erabasic-analyze",
+  "displayName": "erabasic-analyze",
+  "description": "Language support for erabasic (.erb / .erh)",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT OR Apache-2.0",
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "main": "./dist/extension.cjs",
+  "activationEvents": [],
+  "contributes": {
+    "languages": [
+      {
+        "id": "erabasic",
+        "aliases": [
+          "erabasic",
+          "ERB"
+        ],
+        "extensions": [
+          ".erb",
+          ".erh"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "configuration": {
+      "title": "erabasic-analyze",
+      "properties": {
+        "erabasic.server.path": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Path to the `erabasic-ls` executable. When empty, `erabasic-ls` is looked up on `PATH` (or, in an Extension Development Host, `target/debug/erabasic-ls` of this repository is used)."
+        },
+        "erabasic.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Traces the communication between VS Code and erabasic-ls (shown in the \"erabasic Language Server\" output channel)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "watch": "tsdown --watch",
+    "check": "tsc -p ."
+  },
+  "dependencies": {
+    "vscode-languageclient": "^11.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/vscode": "~1.91.0",
+    "tsdown": "^0.23.7",
+    "typescript": "^7.0.2"
+  }
+}
