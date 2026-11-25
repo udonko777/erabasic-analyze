@@ -25,6 +25,13 @@
         "configuration": "./language-configuration.json"
       }
     ],
+    "grammars": [
+      {
+        "language": "erabasic",
+        "scopeName": "source.erabasic",
+        "path": "./syntaxes/erabasic.tmLanguage.json"
+      }
+    ],
     "configuration": {
       "title": "erabasic-analyze",
       "properties": {
