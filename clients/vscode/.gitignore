@@ -1,0 +1,5 @@
+# Staged by `cargo xtask dist`
+/server/
+/LICENSE-MIT.txt
+/LICENSE-APACHE.txt
+/THIRD-PARTY-NOTICES.txt

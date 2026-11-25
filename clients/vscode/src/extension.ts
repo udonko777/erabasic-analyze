@@ -1,3 +1,4 @@
+import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { LanguageClient, TransportKind } from 'vscode-languageclient/node';
@@ -23,16 +24,24 @@ export function deactivate(): Thenable<void> | undefined {
   return client?.stop();
 }
 
-/** Resolves the server executable: setting > dev build of this repo > `PATH`. */
+/**
+ * Resolves the server executable: setting > dev build of this repo (Extension Development Host)
+ * > binary bundled under `server/` (packaged by `cargo xtask dist`) > `PATH`.
+ */
 function serverPath(context: vscode.ExtensionContext): string {
   const configured = vscode.workspace.getConfiguration('erabasic').get<string>('server.path');
   if (configured) {
     return configured;
   }
+  const exe = process.platform === 'win32' ? 'erabasic-ls.exe' : 'erabasic-ls';
   if (context.extensionMode === vscode.ExtensionMode.Development) {
-    // clients/vscode -> repository root
-    const exe = process.platform === 'win32' ? 'erabasic-ls.exe' : 'erabasic-ls';
+    // clients/vscode -> repository root. Checked before `server/`, which may hold a stale
+    // binary left over from an earlier `cargo xtask dist`.
     return path.join(context.extensionPath, '..', '..', 'target', 'debug', exe);
+  }
+  const bundled = path.join(context.extensionPath, 'server', exe);
+  if (fs.existsSync(bundled)) {
+    return bundled;
   }
   return 'erabasic-ls';
 }

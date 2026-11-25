@@ -73,6 +73,17 @@ pnpm check
 
 LSP の通信内容は、設定 `erabasic.trace.server` を `verbose` にすると出力パネルの「erabasic Language Server」に出ます。
 
+#### VSIX のビルド
+
+```sh
+cargo xtask dist                      # ホスト向け（例: target/dist/erabasic-analyze-linux-x64.vsix）
+cargo xtask dist --target win32-x64   # 他プラットフォーム向け（Rust のターゲットとリンカが必要）
+```
+
+言語サーバーをリリースビルドして VSIX に同梱します（`clients/vscode/server/`）。
+依存ライブラリのライセンス文も同梱するため、[cargo-about](https://github.com/EmbarkStudios/cargo-about) が必要です（`cargo install --locked cargo-about --features cli`）。
+インストールは `code --install-extension <vsix>` か、拡張機能ビューの「VSIX からのインストール」で。
+
 ## LICENSE
 
 MIT or Apache-2.0
