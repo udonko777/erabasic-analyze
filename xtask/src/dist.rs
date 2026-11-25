@@ -4,7 +4,7 @@
 //! 2. Stage the binary into `clients/vscode/server/` and the license files next to the manifest
 //!    (all gitignored; `.vscodeignore` is an allowlist that picks them up), and generate the
 //!    license texts of the linked crates into `server/THIRD-PARTY-LICENSES.txt` with
-//!    `cargo about` (config: `about.toml`, template: `about.hbs`).
+//!    `cargo about` (config and template: `xtask/about/`).
 //! 3. `pnpm install --frozen-lockfile` + `pnpm build` in `clients/`. The build also writes the
 //!    license texts of the bundled npm packages to `dist/THIRD-PARTY-LICENSES.txt`.
 //! 4. `vsce package --target <platform>` into `target/dist/erabasic-analyze-<platform>.vsix`.
@@ -140,7 +140,8 @@ pub fn run(args: Args) -> anyhow::Result<ExitCode> {
     run_command(
         Command::new(std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into()))
             .current_dir(&root)
-            .args(["about", "generate", "about.hbs", "--manifest-path", "crates/ide/Cargo.toml", "--output-file"])
+            .args(["about", "generate", "xtask/about/about.hbs", "--config", "xtask/about/about.toml"])
+            .args(["--manifest-path", "crates/ide/Cargo.toml", "--output-file"])
             .arg(server_dir.join("THIRD-PARTY-LICENSES.txt")),
     )
     .context("generating Rust license texts (install with `cargo install --locked cargo-about --features cli`)")?;
