@@ -32,6 +32,11 @@
         "path": "./syntaxes/erabasic.tmLanguage.json"
       }
     ],
+    "configurationDefaults": {
+      "[erabasic]": {
+        "files.autoGuessEncoding": true
+      }
+    },
     "configuration": {
       "title": "erabasic-analyze",
       "properties": {
