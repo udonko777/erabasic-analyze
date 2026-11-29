@@ -57,6 +57,12 @@ SOFTWARE.
 
 -------------------------------------------------------------------------------
 
+This project does not contain source code from Emuera. Its source code was
+consulted as a reference implementation to reproduce the lexical and
+syntactic behavior of erabasic. Emuera identifiers that appear in comments
+(e.g. `LexicalAnalyzer.AnalyseFormattedString`) only point to the
+corresponding parts of Emuera.
+
 3. Emuera.NET 1824+v24+EMv18+EEv56+Rikaichan
 
 Copyright (C) 2008- MinorShift, 妊）|дﾟ)の中の人

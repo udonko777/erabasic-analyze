@@ -1,3 +1,9 @@
 [alias]
 xtask = "run --package xtask --release --"
 dump = "run -q --package dump --"
+# Link the C runtime statically so the bundled erabasic-ls does not need the VC++ redistributable.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
