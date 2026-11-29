@@ -1,0 +1,5 @@
+allowBuilds:
+  tsdown: false
+permissions:
+  tsdown:
+    skills: false

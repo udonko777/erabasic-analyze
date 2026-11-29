@@ -176,10 +176,21 @@ pub fn run(args: Args) -> anyhow::Result<ExitCode> {
 }
 
 fn pnpm(dir: &Path) -> Command {
-    // On Windows pnpm is a `.cmd` shim, which `Command` only finds with the extension spelled out.
-    let mut command = Command::new(if cfg!(windows) { "pnpm.cmd" } else { "pnpm" });
+    // On Windows pnpm 12 is a native `pnpm.exe`, which `Command` finds as `pnpm`; an older
+    // npm-installed pnpm is a `.cmd` shim, which it only finds with the extension spelled out.
+    let program = if cfg!(windows) && !on_path("pnpm.exe") {
+        "pnpm.cmd"
+    } else {
+        "pnpm"
+    };
+    let mut command = Command::new(program);
     command.current_dir(dir);
     command
+}
+
+fn on_path(file: &str) -> bool {
+    std::env::var_os("PATH")
+        .is_some_and(|path| std::env::split_paths(&path).any(|dir| dir.join(file).is_file()))
 }
 
 fn run_command(command: &mut Command) -> anyhow::Result<()> {

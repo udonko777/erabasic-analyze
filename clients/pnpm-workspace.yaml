@@ -1,2 +1,7 @@
 packages:
   - vscode
+allowBuilds:
+  '@vscode/vsce-sign': true
+permissions:
+  tsdown:
+    skills: false
