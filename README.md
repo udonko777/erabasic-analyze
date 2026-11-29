@@ -84,6 +84,12 @@ cargo xtask dist --target win32-x64   # 他プラットフォーム向け（Rust
 依存ライブラリのライセンス文も同梱するため、[cargo-about](https://github.com/EmbarkStudios/cargo-about) が必要です（`cargo install --locked cargo-about --features cli`）。
 インストールは `code --install-extension <vsix>` か、拡張機能ビューの「VSIX からのインストール」で。
 
+## 謝辞
+
+字句解析・構文解析の挙動は、[Emuera](https://evilmask.gitlab.io/emuera.em.doc/) のソースコードをリファレンス実装として参照しています。
+
 ## LICENSE
 
 MIT or Apache-2.0
+
+See [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) for the projects this repository incorporates.
