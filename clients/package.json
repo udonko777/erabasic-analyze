@@ -1,7 +1,7 @@
 {
   "name": "erabasic-analyze-clients",
   "private": true,
-  "packageManager": "pnpm@10.33.0",
+  "packageManager": "pnpm@12.23.0",
   "scripts": {
     "build": "pnpm -r build",
     "check": "pnpm -r check"
