@@ -1,0 +1,9 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/lexer/no_trailing_newline.erb
+---
+File [0..10]
+
+--- uncovered ---
+assignment_statement "aa = 1 + 2" [0..10]

@@ -1,0 +1,7 @@
+# cargo-about: license texts of the crates statically linked into erabasic-ls.
+# Listed in order of preference when a crate offers a choice (e.g. `MIT OR Apache-2.0`).
+# MIT-0: borrow-or-share. BSD-3-Clause: encoding_rs (its data tables).
+accepted = ["MIT", "Apache-2.0", "Unicode-3.0", "MIT-0", "BSD-3-Clause"]
+# Only what ships in the binary.
+ignore-build-dependencies = true
+ignore-dev-dependencies = true

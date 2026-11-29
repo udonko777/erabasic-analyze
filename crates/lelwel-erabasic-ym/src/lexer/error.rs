@@ -37,6 +37,10 @@ pub enum LexerError {
     UnterminatedSkip,
     /// A `[SKIPEND]` without the opening `[SKIPSTART]` (a warning in Emuera).
     UnexpectedSkipEnd,
+    /// Characters after a conditional directive's `]` (a warning in Emuera).
+    CharacterAfterConditionalDirective,
+    /// A conditional directive without the closing `]` (a warning in Emuera).
+    UnterminatedConditionalDirective,
     // TODO: add more errors if required
 }
 
@@ -94,6 +98,14 @@ impl LexerError {
             Self::UnexpectedSkipEnd => (
                 Diagnostic::warning(),
                 "`[SKIPEND]` without a matching `[SKIPSTART]` is ignored",
+            ),
+            Self::CharacterAfterConditionalDirective => (
+                Diagnostic::warning(),
+                "characters after a conditional directive are ignored",
+            ),
+            Self::UnterminatedConditionalDirective => (
+                Diagnostic::warning(),
+                "missing closing `]` of a conditional directive",
             ),
         };
         diagnostic

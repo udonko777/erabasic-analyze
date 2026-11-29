@@ -1,0 +1,366 @@
+import * as fs from "fs";
+import * as iconv from "iconv-lite";
+import { cpus } from "os";
+import { join } from "path";
+import * as vscode from "vscode";
+
+import { Disposable, EventEmitter, Position, Range, SymbolKind, Uri } from "vscode";
+import type { Event, ExtensionContext, WorkspaceFolder } from "vscode";
+import { Worker } from "worker_threads";
+// Type-only: importing the worker module for real would run its top-level code.
+import type { WorkerResponse } from "./declarationWorker";
+import { EraBasicOption } from "./options";
+
+export class Declaration {
+    constructor(
+        public name: string,
+        public kind: SymbolKind,
+        public container: Declaration | undefined,
+        public nameRange: Range,
+        public bodyRange: Range,
+        public docmentation: string) {
+    }
+
+    get isGlobal(): boolean {
+        return this.container === undefined;
+    }
+
+    public visible(position: Position): boolean {
+        return this.container === undefined || this.container.bodyRange.contains(position);
+    }
+}
+
+function* iterlines(input: string): IterableIterator<[number, string]> {
+    const lines = input.split(/\r?\n/);
+    loop: for (let i = 0; i < lines.length; i++) {
+        const text = lines[i];
+        if (/^\s*(?:$|;(?![!#;];))/.test(text)) {
+            continue;
+        }
+        if (/^\s*(?:;[!#];\s*)?\[SKIPSTART\]/.test(text)) {
+            for (i++; i < lines.length; i++) {
+                if (/^\s*(?:;[!#];\s*)?\[SKIPEND\]/.test(lines[i])) {
+                    continue loop;
+                }
+            }
+            break;
+        }
+        yield [i, text];
+    }
+}
+
+export function readDeclarations(input: string): Declaration[] {
+    const symbols: Declaration[] = [];
+    let funcStart: Declaration | undefined;
+    let funcEndLine: number | undefined;
+    let funcEndChar: number | undefined;
+    let docComment: string = "";
+    for (const [line, text] of iterlines(input)) {
+
+        const commentMatch = /^\s*;{3}(@\S+)?(.*)/.exec(text);
+        if (commentMatch !== null) {
+            if (commentMatch[1]) {
+                docComment = docComment.concat("\n\n*", commentMatch[1], "* -", commentMatch[2]);
+                continue;
+            }
+
+            docComment = docComment.concat("\n", commentMatch[2]);
+            continue;
+        }
+
+        {
+            const match = /^\s*@([^\s\x21-\x2f\x3a-\x40\x5b-\x5e\x7b-\x7e]+)/.exec(text);
+            if (match !== null) {
+                if (funcStart !== undefined && funcEndLine !== undefined && funcEndChar !== undefined) {
+                    funcStart.bodyRange = funcStart.bodyRange.with({ end: new Position(funcEndLine, funcEndChar) });
+                }
+                funcStart = new Declaration(
+                    match[1],
+                    SymbolKind.Function,
+                    undefined,
+                    new Range(line, match[0].length - match[1].length, line, match[0].length),
+                    new Range(line, 0, line, text.length),
+                    docComment,
+                );
+                symbols.push(funcStart);
+                docComment = "";
+                continue;
+            }
+            funcEndLine = line;
+            funcEndChar = text.length;
+        }
+        {
+            const match = /^\s*#(DIMS?(?:\s+[A-Z]+)*|DEFINE)\s+([^\s\x21-\x2f\x3a-\x40\x5b-\x5e\x7b-\x7e]+)/.exec(text);
+            if (match !== null) {
+                symbols.push(new Declaration(
+                    match[2],
+                    match[1].startsWith("DIM") ? SymbolKind.Variable : SymbolKind.Constant,
+                    funcStart,
+                    new Range(line, match[0].length - match[2].length, line, match[0].length),
+                    new Range(line, 0, line, text.length),
+                    docComment,
+                ));
+                docComment = "";
+                continue;
+            }
+        }
+
+        docComment = "";
+    }
+    if (funcStart !== undefined && funcEndLine !== undefined && funcEndChar !== undefined) {
+        funcStart.bodyRange = funcStart.bodyRange.with({ end: new Position(funcEndLine, funcEndChar) });
+    }
+    return symbols;
+}
+
+class BuiltinDeclarationFiles {
+    private files: Uri[];
+
+    constructor(context: ExtensionContext) {
+        // 他の拡張でも管理下のファイルを直接開くケースがまま見られるため良しとする
+        this.files = [
+            Uri.joinPath(context.extensionUri, "emuera", "exmeth.erb"),
+            Uri.joinPath(context.extensionUri, "emuera", "exvar.erh"),
+        ];
+    }
+
+    public has(path: string): boolean {
+        return this.files.find((uri) => uri.fsPath === path) !== undefined;
+    }
+
+    public uris(): Uri[] {
+        return this.files;
+    }
+}
+
+export class WorkspaceEncoding {
+    private encoding: string[][] = [];
+
+    public get encodings(): string[][] {
+        return this.encoding;
+    }
+
+    constructor() {
+        this.reset();
+    }
+
+    public detect(path: string, data: Buffer): string {
+        if (data[0] === 0xef && data[1] === 0xbb && data[2] === 0xbf) {
+            return "utf8";
+        }
+        if (data[0] === 0xff && data[1] === 0xfe) {
+            return "utf16le";
+        }
+        if (data[0] === 0xfe && data[1] === 0xff) {
+            return "utf16be";
+        }
+        // Files outside every workspace folder (e.g. the bundled emuera/ declarations) fall back to UTF-8.
+        return this.encoding.find((v) => path.startsWith(v[0]))?.[1] ?? "utf8";
+    }
+
+    public reset() {
+        this.encoding = [];
+        for (const folder of vscode.workspace.workspaceFolders ?? []) {
+            this.encoding.push([folder.uri.fsPath, this.getConfiguration(folder.uri)]);
+        }
+    }
+
+    private getConfiguration(uri: Uri): string {
+        const encoding: string = vscode.workspace.getConfiguration("files", uri).get("encoding", "utf8");
+        if (encoding === "utf8bom") {
+            return "utf8";  // iconv-lite はデコード時にデフォルトで bom を削除するためこれで問題ない
+        }
+        return encoding;
+    }
+}
+
+export class DeclarationChangeEvent {
+    constructor(public uri: Uri, public decls: Declaration[]) {
+    }
+}
+
+export class DeclarationDeleteEvent {
+    constructor(public uri: Uri) {
+    }
+}
+
+export class DeclarationProvider implements Disposable {
+    private fullscan: boolean = true;
+
+    private dirty: Map<string, Uri> = new Map();
+
+    private syncing: Promise<void> | undefined;
+
+    private builtin: BuiltinDeclarationFiles;
+    private encoding: WorkspaceEncoding;
+
+    private disposable: Disposable;
+
+    private onDidChangeEmitter: EventEmitter<DeclarationChangeEvent> = new EventEmitter();
+    private onDidDeleteEmitter: EventEmitter<DeclarationDeleteEvent> = new EventEmitter();
+    private onDidResetEmitter: EventEmitter<void> = new EventEmitter();
+
+    private options: EraBasicOption;
+
+    constructor(context: ExtensionContext) {
+        this.builtin = new BuiltinDeclarationFiles(context);
+        this.encoding = new WorkspaceEncoding();
+        this.options = new EraBasicOption();
+
+        const subscriptions: Disposable[] = [];
+
+        const watcher = vscode.workspace.createFileSystemWatcher("**/*.[Ee][Rr][BbHh]");
+        watcher.onDidCreate(this.onDidChangeFile, this);
+        watcher.onDidChange(this.onDidChangeFile, this);
+        watcher.onDidDelete(this.onDidDeleteFile, this);
+        subscriptions.push(watcher);
+
+        vscode.workspace.onDidChangeConfiguration(this.onDidChangeWorkspace, this, subscriptions);
+        vscode.workspace.onDidChangeWorkspaceFolders(this.onDidChangeWorkspace, this, subscriptions);
+
+        this.disposable = Disposable.from(...subscriptions);
+    }
+
+    get onDidChange(): Event<DeclarationChangeEvent> {
+        return this.onDidChangeEmitter.event;
+    }
+
+    get onDidDelete(): Event<DeclarationDeleteEvent> {
+        return this.onDidDeleteEmitter.event;
+    }
+
+    get onDidReset(): Event<void> {
+        return this.onDidResetEmitter.event;
+    }
+
+    public reachable(ws: WorkspaceFolder, path: string): boolean {
+        return path.startsWith(ws.uri.fsPath) || this.builtin.has(path);
+    }
+
+    public isBuiltin(path: string): boolean {
+        return this.builtin.has(path);
+    }
+
+    public sync(): Promise<void> {
+        if (this.syncing === undefined) {
+            this.syncing = this.flush().then(() => {
+                this.syncing = undefined;
+            });
+        }
+        return this.syncing;
+    }
+
+    public dispose() {
+        this.disposable.dispose();
+    }
+
+    private onDidChangeFile(uri: Uri) {
+        this.dirty.set(uri.fsPath, uri);
+    }
+
+    private onDidDeleteFile(uri: Uri) {
+        this.dirty.delete(uri.fsPath);
+        this.onDidDeleteEmitter.fire(new DeclarationDeleteEvent(uri));
+    }
+
+    private onDidChangeWorkspace() {
+        this.fullscan = true;
+        this.dirty.clear();
+        this.encoding.reset();
+        this.onDidResetEmitter.fire();
+    }
+
+    private async flush(): Promise<void> {
+        if (this.fullscan) {
+            this.fullscan = false;
+            for (const uri of this.builtin.uris()) {
+                this.dirty.set(uri.fsPath, uri);
+            }
+            for (const uri of await vscode.workspace.findFiles("**/*.[Ee][Rr][BbHh]")) {
+                this.dirty.set(uri.fsPath, uri);
+            }
+        }
+        if (this.dirty.size === 0) {
+            return;
+        }
+
+        if (this.options.completionWorkspaceByMultiProcess) {
+
+            const targ = [...this.dirty];
+            const cps = cpus();
+            const bundle = Math.ceil(targ.length / cps.length);
+            const sliced = cps.map((cpu, i) => targ.slice(i * bundle, (i + 1) * bundle).map(([a, b]) => [a, b.fsPath]));
+            const workers = sliced.map(arr => {
+                const path = join(__dirname, "declarationWorker.cjs");
+                return new Worker(path, { workerData: { dirty: arr, encodings: this.encoding.encodings } });
+            })
+
+            const ress: WorkerResponse[][] = await Promise.all(workers.map((w, i) => {
+                return new Promise<WorkerResponse[]>((resolve, reject) => {
+                    w.on("message", (res: WorkerResponse[]) => {
+                        resolve(res);
+                    });
+                    w.on("error", (err) => {
+                        console.log(`${i}:${err}`);
+                        reject(err);
+                    });
+                    w.on("exit", (n) => {
+                        console.log(`${i}: quit ${n}`);
+                    });
+                })
+            }));
+
+            for (const rec of ress.flatMap(array => array)) {
+                if (rec.declarations === undefined) {
+                    this.dirty.delete(rec.path);
+                    this.onDidDeleteEmitter.fire(new DeclarationDeleteEvent(Uri.file(rec.fspath)));
+                    continue;
+                }
+                if (this.dirty.delete(rec.path)) {
+                    const decls: Map<string, Declaration> = new Map();
+                    for (const decl of rec.declarations) {
+                        decls.set(decl.name, new Declaration(
+                            decl.name,
+                            decl.kind,
+                            decl.container === null ? undefined : decls.get(decl.container),
+                            new Range(decl.nameRange.start.line, decl.nameRange.start.character, decl.nameRange.end.line, decl.nameRange.end.character),
+                            new Range(decl.bodyRange.start.line, decl.bodyRange.start.character, decl.bodyRange.end.line, decl.bodyRange.end.character),
+                            decl.docmentation,
+                        ));
+                    }
+
+                    this.onDidChangeEmitter.fire(new DeclarationChangeEvent(Uri.file(rec.fspath), [...decls.values()]));
+                }
+            }
+
+            return;
+        }
+
+
+        await Promise.all([...this.dirty].map(async ([path, uri]) => {
+            const input = await new Promise<string | undefined>((resolve, reject) => {
+                fs.readFile(path, (err, data) => {
+                    if (err) {
+                        if (typeof err === "object" && err.code === "ENOENT") {
+                            resolve(undefined);
+                        } else {
+                            reject(err);
+                        }
+                    } else {
+                        resolve(iconv.decode(data, this.encoding.detect(path, data)));
+                    }
+                });
+            });
+            if (input === undefined) {
+                this.dirty.delete(path);
+                this.onDidDeleteEmitter.fire(new DeclarationDeleteEvent(uri));
+                return;
+            }
+            if (this.dirty.delete(path)) {
+                this.onDidChangeEmitter.fire(new DeclarationChangeEvent(uri, readDeclarations(input)));
+                return;
+            }
+        }));
+
+    }
+}

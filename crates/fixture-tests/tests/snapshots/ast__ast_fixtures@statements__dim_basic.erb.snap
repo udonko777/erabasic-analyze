@@ -1,0 +1,15 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/statements/dim_basic.erb
+---
+File [0..31]
+├─ DimDeclaration Some("aaa") [0..21]
+│  ├─ Binary Some("+") [11..20]
+│  │  ├─ NumericLiteral "4" [11..12]
+│  │  └─ Binary Some("*") [15..20]
+│  │     ├─ NumericLiteral "3" [15..16]
+│  │     └─ NumericLiteral "2" [19..20]
+│  └─ LineTermination [20..21]
+└─ DimDeclaration Some("bbb") [21..31]
+   └─ LineTermination [30..31]

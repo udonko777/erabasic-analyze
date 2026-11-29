@@ -1,0 +1,14 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/lexer/form.erb
+---
+File [0..152]
+├─ LineTermination [0..94]
+├─ LineTermination [108..109]
+├─ LineTermination [109..110]
+└─ LineTermination [152..152]
+
+--- uncovered ---
+command_form "PRINTFORML +++" [94..108]
+command_form "PRINTFORML {ARRAY:VALUE} is %STRING_VALUE%" [110..152]

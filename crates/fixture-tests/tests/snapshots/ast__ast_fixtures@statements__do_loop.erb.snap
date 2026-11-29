@@ -1,0 +1,14 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/statements/do_loop.erb
+---
+File [0..104]
+└─ Function Some("TEST_DO_LOOP") [0..104]
+   └─ FunctionBody [14..104]
+
+--- uncovered ---
+line_termination "\n" [13..14]
+pre_processor "#DIM num = 0\n" [14..27]
+control_structure "DO\n…" [31..92]
+line_termination "; expect 012" [92..104]

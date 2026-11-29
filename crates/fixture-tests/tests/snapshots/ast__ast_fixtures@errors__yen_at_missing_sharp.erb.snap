@@ -1,0 +1,9 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/errors/yen_at_missing_sharp.erb
+---
+File [0..22]
+
+--- uncovered ---
+command_others "PRINTS \\@ X ? only \\@\n" [0..22]

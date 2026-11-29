@@ -1,8 +1,8 @@
-mod ast_tree;
-
 use erabasic_analyze::Diagnostic;
 use lelwel_erabasic_ym::lexer::Token;
 use lelwel_erabasic_ym::parser::*;
+
+use std::io::{self, BufWriter, IsTerminal as _, Read as _, Write};
 
 use clap::Parser as _;
 use codespan_reporting::files::SimpleFile;
@@ -21,7 +21,7 @@ enum TreeKind {
 /// Parses an erabasic script and prints its concrete syntax tree or typed AST.
 #[derive(clap::Parser)]
 struct Cli {
-    /// Path to the erabasic source file
+    /// Path to the erabasic source file, or `-` to read from standard input
     path: String,
 
     /// Which tree to print
@@ -33,32 +33,46 @@ struct Cli {
     hide_skip: bool,
 }
 
-fn print_cst(cst: &Cst<'_>, hide_skip: bool) {
+fn write_cst(out: &mut impl Write, cst: &Cst<'_>, hide_skip: bool) -> io::Result<()> {
     const DEPTH: &str = "    ";
-    fn rec(cst: &Cst<'_>, node_ref: NodeRef, indent: usize, hide_skip: bool) {
+    fn rec(
+        out: &mut impl Write,
+        cst: &Cst<'_>,
+        node_ref: NodeRef,
+        indent: usize,
+        hide_skip: bool,
+    ) -> io::Result<()> {
         match cst.get(node_ref) {
             Node::Rule(rule, _) => {
                 let span = cst.span(node_ref);
-                println!("{}{rule:?} [{span:?}]", DEPTH.repeat(indent));
+                writeln!(out, "{}{rule:?} [{span:?}]", DEPTH.repeat(indent))?;
                 for child_node_ref in cst.children(node_ref) {
-                    rec(cst, child_node_ref, indent + 1, hide_skip);
+                    rec(out, cst, child_node_ref, indent + 1, hide_skip)?;
                 }
             }
             Node::Token(token, _) => {
                 if hide_skip && token == Token::Whitespace {
-                    return;
+                    return Ok(());
                 }
                 let span = cst.span(node_ref);
                 let text = &cst.source()[span.clone()];
-                println!("{}{token:?} {text:?} [{span:?}]", DEPTH.repeat(indent));
+                writeln!(out, "{}{token:?} {text:?} [{span:?}]", DEPTH.repeat(indent))?;
             }
         }
+        Ok(())
     }
-    rec(cst, NodeRef::ROOT, 0, hide_skip);
+    rec(out, cst, NodeRef::ROOT, 0, hide_skip)
 }
 
 fn report_diagnostics(path: &str, source: &str, diags: &[Diagnostic]) {
-    let writer = StandardStream::stderr(ColorChoice::Auto);
+    // `ColorChoice::Auto` only looks at environment variables such as `TERM`/`NO_COLOR`,
+    // so also check that stderr is actually a terminal before emitting color codes.
+    let color = if std::io::stderr().is_terminal() {
+        ColorChoice::Auto
+    } else {
+        ColorChoice::Never
+    };
+    let writer = StandardStream::stderr(color);
     let config = Config::default();
     let file = SimpleFile::new(path, source);
     for diag in diags {
@@ -69,20 +83,34 @@ fn report_diagnostics(path: &str, source: &str, diags: &[Diagnostic]) {
 fn main() -> std::io::Result<()> {
     let cli = Cli::parse();
 
-    let source = erabasic_analyze::load(&cli.path)?;
+    let (name, source) = if cli.path == "-" {
+        let mut bytes = Vec::new();
+        std::io::stdin().read_to_end(&mut bytes)?;
+        ("<stdin>", erabasic_analyze::decode(bytes))
+    } else {
+        (cli.path.as_str(), erabasic_analyze::load(&cli.path)?)
+    };
     if source.had_errors {
         eprintln!(
-            "warning: {}: malformed {:?} sequences were replaced with U+FFFD",
-            cli.path, source.encoding
+            "warning: {name}: malformed {:?} sequences were replaced with U+FFFD",
+            source.encoding
         );
     }
     let mut diags = vec![];
     let cst = erabasic_analyze::parse(&source, &mut diags);
-    match cli.tree {
-        TreeKind::Cst => print_cst(&cst, cli.hide_skip),
-        TreeKind::Ast => ast_tree::print(&cst),
+    let mut out = BufWriter::new(io::stdout().lock());
+    let written = match cli.tree {
+        TreeKind::Cst => write_cst(&mut out, &cst, cli.hide_skip),
+        TreeKind::Ast => write!(out, "{}", ast::debug::render(&cst)),
     }
-    report_diagnostics(&cli.path, &source.text, &diags);
+    .and_then(|()| out.flush());
+    match written {
+        // The reader went away (e.g. `cargo dump file | head`): stop writing the tree
+        // quietly, like other Unix tools do. Diagnostics still go to stderr.
+        Err(e) if e.kind() == io::ErrorKind::BrokenPipe => {}
+        other => other?,
+    }
+    report_diagnostics(name, &source.text, &diags);
 
     Ok(())
 }

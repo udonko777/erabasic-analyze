@@ -1,0 +1,16 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/preprocessor/meta_debug.erb
+---
+File [0..99]
+├─ LineTermination [10..11]
+├─ LineTermination [35..36]
+├─ LineTermination [47..48]
+├─ LineTermination [73..74]
+└─ LineTermination [98..99]
+
+--- uncovered ---
+command_unquoted_string "PRINTL debug\n" [15..28]
+command_unquoted_string "PRINTL release\n" [52..67]
+command_unquoted_string "PRINTL debug\n" [78..91]

@@ -10,7 +10,19 @@ pub(in crate::lexer) struct TokenSink {
 }
 
 impl TokenSink {
+    /// Pushes `token` covering `span`, which must start right where the
+    /// previous token ended so the spans cover the source without gaps or
+    /// overlaps.
     pub(in crate::lexer) fn push(&mut self, token: Token, span: Range<usize>) {
+        debug_assert!(
+            span.start <= span.end,
+            "inverted span {span:?} for {token:?}"
+        );
+        debug_assert_eq!(
+            span.start,
+            self.end(),
+            "gap or overlap before {token:?} {span:?}",
+        );
         self.tokens.push(token);
         self.spans.push(span);
     }
@@ -41,6 +53,11 @@ impl TokenSink {
         if text.len() > run_start {
             self.push(Token::Whitespace, start + run_start..start + text.len());
         }
+    }
+
+    /// The end offset of the most recently pushed token, or 0 if none.
+    pub(in crate::lexer) fn end(&self) -> usize {
+        self.spans.last().map_or(0, |span| span.end)
     }
 
     /// The most recently pushed token, if any.

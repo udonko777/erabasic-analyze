@@ -14,7 +14,8 @@ use crate::lexer::cursor::Cursor;
 /// expression regardless of the type, so they are lexed as usual.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum AssignHead {
-    /// At the beginning of a line (only inline whitespace has been seen).
+    /// At the beginning of a statement (only inline whitespace and `;!;` /
+    /// `;#;` have been seen).
     LineStart,
     /// Right after the variable name or an index term; expects `:` or an
     /// assignment operator.
@@ -39,14 +40,17 @@ impl AssignHead {
 
     /// Returns the state after `token`.
     ///
-    /// `Whitespace` and the line continuation tokens never change the state
-    /// and `LineTerminator` always resets it to [`AssignHead::LineStart`]. An `=` / `==` seen in
-    /// [`AssignHead::AfterTerm`] is where the caller defers the rest of the
-    /// line; the state after it is [`AssignHead::NotAssign`].
+    /// `Whitespace` and the line continuation tokens never change the state,
+    /// `LineTerminator` always resets it to [`AssignHead::LineStart`], and a
+    /// lexer error (`Error`) always makes it [`AssignHead::NotAssign`]. An
+    /// `=` / `==` seen in [`AssignHead::AfterTerm`] is where the caller defers
+    /// the rest of the line; the state after it is [`AssignHead::NotAssign`].
     pub(super) fn next(self, token: &Token) -> Self {
         use AssignHead::*;
         match token {
             Token::LineTerminator => return LineStart,
+            // only a lexer error produces `Token::Error`
+            Token::Error => return NotAssign,
             Token::Whitespace
             | Token::ContinuationOpen
             | Token::ContinuationBreak
@@ -55,6 +59,8 @@ impl AssignHead {
         }
         match self {
             LineStart => match token {
+                // `;!;` / `;#;` prefix the statement that follows them
+                Token::NotCommentMarker | Token::DebugCommentMarker => LineStart,
                 Token::Identifier => AfterTerm,
                 _ => NotAssign,
             },

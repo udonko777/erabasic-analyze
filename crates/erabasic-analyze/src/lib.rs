@@ -10,7 +10,7 @@
 use std::io;
 use std::path::Path;
 
-use lelwel_erabasic_ym::model::diagnostic;
+pub use lelwel_erabasic_ym::model::diagnostic::{self, Severity};
 use lelwel_erabasic_ym::parser::{Cst, Parser};
 
 pub use encoding_resolve::{Decoded, SourceEncoding, decode};
@@ -24,5 +24,13 @@ pub fn load(path: impl AsRef<Path>) -> io::Result<Decoded> {
 
 /// Parses `source`, appending any syntax errors to `diags`.
 pub fn parse<'a>(source: &'a Decoded, diags: &mut Vec<Diagnostic>) -> Cst<'a> {
-    Parser::new(&source.text, diags).parse(diags)
+    parse_text(&source.text, diags)
+}
+
+/// Parses already-decoded `text`, appending any syntax errors to `diags`.
+///
+/// For callers that receive text instead of bytes, such as the language
+/// server, which gets document contents from the editor.
+pub fn parse_text<'a>(text: &'a str, diags: &mut Vec<Diagnostic>) -> Cst<'a> {
+    Parser::new(text, diags).parse(diags)
 }

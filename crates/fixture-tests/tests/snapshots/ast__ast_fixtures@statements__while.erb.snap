@@ -1,0 +1,14 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/statements/while.erb
+---
+File [0..104]
+└─ Function Some("TEST_WHILE") [0..104]
+   └─ FunctionBody [12..104]
+
+--- uncovered ---
+line_termination "\n" [11..12]
+pre_processor "#DIM num = 1\n" [12..25]
+control_structure "WHILE num + 1\n…" [29..93]
+line_termination "; expect 10" [93..104]

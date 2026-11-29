@@ -1,0 +1,25 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/literals/numeric_literals.erb
+---
+File [0..220]
+
+--- uncovered ---
+assignment_statement "aa += 42\n" [0..9]
+assignment_statement "aa += 0xFF\n" [9..20]
+assignment_statement "aa += 0b1010\n" [20..33]
+assignment_statement "aa += 1p5\n" [33..43]
+assignment_statement "aa += 8p-3\n" [43..54]
+assignment_statement "aa += 1P+3\n" [54..65]
+assignment_statement "aa += 13e3\n" [65..76]
+assignment_statement "aa += 1e-3\n" [76..87]
+assignment_statement "aa += 1E+3\n" [87..98]
+command_others "TIMES aa, 1.50\n" [98..113]
+command_others "TIMES aa, 1.\n" [113..126]
+command_others "TIMES aa, .5\n" [126..139]
+command_others "TIMES aa, 1.5e3\n" [139..155]
+command_others "TIMES aa, 1.5E-3\n" [155..172]
+command_others "TIMES aa, 1.5e+3\n" [172..189]
+command_others "TIMES aa, 1.e3\n" [189..204]
+command_others "TIMES aa, .5e-3\n" [204..220]

@@ -1,0 +1,14 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/errors/wrong_block.erb
+---
+File [0..106]
+└─ Function Some("TEST_DO_LOOP") [0..106]
+   └─ FunctionBody [14..106]
+
+--- uncovered ---
+line_termination "\n" [13..14]
+pre_processor "#DIM num = 0\n" [14..27]
+line_termination "; forget linebreak\n" [31..50]
+control_structure "DO PRINTFORM {num}\n…" [54..106]

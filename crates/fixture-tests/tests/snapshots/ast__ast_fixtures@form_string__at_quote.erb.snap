@@ -1,0 +1,17 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/form_string/at_quote.erb
+---
+File [0..196]
+
+--- uncovered ---
+command_others "PRINTS @\"\"\n" [0..11]
+command_others "PRINTS @\"abc\"\n" [11..25]
+command_others "PRINTS @\"a\\\"b\\%c\\\\\"\n" [25..45]
+command_others "PRINTS @\"{X}, (#;) end\"\n" [45..69]
+command_others "PRINTS @\"%\"in\" + @\"ner%X%\"%tail\"\n" [69..102]
+command_others "PRINTS @\"%(A % B)%\"\n" [102..122]
+command_others "PRINTS @\"x***y+++z\"\n" [122..142]
+command_others "PRINTS STR:0 + @\"%STR:0%！\" + \"x\"\n" [142..177]
+command_others "SPLIT @\"a\", @\"{1}\"\n" [177..196]

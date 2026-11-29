@@ -18,30 +18,26 @@ pub use token::Token;
 pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, Vec<Span>) {
     let mut out = TokenSink::default();
     for line in logical_line::split(source, diags) {
+        let extras = LineExtras {
+            at_end_of_input: line.terminator.is_none(),
+        };
         match &line.kind {
-            LineKind::Skip { head } => {
+            LineKind::Directive { head, token } => {
                 // only whitespace and `;!;` / `;#;`, never the end of input
                 lex_line(source, head.clone(), LineExtras::default(), &mut out, diags);
-                out.push(Token::SkipRegion, line.body);
-                if let Some(terminator) = line.terminator {
-                    out.push(Token::LineTerminator, terminator);
-                }
-                continue;
+                out.push(*token, line.body);
             }
-            LineKind::Plain => {}
-            LineKind::Stray(brace) => push_brace_line(&mut out, source, brace, Token::Error),
-            LineKind::Block { open, .. } => {
+            LineKind::Plain => lex_line(source, line.body, extras, &mut out, diags),
+            LineKind::Stray(brace) => {
+                push_brace_line(&mut out, source, brace, Token::Error);
+                lex_line(source, line.body, extras, &mut out, diags);
+            }
+            LineKind::Block { open, close } => {
                 push_brace_line(&mut out, source, open, Token::ContinuationOpen);
+                // a block body ends before its `}` line, never at the end of input
+                lex_line(source, line.body, LineExtras::default(), &mut out, diags);
+                push_brace_line(&mut out, source, close, Token::ContinuationClose);
             }
-        }
-        // a block body ends before its `}` line, never at the end of input
-        let is_block = matches!(line.kind, LineKind::Block { .. });
-        let extras = LineExtras {
-            at_end_of_input: !is_block && line.terminator.is_none(),
-        };
-        lex_line(source, line.body, extras, &mut out, diags);
-        if let LineKind::Block { close, .. } = &line.kind {
-            push_brace_line(&mut out, source, close, Token::ContinuationClose);
         }
         if let Some(terminator) = line.terminator {
             out.push(Token::LineTerminator, terminator);
@@ -58,6 +54,11 @@ pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, V
         out.push(Token::LineTerminator, end..end);
     }
 
+    debug_assert_eq!(
+        out.end(),
+        source.len(),
+        "tokens do not cover the whole source"
+    );
     out.into_parts()
 }
 

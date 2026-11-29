@@ -19,8 +19,7 @@ token HashSINGLE='#SINGLE' HashPRI='#PRI' HashLATER='#LATER' HashONLY='#ONLY'
       HashLOCALSSIZE='#LOCALSSIZE' HashDEFINE='#DEFINE';
 token SaveDataSpecifier='SAVEDATA' CharaDataSpecifier='CHARADATA' GlobalSpecifier='GLOBAL'
       DynamicSpecifier='DYNAMIC' StaticSpecifier='STATIC' ConstSpecifier='CONST' RefSpecifier='REF';
-token MetaIfDef='[IF' MetaIfDebug='[IF_DEBUG]' MetaIfNotDebug='[IF_NDEBUG]' MetaElseIf='[ELSEIF'
-      MetaElse='[ELSE]' MetaEndIf='[ENDIF]' RBrak=']';
+token RBrak=']';
 token SIf='SIF' If='IF' ElseIf='ELSEIF' Else='ELSE' EndIf='ENDIF' SelectCase='SELECTCASE'
       Case='CASE' CaseElse='CASEELSE' EndSelect='ENDSELECT' Is='IS' To='TO';
 token Repeat='REPEAT' Rend='REND' For='FOR' Next='NEXT' While='WHILE' Wend='WEND' Do='DO'
@@ -30,18 +29,24 @@ token Whitespace LineTerminator='<lineTerminator>';
 token ContinuationOpen='<{ line>' ContinuationBreak='<continued line break>'
       ContinuationClose='<} line>';
 token NotCommentMarker=';!;' DebugCommentMarker=';#;';
-token Comment='<comment>' SkipRegion='<[SKIPSTART] region>';
+token Comment='<comment>' SkipRegion='<[SKIPSTART] region>'
+      ConditionalDirective='<[IF] directive>';
 token SQuoteLiteralCommand='single quote literal command' SQuoteLiteral='single quote literal';
 token LBrak2='[[' RBrak2=']]';
 token FormCommand='form command' FormLeftBrace='<{>' FormRightBrace='<}>' FormPercentOpen='<%~>'
       FormPercentClose='<~%>' FormTripleSigil='form triple sigil';
 token CallFormCommand='callform command';
+token GotoCommand='goto command';
 
 // A `{` line, the line breaks up to the next `}` line, and the `}` line join
 // physical lines into one logical line (see `lexer/logical_line.rs`).
 // A `[SKIPSTART]` ... `[SKIPEND]` region is a single token, so it leaves an
 // empty line behind (see `lexer/logical_line/skip.rs`).
-skip Whitespace ContinuationOpen ContinuationBreak ContinuationClose SkipRegion;
+// An `[IF]` / `[ELSE]` / `[ENDIF]` ... line is skipped the same way, so the
+// lines of every branch are parsed as if there were no directives; a branch
+// may cut across a block (see `lexer/logical_line/conditional.rs`).
+skip Whitespace ContinuationOpen ContinuationBreak ContinuationClose SkipRegion
+     ConditionalDirective;
 
 start file;
 
@@ -54,7 +59,6 @@ definition^:
 
 pre_processor:
   pre_processor_attribute
-| pre_processor_block
 | pre_processor_special_comment
 ;
 
@@ -97,20 +101,6 @@ storage_specifier^:
 | 'REF'
 ;
 
-pre_processor_block:
-  meta_if_def block_body (meta_else_if block_body)* [MetaElse block_body] MetaEndIf
-;
-
-meta_if_def:
-  MetaIfDef Identifier ']'
-| MetaIfDebug
-| MetaIfNotDebug
-;
-
-meta_else_if: MetaElseIf Identifier ']';
-
-block_body^: (?t definition)*;
-
 pre_processor_special_comment:
   ';!;'
 | ';#;'
@@ -121,6 +111,7 @@ statement^:
 | command_allow_singlequote_literal
 | command_form
 | command_call_form
+| command_goto
 | return_statement
 | identifier_statement
 | labeled_statement
@@ -177,6 +168,10 @@ command_form: FormCommand form_text*;
 // the TRY variants). The name is FORM text ending at `(`, `[`, `,` or `;`.
 // TODO: the deprecated `CALLFORM name[subnames]` form
 command_call_form: CallFormCommand form_text* [call_form_arguments] line_termination;
+
+// `GOTO label` (also TRYGOTO, TRYCGOTO). The lexer reads the label as an
+// Identifier even if it is a keyword, e.g. `GOTO LOOP`.
+command_goto: GotoCommand [Identifier] line_termination;
 
 call_form_arguments^:
   '(' call_args ')'
@@ -262,7 +257,7 @@ block_select_case:
   [case_else_head structure_body] EndSelect line_termination
 ;
 
-case_head: Case case_clause (',' case_clause)* line_termination;
+case_head: Case case_clause (',' [case_clause])* line_termination;
 case_else_head: CaseElse line_termination;
 
 case_is_operator^:

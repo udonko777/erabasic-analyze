@@ -1,0 +1,10 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/lexer/blank_and_comment_lines.erb
+---
+File [0..10]
+├─ LineTermination [0..4]
+├─ LineTermination [4..5]
+├─ LineTermination [5..6]
+└─ LineTermination [6..10]

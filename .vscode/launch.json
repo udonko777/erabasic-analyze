@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Builds `erabasic-ls` and the extension, then opens `example/` in an
+      // Extension Development Host with the extension under development loaded.
+      "name": "Run VSCode Extension",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}/clients/vscode",
+        "${workspaceFolder}/example"
+      ],
+      "outFiles": ["${workspaceFolder}/clients/vscode/dist/**/*.cjs"],
+      "preLaunchTask": "build: erabasic-ls + extension"
+    }
+  ]
+}

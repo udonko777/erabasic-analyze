@@ -1,0 +1,14 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/form_string/form_layout.erb
+---
+File [0..103]
+├─ LineTermination [28..29]
+├─ LineTermination [53..54]
+└─ LineTermination [102..103]
+
+--- uncovered ---
+command_form "PRINTFORM ({HP,5}/{MAXHP,5})" [0..28]
+command_form "PRINTFORM %NAME,20,LEFT%" [29..53]
+command_form "PRINTFORML %\"label\", 36, LEFT%%MONEY, 13, RIGHT%" [54..102]

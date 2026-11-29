@@ -1,0 +1,15 @@
+[package]
+name = "fixture-tests"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dev-dependencies]
+lelwel-erabasic-ym = { path = "../lelwel-erabasic-ym" }
+ast = { path = "../ast" }
+codespan-reporting = { workspace = true }
+insta = { workspace = true }
+
+[lints]
+workspace = true

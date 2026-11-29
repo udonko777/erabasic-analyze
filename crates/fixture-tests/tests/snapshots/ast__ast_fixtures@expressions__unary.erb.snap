@@ -1,0 +1,12 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/expressions/unary.erb
+---
+File [0..42]
+
+--- uncovered ---
+assignment_statement "aa += !1\n" [0..9]
+assignment_statement "ab += ~1\n" [9..18]
+assignment_statement "ac += !~1\n" [18..28]
+assignment_statement "ad += ~!1 + 2\n" [28..42]

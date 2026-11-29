@@ -1,0 +1,12 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/errors/print_v_escape_at_eol.erb
+---
+File [0..16]
+└─ Function Some("F") [0..16]
+   └─ FunctionBody [3..16]
+
+--- uncovered ---
+line_termination "\n" [2..3]
+command_allow_singlequote_literal "PRINTV 'abc\\\n" [3..16]

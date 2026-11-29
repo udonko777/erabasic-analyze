@@ -65,7 +65,9 @@ fn check_rename_ref(lexer: &mut Lexer<'_, Token>) -> Result<(), LexerError> {
 #[logos(error = LexerError, extras = LineExtras)]
 pub enum Token {
     EOF,
-    #[regex( r"(PRINTSINGLE[KD]?|PRINTPLAIN|PRINTL?C[KD]?|PRINT[KD]?[LW]?|DATA|CUSTOMDRAWLINE|SETCOLORBYNAME|SETBGCOLORBYNAME|STRLENU?|ESCAPE|DEBUGPRINTL?)")]
+    /// A command whose argument is raw text (`PRINT` and friends); its
+    /// argument is lexed by `line::raw_string_line::lex_raw_string`.
+    /// Recognized only at the start of a statement (`line::command`).
     RawStringCommand,
     RawString,
     LabelTrailing,
@@ -220,32 +222,16 @@ pub enum Token {
     HashLOCALSSIZE,
     #[token("#DEFINE")]
     HashDEFINE,
-    #[token("SAVEDATA")]
+    /// The storage specifiers of `#DIM` (`SAVEDATA`, `GLOBAL`, ...).
+    /// Recognized only right after `#DIM` (`line::dim_line`); elsewhere their
+    /// names are plain identifiers, e.g. the variable `GLOBAL`.
     SaveDataSpecifier,
-    #[token("CHARADATA")]
     CharaDataSpecifier,
-    #[token("GLOBAL")]
     GlobalSpecifier,
-    #[token("DYNAMIC")]
     DynamicSpecifier,
-    #[token("STATIC")]
     StaticSpecifier,
-    #[token("CONST")]
     ConstSpecifier,
-    #[token("REF")]
     RefSpecifier,
-    #[token("[IF")]
-    MetaIfDef,
-    #[token("[IF_DEBUG]")]
-    MetaIfDebug,
-    #[token("[IF_NDEBUG]")]
-    MetaIfNotDebug,
-    #[token("[ELSEIF")]
-    MetaElseIf,
-    #[token("[ELSE]")]
-    MetaElse,
-    #[token("[ENDIF]")]
-    MetaEndIf,
     #[token("]")]
     RBrak,
     #[token("SIF")]
@@ -312,40 +298,35 @@ pub enum Token {
     /// the end of the `[SKIPEND]` line. Pushed by [`tokenize`](super::tokenize);
     /// see `logical_line::skip`.
     SkipRegion,
+    /// An `[IF]` / `[IF_DEBUG]` / `[IF_NDEBUG]` / `[ELSEIF]` / `[ELSE]` /
+    /// `[ENDIF]` directive, from its `[` to the end of the line. Pushed by
+    /// [`tokenize`](super::tokenize); see `logical_line::conditional`.
+    ConditionalDirective,
     Error,
     #[token("[[", check_rename_ref)]
     LBrak2,
     RBrak2,
     /// A PRINTV-family command; its arguments are lexed by
     /// `line::print_v_line::lex_print_v`.
-    #[regex(r"PRINTV[KD]?[LWN]?|PRINTSINGLEV[KD]?")]
+    /// Recognized only at the start of a statement (`line::command`).
     SQuoteLiteralCommand,
     /// `'…` in PRINTV arguments, up to the next `,` or the end of the line.
     SQuoteLiteral,
-    #[regex(
-        r"(?x)
-        PRINTSINGLEFORM(?:K|D)?|
-        PRINTFORM(?:L?C)(?:K|D)?|
-        PRINTFORM(?:K|D)?(?:L|W)?|
-        DATAFORM|
-        PRINTPLAINFORM|
-        DRAWLINEFORM|
-        REUSELASTLINE|
-        STRLENFORMU?|
-        ENCODETOUNI|
-        THROW|
-        DEBUGPRINTFORM|
-        DEBUGPRINTFORML|
-        PUTFORM
-    "
-    )]
+    /// A FORM command (`PRINTFORM` and friends); its argument is FORM text,
+    /// lexed by `line::form::lex_form_line`.
+    /// Recognized only at the start of a statement (`line::command`).
     FormCommand,
     /// A CALLFORM-family command (`CALLFORM`, `JUMPFORM`, `GOTOFORM` and
     /// their `TRY` variants). The function name is FORM text up to `(`, `[`,
     /// `,` or `;` (lexed by `line::form::lex_call_form_name`); the arguments
     /// after it are ordinary expressions.
-    #[regex(r"(?:TRY)?(?:CALL|JUMP|GOTO)FORM")]
+    /// Recognized only at the start of a statement (`line::command`).
     CallFormCommand,
+    /// A GOTO-family command (`GOTO`, `TRYGOTO`, `TRYCGOTO`). The word right
+    /// after it is the label name, lexed as an [`Token::Identifier`] even if
+    /// it is a keyword (`line::goto_line`).
+    /// Recognized only at the start of a statement (`line::command`).
+    GotoCommand,
     FormLeftBrace,
     FormRightBrace,
     FormPercentOpen,

@@ -14,7 +14,6 @@ ast = { path = "../ast" }
 erabasic-analyze = { path = "../erabasic-analyze" }
 codespan-reporting = { workspace = true }
 clap = { version = "4", features = ["derive"] }
-ptree = "0.5"
 
 [lints]
 workspace = true

@@ -28,11 +28,9 @@
 use std::iter;
 use std::ops::Range;
 
-#[cfg(doc)]
 use crate::lexer::Token;
 use crate::lexer::error::LexerError;
-use crate::lexer::logical_line::{LineKind, LogicalLine, PhysicalLine, report_junk};
-use crate::lexer::whitespace::is_inline_ws;
+use crate::lexer::logical_line::{LineKind, LogicalLine, PhysicalLine, line_head, report_junk};
 use crate::model::diagnostic::Diagnostic;
 
 /// The logical line of the SKIP region starting at `line`, or `None` if
@@ -61,8 +59,9 @@ pub(super) fn region(
     };
 
     Some(LogicalLine {
-        kind: LineKind::Skip {
+        kind: LineKind::Directive {
             head: line.text.start..start.span.start,
+            token: Token::SkipRegion,
         },
         body: start.span.start..last.text.end,
         terminator: last.terminator,
@@ -120,21 +119,11 @@ struct DirectiveAt {
 /// The directive after the leading whitespace and `;!;` / `;#;` markers of
 /// `line`, if any.
 fn directive_at(source: &str, line: &PhysicalLine) -> Option<DirectiveAt> {
-    let mut rest = &source[line.text.clone()];
-    loop {
-        rest = rest.trim_start_matches(is_inline_ws);
-        match rest
-            .strip_prefix(";!;")
-            .or_else(|| rest.strip_prefix(";#;"))
-        {
-            Some(after) => rest = after,
-            None => break,
-        }
-    }
+    let at = line_head(source, line);
+    let rest = &source[at..line.text.end];
     let directive = Directive::ALL
         .into_iter()
         .find(|d| rest.starts_with(d.text()))?;
-    let at = line.text.end - rest.len();
     Some(DirectiveAt {
         directive,
         span: at..at + directive.text().len(),

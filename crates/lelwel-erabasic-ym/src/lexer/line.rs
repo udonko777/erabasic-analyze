@@ -1,7 +1,10 @@
 //! Lexing the body of one logical line.
 
 mod assignment_line;
+mod command;
+mod dim_line;
 mod form;
+mod goto_line;
 mod macro_line;
 mod nested;
 mod print_v_line;
@@ -37,33 +40,50 @@ pub(super) fn lex_line(
     lexer.bump(body.start);
     let mut cur = Cursor::new(&mut lexer, out, diags);
     let mut head = AssignHead::LineStart;
-    while let Some(token) = cur.lex_next() {
-        // only a lexer error produces `Token::Error`
-        if token == Token::Error {
-            head = AssignHead::NotAssign;
-            continue;
-        }
-        let prev_head = head;
-        head = head.next(&token);
-
+    loop {
+        let next = if head == AssignHead::LineStart {
+            cur.lex_next_as(classify_statement_head)
+        } else {
+            cur.lex_next()
+        };
+        let Some(token) = next else { break };
         match token {
-            Token::Eq | Token::EqEq if prev_head.is_after_term() => {
+            Token::Eq | Token::EqEq if head.is_after_term() => {
                 lex_assign_rhs(&mut cur);
             }
-            Token::RawStringCommand => lex_raw_string(&mut cur),
-            Token::SQuoteLiteralCommand => lex_print_v(&mut cur),
-            Token::Dollar => lex_label(&mut cur),
-            Token::FormCommand => {
-                // a single leading whitespace (or a line break inside a
-                // continuation block) is a separator, not part of the text
-                cur.bump_separator();
-                form::lex_form_line(&mut cur);
-            }
-            Token::CallFormCommand => {
-                cur.bump_separator();
-                form::lex_call_form_name(&mut cur);
-            }
+            _ if head == AssignHead::LineStart => lex_statement_head(&mut cur, token),
             _ => nested::lex_nested(&mut cur, token),
         }
+        head = head.next(&token);
+    }
+    debug_assert_eq!(out.end(), body.end, "tokens do not cover the line body");
+}
+
+/// The kind of a token lexed at the start of a statement: an identifier
+/// naming a command that switches the lexer mode becomes that command
+/// (see [`command`]).
+fn classify_statement_head(token: Token, text: &str) -> Token {
+    match token {
+        Token::Identifier => command::command_token(text).unwrap_or(token),
+        _ => token,
+    }
+}
+
+/// Lexes the rest of the construct opened by `token`, the first token of a
+/// statement, right after `token` was pushed.
+///
+/// The command tokens only come from [`classify_statement_head`]; elsewhere
+/// their names are plain identifiers, so e.g. `ENCODETOUNI(S, 0)` inside an
+/// expression is a function call.
+fn lex_statement_head(cur: &mut Cursor<'_, '_>, token: Token) {
+    match token {
+        Token::RawStringCommand => lex_raw_string(cur),
+        Token::SQuoteLiteralCommand => lex_print_v(cur),
+        Token::Dollar => lex_label(cur),
+        Token::FormCommand => form::lex_form_line(cur),
+        Token::CallFormCommand => form::lex_call_form_name(cur),
+        Token::GotoCommand => goto_line::lex_goto_label(cur),
+        Token::HashDIM => dim_line::lex_dim_specifiers(cur),
+        _ => nested::lex_nested(cur, token),
     }
 }

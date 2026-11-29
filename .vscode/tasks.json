@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build: erabasic-ls + extension",
+      "type": "shell",
+      "command": "cargo build -p ide && pnpm -C clients build",
+      "group": "build",
+      "problemMatcher": ["$rustc"]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/errors/form_string_unclosed.erb
+---
+File [0..22]
+
+--- uncovered ---
+command_others "PRINTS @\"abc\n" [0..13]
+command_others "PRINTS 1\n" [13..22]

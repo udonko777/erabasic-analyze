@@ -1,0 +1,15 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/expressions/array.erb
+---
+File [0..133]
+└─ Function Some("test_array") [0..133]
+   └─ FunctionBody [12..133]
+
+--- uncovered ---
+line_termination "\n" [11..12]
+pre_processor "#DIM myArray = 1,2,3\n" [12..33]
+pre_processor "#DIM indexArray = 0,2,0\n" [33..57]
+pre_processor "#DIM ans = myArray:0 ; expect 1\n" [57..89]
+pre_processor "#DIM ans = myArray:(indexArray:1) ; expect 3" [89..133]

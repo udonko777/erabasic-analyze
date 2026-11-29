@@ -1,0 +1,13 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/expressions/increment.erb
+---
+File [0..98]
+
+--- uncovered ---
+control_structure "IF LOCAL:3++ == 0\n…" [0..24]
+control_structure "SIF (++LOCAL:1) % 4 == 0\n…" [24..62]
+assignment_statement "X:(i++) = 1\n" [62..74]
+assignment_statement "X ++\n" [74..79]
+control_structure "IF A | B & C\n…" [79..98]

@@ -1,0 +1,100 @@
+{
+  "name": "erabasic-analyze",
+  "displayName": "erabasic-analyze",
+  "description": "Language support for erabasic (.erb / .erh)",
+  "version": "0.1.0",
+  "publisher": "udonko777",
+  "private": true,
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/udonko777/erabasic-analyze"
+  },
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "main": "./dist/extension.cjs",
+  "activationEvents": [],
+  "contributes": {
+    "languages": [
+      {
+        "id": "erabasic",
+        "aliases": [
+          "erabasic",
+          "ERB"
+        ],
+        "extensions": [
+          ".erb",
+          ".erh",
+          ".erd"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "erabasic",
+        "scopeName": "source.erabasic",
+        "path": "./syntaxes/erabasic.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "erabasic",
+        "path": "./snippets/erabasic.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[erabasic]": {
+        "files.autoGuessEncoding": true
+      }
+    },
+    "configuration": {
+      "title": "erabasic-analyze",
+      "properties": {
+        "erabasic.server.path": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Path to the `erabasic-ls` executable. When empty, `erabasic-ls` is looked up on `PATH` (or, in an Extension Development Host, `target/debug/erabasic-ls` of this repository is used)."
+        },
+        "erabasic.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Traces the communication between VS Code and erabasic-ls (shown in the \"erabasic Language Server\" output channel)."
+        },
+        "erabasic.completionWorkspaceSymbols": {
+          "type": "boolean",
+          "default": false,
+          "description": "%configuration.completionWorkspaceSymbols.description%"
+        },
+        "erabasic.completionWorkspaceByMultiProcess": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%configuration.completionWorkspaceByMultiProcess.description%"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "watch": "tsdown --watch",
+    "check": "tsc -p ."
+  },
+  "dependencies": {
+    "iconv-lite": "^0.7.3",
+    "vscode-languageclient": "^11.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/vscode": "~1.91.0",
+    "@vscode/vsce": "^4.1.1",
+    "rollup-plugin-license": "^3.7.2",
+    "tsdown": "^0.23.7",
+    "typescript": "^7.0.2"
+  }
+}

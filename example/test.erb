@@ -1,14 +1,46 @@
-@valid_function_definition (ARG:0)
-  ; comment on function!
-  ; me too!
-  RETURN ARG:0 ; yes! me too!!
+@TEST_REPEAT
+#DIM taa = 5
+    REPEAT taa * 2
+        PRINTFORM {COUNT}
+    REND
+; expect 01234
 
-; this is comment!
+@TEST_FOR_NEXT
+    #DIM num = 1
+    #DIMS OTHER_VALUE
+    OTHER_VALUE '= "number"
+    FOR num,1,2*3,1
+        PRINTFORML {num} is  %OTHER_VALUE%
+    NEXT
+; expect 12345
 
-;!; PRINTL not_comment_line
+@TEST_WHILE
+#DIM num = 1
+    WHILE num + 1
+        PRINTFORM {num} ;comment
+        num -= 1
+    WEND
+; expect 10
 
-;#; PRINTL This line is executed only in debug mode.
+@TEST_DO_LOOP
+#DIM num = 0
+    DO
+	SELECTCASE num + 1
+            CASE 3
+                PRINTFORM {num
+        ENDSELECT
+        num += 1
+    LOOP num < 3
+; expect 012
 
-;!;[SKIPSTART]
-
-;!; [SKIPEND]
+@SYSTEM_TITLE 
+#DIM CONST ho = 1
+#DIM CONST fon = 0
+PRINTFORM %[[ho]]%
+CALL TEST_FOR_NEXT
+    IF 1
+    PRINTL hoge
+        IF 1
+        ENDIF
+    ENDIF
+QUIT

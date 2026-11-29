@@ -1,0 +1,15 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/errors/skip.erb
+---
+File [0..131]
+├─ LineTermination [9..10]
+├─ LineTermination [53..54]
+└─ Function Some("func") [54..131]
+   └─ FunctionBody [68..131]
+
+--- uncovered ---
+line_termination "\n" [59..60]
+command_unquoted_string "PRINTL\n…" [68..95]
+line_termination "\n" [130..131]

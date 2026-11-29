@@ -5,6 +5,7 @@
 //! grammar is still incomplete (unrecognized content surfaces as
 //! [`node::ErrorNode`]/[`file::Definition::Error`] instead of panicking).
 
+pub mod debug;
 mod expression;
 mod file;
 mod function;
@@ -22,6 +23,6 @@ pub use function::{
 };
 pub use node::{AstNode, ErrorNode};
 pub use pre_processor::{
-    DimDeclaration, EventModifierLine, PreProcessor, PreProcessorArguments, PreProcessorBlock,
-    PreProcessorKind, PreProcessorSpecialComment, StorageSpecifier,
+    DimDeclaration, EventModifierLine, PreProcessor, PreProcessorArguments, PreProcessorKind,
+    PreProcessorSpecialComment, StorageSpecifier,
 };
