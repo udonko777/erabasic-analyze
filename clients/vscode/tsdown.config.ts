@@ -2,14 +2,15 @@ import license from 'rollup-plugin-license';
 import { defineConfig } from 'tsdown';
 
 export default defineConfig({
-  entry: ['src/extension.ts'],
+  // The worker runs in its own thread, so it is loaded from a separate file (see legacy/declaration.ts).
+  entry: { extension: 'src/extension.ts', declarationWorker: 'src/legacy/declarationWorker.ts' },
   // VS Code loads extensions as CommonJS in a Node.js extension host.
   format: 'cjs',
   platform: 'node',
   deps: {
     // Provided by the extension host at runtime.
     neverBundle: ['vscode'],
-    // Bundle everything else (vscode-languageclient) so no node_modules ship.
+    // Bundle everything else (vscode-languageclient, iconv-lite) so no node_modules ship.
     alwaysBundle: [/.*/],
   },
   sourcemap: true,
@@ -31,7 +32,7 @@ export default defineConfig({
             const rule = '-'.repeat(80);
             const header = [
               '='.repeat(80),
-              'npm packages bundled into dist/extension.cjs',
+              'npm packages bundled into dist/*.cjs',
               '='.repeat(80),
             ].join('\n');
             const entries = dependencies.map((dep) =>

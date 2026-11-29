@@ -1,10 +1,14 @@
 # Allowlist: everything not re-included below stays out of the VSIX.
 # `cargo xtask dist` stages server/ and the license files before packaging.
 **
-!dist/extension.cjs
+# Entry points plus the chunks they share (iconv-lite).
+!dist/*.cjs
 !dist/THIRD-PARTY-LICENSES.txt
 !language-configuration.json
 !syntaxes/**
+!snippets/**
+!emuera/**
+!package.nls*.json
 !server/**
 !LICENSE-MIT.txt
 !LICENSE-APACHE.txt

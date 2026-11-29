@@ -3,10 +3,13 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { LanguageClient, TransportKind } from 'vscode-languageclient/node';
 import type { LanguageClientOptions, ServerOptions } from 'vscode-languageclient/node';
+import { activateLegacy } from './legacy';
 
 let client: LanguageClient | undefined;
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
+  activateLegacy(context);
+
   const command = serverPath(context);
   const serverOptions: ServerOptions = {
     run: { command, transport: TransportKind.stdio },

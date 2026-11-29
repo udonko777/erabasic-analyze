@@ -1,6 +1,7 @@
 {
   "comments": {
-    "lineComment": ";"
+    "lineComment": ";",
+    "blockComment": ["[SKIPSTART]", "[SKIPEND]"]
   },
   "brackets": [
     ["(", ")"],
@@ -12,5 +13,17 @@
     { "open": "[", "close": "]" },
     { "open": "{", "close": "}" },
     { "open": "\"", "close": "\"", "notIn": ["string"] }
-  ]
+  ],
+  "surroundingPairs": [
+    ["(", ")"],
+    ["[", "]"],
+    ["{", "}"],
+    ["\"", "\""]
+  ],
+  "folding": {
+    "markers": {
+      "start": "^\\s*;\\s*#?region\\b",
+      "end": "^\\s*;\\s*#?endregion\\b"
+    }
+  }
 }

@@ -25,7 +25,8 @@
         ],
         "extensions": [
           ".erb",
-          ".erh"
+          ".erh",
+          ".erd"
         ],
         "configuration": "./language-configuration.json"
       }
@@ -35,6 +36,12 @@
         "language": "erabasic",
         "scopeName": "source.erabasic",
         "path": "./syntaxes/erabasic.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "erabasic",
+        "path": "./snippets/erabasic.json"
       }
     ],
     "configurationDefaults": {
@@ -59,6 +66,16 @@
           ],
           "default": "off",
           "description": "Traces the communication between VS Code and erabasic-ls (shown in the \"erabasic Language Server\" output channel)."
+        },
+        "erabasic.completionWorkspaceSymbols": {
+          "type": "boolean",
+          "default": false,
+          "description": "%configuration.completionWorkspaceSymbols.description%"
+        },
+        "erabasic.completionWorkspaceByMultiProcess": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%configuration.completionWorkspaceByMultiProcess.description%"
         }
       }
     }
@@ -69,6 +86,7 @@
     "check": "tsc -p ."
   },
   "dependencies": {
+    "iconv-lite": "^0.7.3",
     "vscode-languageclient": "^11.0.1"
   },
   "devDependencies": {
