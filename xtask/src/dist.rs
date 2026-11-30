@@ -12,11 +12,11 @@
 //! Cross-compiling needs the Rust target and a suitable linker installed; the intended way to
 //! get other platforms is to run this on a native CI runner for each.
 
-use std::fs;
 use std::path::Path;
-use std::process::{Command, ExitCode};
+use std::process::ExitCode;
 
 use anyhow::{Context as _, bail};
+use xshell::{Shell, cmd};
 
 #[derive(clap::Args)]
 pub struct Args {
@@ -99,112 +99,87 @@ pub fn run(args: Args) -> anyhow::Result<ExitCode> {
         Some(platform) => platform,
         None => Platform::host()?,
     };
+    let sh = Shell::new()?;
+    sh.change_dir(&root);
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
+    let pnpm = pnpm_program();
 
     // 1. Language server.
-    let mut cargo = Command::new(std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into()));
-    cargo.current_dir(&root).args([
-        "build",
-        "--release",
-        "--package",
-        "ide",
-        "--bin",
-        "erabasic-ls",
-    ]);
-    let release_dir = if args.target.is_some() {
-        cargo.args(["--target", platform.rust_triple()]);
-        root.join("target")
-            .join(platform.rust_triple())
-            .join("release")
-    } else {
-        root.join("target").join("release")
+    let (target_args, release_dir) = match args.target {
+        Some(platform) => (
+            vec!["--target", platform.rust_triple()],
+            root.join("target")
+                .join(platform.rust_triple())
+                .join("release"),
+        ),
+        None => (vec![], root.join("target").join("release")),
     };
-    run_command(&mut cargo)?;
+    cmd!(
+        sh,
+        "{cargo} build --release --package ide --bin erabasic-ls {target_args...}"
+    )
+    .run()?;
 
     // 2. Stage into the extension directory. `server/` is recreated so a binary for another
     // platform from an earlier run cannot end up in this package.
     let server_dir = extension.join("server");
-    if server_dir.exists() {
-        fs::remove_dir_all(&server_dir)
-            .with_context(|| format!("removing {}", server_dir.display()))?;
-    }
-    fs::create_dir_all(&server_dir)?;
-    copy(
-        &release_dir.join(platform.server_exe()),
-        &server_dir.join(platform.server_exe()),
-    )?;
+    sh.remove_path(&server_dir)?;
+    sh.create_dir(&server_dir)?;
+    sh.copy_file(release_dir.join(platform.server_exe()), &server_dir)?;
     for name in LICENSE_FILES {
-        copy(&root.join(name), &extension.join(name))?;
+        sh.copy_file(root.join(name), &extension)?;
     }
     // License texts of the crates linked into the server (the npm side is written by tsdown's
     // license plugin during `pnpm build`).
-    run_command(
-        Command::new(std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into()))
-            .current_dir(&root)
-            .args(["about", "generate", "xtask/about/about.hbs", "--config", "xtask/about/about.toml"])
-            .args(["--manifest-path", "crates/ide/Cargo.toml", "--output-file"])
-            .arg(server_dir.join("THIRD-PARTY-LICENSES.txt")),
+    let licenses = server_dir.join("THIRD-PARTY-LICENSES.txt");
+    cmd!(
+        sh,
+        "{cargo} about generate xtask/about/about.hbs --config xtask/about/about.toml
+            --manifest-path crates/ide/Cargo.toml --output-file {licenses}"
     )
+    .run()
     .context("generating Rust license texts (install with `cargo install --locked cargo-about --features cli`)")?;
 
     // 3. Extension bundle.
-    run_command(pnpm(&clients).args(["install", "--frozen-lockfile"]))?;
-    run_command(pnpm(&clients).arg("build"))?;
+    {
+        let _dir = sh.push_dir(&clients);
+        cmd!(sh, "{pnpm} install --frozen-lockfile").run()?;
+        cmd!(sh, "{pnpm} build").run()?;
+    }
 
     // 4. VSIX.
-    let dist_dir = root.join("target").join("dist");
-    fs::create_dir_all(&dist_dir)?;
+    // - `--no-dependencies`: the extension is bundled by tsdown, so node_modules must not be
+    //   collected (vsce's dependency walk also does not understand pnpm's layout).
+    // - `--skip-license`: the license is shipped as LICENSE-MIT.txt / LICENSE-APACHE.txt, which
+    //   vsce does not recognize as a LICENSE file.
+    let dist_dir = sh.create_dir(root.join("target").join("dist"))?;
     let vsix = dist_dir.join(format!("erabasic-analyze-{}.vsix", platform.vscode_name()));
-    run_command(
-        pnpm(&extension)
-            .args(["exec", "vsce", "package"])
-            .args([
-                // The extension is bundled by tsdown, so node_modules must not be collected
-                // (vsce's dependency walk also does not understand pnpm's layout).
-                "--no-dependencies",
-                // The license is shipped as LICENSE-MIT.txt / LICENSE-APACHE.txt, which vsce does not
-                // recognize as a LICENSE file.
-                "--skip-license",
-                "--target",
-                platform.vscode_name(),
-                "--out",
-            ])
-            .arg(&vsix),
-    )?;
+    let vscode_platform = platform.vscode_name();
+    {
+        let _dir = sh.push_dir(&extension);
+        cmd!(
+            sh,
+            "{pnpm} exec vsce package --no-dependencies --skip-license
+                --target {vscode_platform} --out {vsix}"
+        )
+        .run()?;
+    }
 
     println!("wrote {}", vsix.display());
     Ok(ExitCode::SUCCESS)
 }
 
-fn pnpm(dir: &Path) -> Command {
+fn pnpm_program() -> &'static str {
     // On Windows pnpm 12 is a native `pnpm.exe`, which `Command` finds as `pnpm`; an older
     // npm-installed pnpm is a `.cmd` shim, which it only finds with the extension spelled out.
-    let program = if cfg!(windows) && !on_path("pnpm.exe") {
+    if cfg!(windows) && !on_path("pnpm.exe") {
         "pnpm.cmd"
     } else {
         "pnpm"
-    };
-    let mut command = Command::new(program);
-    command.current_dir(dir);
-    command
+    }
 }
 
 fn on_path(file: &str) -> bool {
     std::env::var_os("PATH")
         .is_some_and(|path| std::env::split_paths(&path).any(|dir| dir.join(file).is_file()))
-}
-
-fn run_command(command: &mut Command) -> anyhow::Result<()> {
-    let status = command
-        .status()
-        .with_context(|| format!("failed to start {command:?}"))?;
-    if !status.success() {
-        bail!("{command:?} exited with {status}");
-    }
-    Ok(())
-}
-
-fn copy(from: &Path, to: &Path) -> anyhow::Result<()> {
-    fs::copy(from, to)
-        .with_context(|| format!("copying {} to {}", from.display(), to.display()))?;
-    Ok(())
 }
