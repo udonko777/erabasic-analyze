@@ -32,7 +32,7 @@ token NotCommentMarker=';!;' DebugCommentMarker=';#;';
 token Comment='<comment>' SkipRegion='<[SKIPSTART] region>' ConditionalDirective='<[IF] directive>';
 token SQuoteLiteralCommand='single quote literal command' SQuoteLiteral='single quote literal';
 token LBrak2='[[' RBrak2=']]';
-token FormCommand='form command' FormLeftBrace='<{>' FormRightBrace='<}>' FormPercentOpen='<%~>'
+token FormCommand='form command' FormBraceOpen='<{>' FormBraceClose='<}>' FormPercentOpen='<%~>'
       FormPercentClose='<~%>' FormTripleSigil='form triple sigil';
 token CallFormCommand='callform command';
 token GotoCommand='goto command';
@@ -215,7 +215,7 @@ yen_at_else: form_text*;
 
 // `{expr}` / `%expr%`, optionally with a display width and an alignment:
 // `{expr, 5}`, `%expr, 20, LEFT%`
-numeric_form_literal: FormLeftBrace expression [form_layout] FormRightBrace;
+numeric_form_literal: FormBraceOpen expression [form_layout] FormBraceClose;
 
 string_form_literal: FormPercentOpen expression [form_layout] FormPercentClose;
 

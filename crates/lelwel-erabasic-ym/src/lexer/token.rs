@@ -327,8 +327,8 @@ pub enum Token {
     /// it is a keyword (`line::goto_line`).
     /// Recognized only at the start of a statement (`line::command`).
     GotoCommand,
-    FormLeftBrace,
-    FormRightBrace,
+    FormBraceOpen,
+    FormBraceClose,
     FormPercentOpen,
     FormPercentClose,
     FormTripleSigil,

@@ -76,7 +76,7 @@ impl ExprEnd {
     pub(super) fn close_token(self) -> Token {
         match self {
             ExprEnd::Percent => Token::FormPercentClose,
-            ExprEnd::RBrace => Token::FormRightBrace,
+            ExprEnd::RBrace => Token::FormBraceClose,
             ExprEnd::Question => Token::YenAtQuest,
         }
     }

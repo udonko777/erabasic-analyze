@@ -34,7 +34,7 @@ impl FormLexer<'_, '_> {
                     LexerError::UnterminatedFormPercent,
                 ),
                 FormSpecial::Brace => self.embedded_expr(
-                    Token::FormLeftBrace,
+                    Token::FormBraceOpen,
                     ExprEnd::RBrace,
                     LexerError::UnterminatedFormBrace,
                 ),
