@@ -9,5 +9,5 @@ File [0..56]
 
 --- uncovered ---
 line_termination "\n" [29..30]
-pre_processor "#DIM a = [[foo\n" [30..45]
-pre_processor "#DIM b = 1\n" [45..56]
+dim_declaration "#DIM a = [[foo\n" [30..45]
+dim_declaration "#DIM b = 1\n" [45..56]

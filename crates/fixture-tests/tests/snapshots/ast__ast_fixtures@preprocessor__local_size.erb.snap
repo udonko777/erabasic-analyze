@@ -4,10 +4,13 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/preprocessor/local_size.erb
 ---
 File [0..70]
-├─ EventModifier Some("#LOCALSIZE") [0..13]
-├─ EventModifier Some("#LOCALSSIZE") [13..28]
-├─ EventModifier Some("#DEFINE") [28..46]
-└─ EventModifier Some("#DEFINE") [46..70]
+├─ LocalSize Some("#LOCALSIZE") [0..13]
+│  └─ NumericLiteral "1" [11..12]
+├─ LocalSize Some("#LOCALSSIZE") [13..28]
+│  └─ NumericLiteral "10" [25..27]
+├─ Define Some("DT_ANUS") [28..46]
+│  └─ NumericLiteral "1" [44..45]
+└─ Define Some("TIMEZONE") [46..70]
 
 --- uncovered ---
 line_termination "\n" [12..13]

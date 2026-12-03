@@ -1,7 +1,7 @@
 use lelwel_erabasic_ym::lexer::Token;
 use lelwel_erabasic_ym::parser::{Cst, NodeRef, Rule};
 
-use crate::expression::Expression;
+use crate::expression::{Expression, ExpressionList};
 use crate::node::{AstNode, ErrorNode, ast_node, non_trivia_children};
 use crate::pre_processor::PreProcessor;
 
@@ -138,8 +138,8 @@ impl<'t> ReturnStatement<'t> {
         }
     }
 
-    pub fn expression(&self) -> Option<Expression<'t>> {
-        non_trivia_children(self.cst(), self.syntax()).find_map(|n| Expression::cast(n, self.cst()))
+    pub fn values(&self) -> Option<ExpressionList<'t>> {
+        self.child()
     }
 
     pub fn line_termination(&self) -> Option<LineTermination<'t>> {

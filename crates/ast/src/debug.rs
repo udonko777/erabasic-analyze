@@ -15,7 +15,7 @@ use ptree::{PrintConfig, TreeBuilder};
 
 use crate::{
     AstNode, Definition, Expression, File, FunctionBody, InnerDefinitionKind, LineTermination,
-    PreProcessor, PreProcessorKind,
+    PreProcessor,
 };
 
 /// A CST rule node that the AST did not reach.
@@ -146,9 +146,8 @@ impl Walker {
 
     fn pre_processor(&mut self, pp: &PreProcessor<'_>) {
         self.visit(pp.syntax());
-        match pp.kind() {
-            Some(PreProcessorKind::DimDeclaration(d)) => {
-                self.visit(d.syntax());
+        match pp {
+            PreProcessor::DimDeclaration(d) => {
                 let name = d.name();
                 if let Some(n) = &name {
                     self.visit(n.syntax());
@@ -158,16 +157,18 @@ impl Walker {
                     name.and_then(|n| n.identifier()),
                     d.span()
                 ));
-                if let Some(init) = d.initializer() {
-                    self.expression(&init);
+                if let Some(inits) = d.initializers() {
+                    self.visit(inits.syntax());
+                    for init in inits.expressions() {
+                        self.expression(&init);
+                    }
                 }
                 if let Some(lt) = d.line_termination() {
                     self.line_termination(&lt);
                 }
                 self.tree.end_child();
             }
-            Some(PreProcessorKind::EventModifier(m)) => {
-                self.visit(m.syntax());
+            PreProcessor::EventModifier(m) => {
                 if let Some(a) = m.argument() {
                     self.visit(a.syntax());
                 }
@@ -177,17 +178,38 @@ impl Walker {
                     m.span()
                 ));
             }
-            Some(PreProcessorKind::SpecialComment(c)) => {
-                self.visit(c.syntax());
+            PreProcessor::LocalSize(l) => {
+                self.tree.begin_child(format!(
+                    "LocalSize {:?} [{:?}]",
+                    l.keyword(),
+                    l.span()
+                ));
+                if let Some(size) = l.size() {
+                    self.expression(&size);
+                }
+                self.tree.end_child();
+            }
+            PreProcessor::Define(d) => {
+                let name = d.name();
+                if let Some(n) = &name {
+                    self.visit(n.syntax());
+                }
+                self.tree.begin_child(format!(
+                    "Define {:?} [{:?}]",
+                    name.and_then(|n| n.identifier()),
+                    d.span()
+                ));
+                if let Some(value) = d.value() {
+                    self.expression(&value);
+                }
+                self.tree.end_child();
+            }
+            PreProcessor::SpecialComment(c) => {
                 self.tree.add_empty_child(format!(
                     "SpecialComment {:?} [{:?}]",
                     c.text(),
                     c.span()
                 ));
-            }
-            None => {
-                self.tree
-                    .add_empty_child(format!("PreProcessor(unrecognized) [{:?}]", pp.span()));
             }
         }
     }
@@ -227,8 +249,11 @@ impl Walker {
                         ret.keyword(),
                         ret.span()
                     ));
-                    if let Some(e) = ret.expression() {
-                        self.expression(&e);
+                    if let Some(values) = ret.values() {
+                        self.visit(values.syntax());
+                        for e in values.expressions() {
+                            self.expression(&e);
+                        }
                     }
                     if let Some(lt) = ret.line_termination() {
                         self.line_termination(&lt);

@@ -124,7 +124,7 @@ pub enum Token {
     #[token("\\@")]
     YenAtOpen,
     YenAtQuest,
-    YenAtSharp,
+    YenAtHash,
     YenAtClose,
     #[token("=")]
     Eq,
@@ -203,35 +203,19 @@ pub enum Token {
     #[token("@")]
     At,
     #[regex("#DIMS?")]
-    HashDIM,
-    #[token("#SINGLE")]
-    HashSINGLE,
-    #[token("#PRI")]
-    HashPRI,
-    #[token("#LATER")]
-    HashLATER,
-    #[token("#ONLY")]
-    HashONLY,
-    #[token("#FUNCTION")]
-    HashFUNCTION,
-    #[token("#FUNCTIONS")]
-    HashFUNCTIONS,
-    #[token("#LOCALSIZE")]
-    HashLOCALSIZE,
-    #[token("#LOCALSSIZE")]
-    HashLOCALSSIZE,
+    HashDim,
+    /// `#SINGLE`, `#PRI`, `#LATER`, `#ONLY`, `#FUNCTION`, `#FUNCTIONS`.
+    #[regex("#(SINGLE|PRI|LATER|ONLY|FUNCTIONS?)")]
+    HashEventModifier,
+    /// `#LOCALSIZE`, `#LOCALSSIZE`.
+    #[regex("#LOCALS?SIZE")]
+    HashLocalSize,
     #[token("#DEFINE")]
-    HashDEFINE,
+    HashDefine,
     /// The storage specifiers of `#DIM` (`SAVEDATA`, `GLOBAL`, ...).
     /// Recognized only right after `#DIM` (`line::dim_line`); elsewhere their
     /// names are plain identifiers, e.g. the variable `GLOBAL`.
-    SaveDataSpecifier,
-    CharaDataSpecifier,
-    GlobalSpecifier,
-    DynamicSpecifier,
-    StaticSpecifier,
-    ConstSpecifier,
-    RefSpecifier,
+    StorageSpecifier,
     #[token("]")]
     RBrak,
     #[token("SIF")]
@@ -327,8 +311,8 @@ pub enum Token {
     /// it is a keyword (`line::goto_line`).
     /// Recognized only at the start of a statement (`line::command`).
     GotoCommand,
-    FormLeftBrace,
-    FormRightBrace,
+    FormBraceOpen,
+    FormBraceClose,
     FormPercentOpen,
     FormPercentClose,
     FormTripleSigil,

@@ -1,42 +1,38 @@
-token RawStringCommand='<Raw String Command>' RawString='<Raw String>'
-      LabelTrailing='<Label Trailing>' AssignRhs='<assignment right-hand side>';
+token RawStringCommand='<raw string command>' RawString='<raw string>'
+      LabelTrailing='<label trailing>' AssignRhs='<assignment right-hand side>';
 token Identifier='<identifier>';
 token DecimalConst='<decimal literal>' HexConst='<hex literal>' BinaryConst='<binary literal>'
       ScaledPowerOfTwoConst='<power of two literal>'
       ExponentIntegerConst='<exponent integer literal>';
 token StringConst='<string literal>';
 token FormStringOpen='@"' FormStringClose='<closing ">';
-token YenAtOpen='\\@' YenAtQuest='<\\@ ?>' YenAtSharp='<\\@ #>' YenAtClose='<closing \\@>';
+token YenAtOpen='\\@' YenAtQuest='<\\@ ?>' YenAtHash='<\\@ #>' YenAtClose='<closing \\@>';
 token Eq='=' SQuoteEq='<single quote equal>' CompoundAssign='<compound assign>' Comma=',';
 token PlusPlus='++' MinusMinus='--' Excl='!' Tilde='~' Star='*' Slash='/' Percent='%' Plus='+'
       Minus='-' LtLt='<<' GtGt='>>' Lt='<' Gt='>' Leq='<=' Geq='>=' EqEq='==' Neq='!=' And='&'
       Pipe='|' Hat='^' AndAnd='&&' PipePipe='||' HatHat='^^' ExclAnd='!&' ExclPipe='!|' Quest='?'
       Hash='#' LPar='(' RPar=')' LBrace='{' RBrace='}' Colon=':';
 token Dollar='$' At='@';
-token HashDIM='#DIM(S)';
-token HashSINGLE='#SINGLE' HashPRI='#PRI' HashLATER='#LATER' HashONLY='#ONLY'
-      HashFUNCTION='#FUNCTION' HashFUNCTIONS='#FUNCTIONS' HashLOCALSIZE='#LOCALSIZE'
-      HashLOCALSSIZE='#LOCALSSIZE' HashDEFINE='#DEFINE';
-token SaveDataSpecifier='SAVEDATA' CharaDataSpecifier='CHARADATA' GlobalSpecifier='GLOBAL'
-      DynamicSpecifier='DYNAMIC' StaticSpecifier='STATIC' ConstSpecifier='CONST' RefSpecifier='REF';
+token HashDim='#DIM(S)';
+token HashEventModifier='<event modifier>' HashLocalSize='#LOCAL(S)SIZE' HashDefine='#DEFINE';
+token StorageSpecifier='<storage specifier>';
 token RBrak=']';
 token SIf='SIF' If='IF' ElseIf='ELSEIF' Else='ELSE' EndIf='ENDIF' SelectCase='SELECTCASE'
       Case='CASE' CaseElse='CASEELSE' EndSelect='ENDSELECT' Is='IS' To='TO';
 token Repeat='REPEAT' Rend='REND' For='FOR' Next='NEXT' While='WHILE' Wend='WEND' Do='DO'
       Loop='LOOP';
 token Return='RETURN' ReturnF='RETURNF' ReturnForm='RETURNFORM';
-token Whitespace LineTerminator='<lineTerminator>';
+token Whitespace LineTerminator='<line terminator>';
 token ContinuationOpen='<{ line>' ContinuationBreak='<continued line break>'
       ContinuationClose='<} line>';
 token NotCommentMarker=';!;' DebugCommentMarker=';#;';
-token Comment='<comment>' SkipRegion='<[SKIPSTART] region>'
-      ConditionalDirective='<[IF] directive>';
-token SQuoteLiteralCommand='single quote literal command' SQuoteLiteral='single quote literal';
+token Comment='<comment>' SkipRegion='<[SKIPSTART] region>' ConditionalDirective='<[IF] directive>';
+token SQuoteLiteralCommand='<single quote literal command>' SQuoteLiteral='<single quote literal>';
 token LBrak2='[[' RBrak2=']]';
-token FormCommand='form command' FormLeftBrace='<{>' FormRightBrace='<}>' FormPercentOpen='<%~>'
-      FormPercentClose='<~%>' FormTripleSigil='form triple sigil';
-token CallFormCommand='callform command';
-token GotoCommand='goto command';
+token FormCommand='<form command>' FormBraceOpen='<{>' FormBraceClose='<}>' FormPercentOpen='<%~>'
+      FormPercentClose='<~%>' FormTripleSigil='<form triple sigil>';
+token CallFormCommand='<callform command>';
+token GotoCommand='<goto command>';
 
 // A `{` line, the line breaks up to the next `}` line, and the `}` line join
 // physical lines into one logical line (see `lexer/logical_line.rs`).
@@ -57,49 +53,29 @@ definition^:
 | inner_definition
 ;
 
-pre_processor:
+pre_processor^:
   pre_processor_attribute
 | pre_processor_special_comment
 ;
 
-/* TODO */
+// Every alternative is renamed, so no `pre_processor_attribute` node appears
 pre_processor_attribute:
-  HashDIM storage_specifier*
-  [pre_processor_arguments [',' dim_sizes] ['=' expression (',' expression)*]] line_termination
-  @dim_declaration
-| event_modifier [pre_processor_arguments] line_termination
-| local_size_modifier [expression] line_termination
-| '#DEFINE' [pre_processor_arguments [expression]] line_termination
+  HashDim StorageSpecifier* [pre_processor_arguments [',' dim_sizes] ['=' dim_initializers]]
+  line_termination @dim_declaration
+| HashEventModifier [pre_processor_arguments] line_termination @event_modifier_attribute
+| HashLocalSize [expression] line_termination @local_size_attribute
+| '#DEFINE' [pre_processor_arguments [expression]] line_termination @define_attribute
 ;
 
-// `#DIM NAME, 10` / `#DIM NAME, 5, 5`: the array dimensions
-dim_sizes: expression (',' expression)*;
+// `#DIM NAME, 10` / `#DIM NAME, 5, 5`: the array dimensions.
+// A size may be omitted, as in `#DIM REF NAME, ,`; only `REF` allows that,
+// which is left to the AST to check.
+dim_sizes: [expression] (',' [expression])*;
+
+// `#DIM NAME = 1, 2, 3`: the initial values
+dim_initializers: expression (',' expression)*;
 
 pre_processor_arguments: Identifier;
-
-event_modifier^:
-  '#SINGLE'
-| '#PRI'
-| '#LATER'
-| '#ONLY'
-| '#FUNCTION'
-| '#FUNCTIONS'
-;
-
-local_size_modifier^:
-  '#LOCALSIZE'
-| '#LOCALSSIZE'
-;
-
-storage_specifier^:
-  'SAVEDATA'
-| 'CHARADATA'
-| 'GLOBAL'
-| 'DYNAMIC'
-| 'STATIC'
-| 'CONST'
-| 'REF'
-;
 
 pre_processor_special_comment:
   ';!;'
@@ -107,8 +83,8 @@ pre_processor_special_comment:
 ;
 
 statement^:
-  command_unquoted_string
-| command_allow_singlequote_literal
+  command_raw_string
+| command_squote_literal
 | command_form
 | command_call_form
 | command_goto
@@ -117,10 +93,19 @@ statement^:
 | labeled_statement
 ; //and more
 
+// Resulting CST shapes:
+//   assignment_statement
+//     variable_access (Identifier (':' index_term)*)
+//     assignment_tail_*
+//     line_termination
+//   command_others
+//     Identifier
+//     command_args
+//     line_termination
 identifier_statement^:
   <1 Identifier (
     ?t (':' index_term)* 1>variable_access assignment_tail line_termination 1>assignment_statement
-  | [expression] (',' [expression])* line_termination 1>command_others
+  | command_args line_termination 1>command_others
   )
 ;
 
@@ -129,38 +114,39 @@ labeled_statement: '$' Identifier [LabelTrailing];
 
 // Array access is a flat, colon-separated list: `ID(:INDEX)*`.
 // INDEX is a primary term and never an array access itself, so
-// `a:b:2` is `a[b][2]`, not `a[b[2]]`. 
+// `a:b:2` is `a[b][2]`, not `a[b[2]]`, so a bare identifier index is a
+// `variable_access` without indices.
 index_term:
-  numeric_const
-| Identifier ['(' call_args ')' @function_call]
-| '(' expression ')'
-| rename_ref
+  numeric_literal ^
+| Identifier ('(' call_args ')' @function_call | @variable_access)
+| '(' expression ')' @expression_parenthesis
+| rename_ref ^
 ;
 
 // The right-hand side of `=` / `==` depends on the destination type (an
 // expression for integers, a FORM string for strings), so the lexer emits it as
 // a single AssignRhs to be tokenized after type resolution. `==` is accepted as
 // `=` (Emuera warns about it). The other operators always take expressions.
-assignment_tail^:
-  ('=' | '==') [AssignRhs]
-| (SQuoteEq | CompoundAssign) expression (',' expression)*
-| '++'
-| '--'
+assignment_tail:
+  ('=' | '==') [AssignRhs] @assignment_tail_simple
+| (SQuoteEq | CompoundAssign) expression_list @assignment_tail_compound
+| ('++' | '--') @assignment_tail_increment
 ;
 
 // RawString consumes `;` literally, so no line comment here
-command_unquoted_string: RawStringCommand RawString LineTerminator;
+command_raw_string: RawStringCommand RawString LineTerminator;
 
 // PRINTV-family arguments; `'…` (up to the next `,`) is a string literal
-command_allow_singlequote_literal:
-  SQuoteLiteralCommand [single_quote_literal_or_exp (',' single_quote_literal_or_exp)*]
-  line_termination
+command_squote_literal: SQuoteLiteralCommand [squote_args] line_termination;
+
+squote_args: squote_literal_or_exp (',' squote_literal_or_exp)*;
+
+squote_literal_or_exp^:
+  expression
+| squote_literal
 ;
 
-single_quote_literal_or_exp^:
-  expression
-| SQuoteLiteral
-;
+squote_literal: SQuoteLiteral;
 
 command_form: FormCommand form_text*;
 
@@ -182,22 +168,29 @@ call_form_arguments^:
 // The lexer never emits YenAtOpen inside a `\@` branch (`\@` ends it there),
 // so `\@…\@` can only nest through `%…%` or `{…}`.
 form_text^:
-  RawString
+  form_raw_string
 | numeric_form_literal
 | string_form_literal
-| FormTripleSigil
+| form_triple_sigil
 | yen_at_ternary
 ;
+
+form_raw_string: RawString;
+
+form_triple_sigil: FormTripleSigil;
 
 // `@"…"` in an expression
 form_string: FormStringOpen form_text* FormStringClose;
 
 // `\@ cond ? true # false \@`; `#` and the false branch may be omitted
-yen_at_ternary: YenAtOpen expression YenAtQuest form_text* [YenAtSharp form_text*] YenAtClose;
+yen_at_ternary: YenAtOpen expression YenAtQuest yen_at_then [YenAtHash yen_at_else] YenAtClose;
+
+yen_at_then: form_text*;
+yen_at_else: form_text*;
 
 // `{expr}` / `%expr%`, optionally with a display width and an alignment:
 // `{expr, 5}`, `%expr, 20, LEFT%`
-numeric_form_literal: FormLeftBrace expression [form_layout] FormRightBrace;
+numeric_form_literal: FormBraceOpen expression [form_layout] FormBraceClose;
 
 string_form_literal: FormPercentOpen expression [form_layout] FormPercentClose;
 
@@ -227,11 +220,11 @@ inner_definition^:
 | line_termination
 ;
 
-return_statement: return_keyword [expression (',' expression)*] line_termination;
+return_statement: return_keyword [expression_list] line_termination;
 
 return_keyword^: 'RETURN' | 'RETURNF' | 'RETURNFORM';
 
-control_structure:
+control_structure^:
   single_line_if
 | block_if
 | block_select_case
@@ -243,19 +236,22 @@ control_structure:
 
 single_line_if: SIf expression line_termination inner_definition;
 
-block_if:
-  if_head structure_body (else_if_head structure_body)* [else_head structure_body] EndIf
-  line_termination
-;
+block_if: if_branch else_if_branch* [else_branch] EndIf line_termination;
+
+if_branch: if_head structure_body;
+else_if_branch: else_if_head structure_body;
+else_branch: else_head structure_body;
 
 if_head: If expression line_termination;
 else_if_head: ElseIf expression line_termination;
 else_head: Else line_termination;
 
 block_select_case:
-  SelectCase expression line_termination* (case_head structure_body)*
-  [case_else_head structure_body] EndSelect line_termination
+  SelectCase expression line_termination* case_branch* [case_else_branch] EndSelect line_termination
 ;
+
+case_branch: case_head structure_body;
+case_else_branch: case_else_head structure_body;
 
 case_head: Case case_clause (',' [case_clause])* line_termination;
 case_else_head: CaseElse line_termination;
@@ -270,8 +266,9 @@ case_is_operator^:
 ;
 
 case_clause:
-  Is case_is_operator expression
-| expression [To expression]
+  Is case_is_operator expression @case_clause_is
+  // Positional: from, [to]
+| expression [To expression] @case_clause_range
 ;
 
 block_repeat: repeat_head structure_body Rend line_termination;
@@ -280,6 +277,7 @@ repeat_head: Repeat expression line_termination;
 
 block_for_next: for_head structure_body Next line_termination;
 
+// Positional: counter, start, end, [step]
 for_head: For identifier_expression ',' expression ',' expression [',' expression] line_termination;
 
 block_while_wend: while_head structure_body Wend line_termination;
@@ -295,6 +293,7 @@ structure_body: (?t inner_definition)*;
 expression:
   expression ('++' | '--') @expression_postfix
 | ('+' | '-' | '!' | '~' | '++' | '--') expression @expression_unary
+  // Positional: lhs, operator, rhs (all binary alternatives)
 | expression ('*' | '/' | '%') expression @expression_binary
 | expression ('+' | '-') expression @expression_binary
 | expression ('<<' | '>>') expression @expression_binary
@@ -302,9 +301,10 @@ expression:
 | expression ('==' | '!=') expression @expression_binary
 | expression ('&' | '|' | '^') expression @expression_binary
 | expression ('&&' | '||' | '^^' | '!&' | '!|') expression @expression_binary
+  // Positional: condition, then, else
 | expression '?' expression '#' expression @expression_ternary
-| numeric_const ^
-| StringConst
+| numeric_literal ^
+| string_literal ^
 | form_string ^
 | yen_at_ternary ^
 | identifier_expression ^
@@ -319,13 +319,15 @@ comparison_operator^:
 | '<='
 ;
 
-numeric_const^:
+numeric_literal:
   DecimalConst
 | HexConst
 | BinaryConst
 | ScaledPowerOfTwoConst
 | ExponentIntegerConst
 ;
+
+string_literal: StringConst;
 
 identifier_expression:
   Identifier (
@@ -335,6 +337,12 @@ identifier_expression:
 ;
 
 call_args: [expression] (',' [expression])*;
+
+// Same shape as `call_args`, but a separate rule so that `)` doesn't leak
+// into the expected tokens of a command line
+command_args: [expression] (',' [expression])*;
+
+expression_list: expression (',' expression)*;
 
 rename_ref: '[[' RawString ']]';
 

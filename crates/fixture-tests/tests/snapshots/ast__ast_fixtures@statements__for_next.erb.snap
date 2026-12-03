@@ -9,6 +9,6 @@ File [0..103]
 
 --- uncovered ---
 line_termination "\n" [14..15]
-pre_processor "#DIM num = 1,0\n" [19..34]
-control_structure "FOR num:1,1,2*3,1\n…" [38..89]
+dim_declaration "#DIM num = 1,0\n" [19..34]
+block_for_next "FOR num:1,1,2*3,1\n…" [38..89]
 line_termination "; expect 12345" [89..103]

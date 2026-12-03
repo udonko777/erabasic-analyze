@@ -12,7 +12,7 @@ File [0..249]
 └─ LineTermination [249..249]
 
 --- uncovered ---
-command_unquoted_string "PRINTL HOGE is defined\n" [16..39]
-command_unquoted_string "PRINTL HOGE is not defined\n" [59..86]
-command_unquoted_string "PRINTL PUYO is defind  \n" [90..114]
-command_unquoted_string "PRINTL Neither HOGE nor PUYO is defined.\n" [127..168]
+command_raw_string "PRINTL HOGE is defined\n" [16..39]
+command_raw_string "PRINTL HOGE is not defined\n" [59..86]
+command_raw_string "PRINTL PUYO is defind  \n" [90..114]
+command_raw_string "PRINTL Neither HOGE nor PUYO is defined.\n" [127..168]

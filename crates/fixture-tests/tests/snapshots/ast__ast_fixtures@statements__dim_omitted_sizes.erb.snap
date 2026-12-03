@@ -1,0 +1,20 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/statements/dim_omitted_sizes.erb
+---
+File [0..56]
+├─ DimDeclaration Some("a") [0..13]
+│  └─ LineTermination [12..13]
+├─ DimDeclaration Some("b") [13..27]
+│  └─ LineTermination [26..27]
+├─ DimDeclaration Some("c") [27..44]
+│  └─ LineTermination [43..44]
+└─ DimDeclaration Some("d") [44..56]
+   └─ LineTermination [55..56]
+
+--- uncovered ---
+dim_sizes "" [12..12]
+dim_sizes "," [25..26]
+dim_sizes "0, 0" [39..43]
+dim_sizes ", 2" [52..55]

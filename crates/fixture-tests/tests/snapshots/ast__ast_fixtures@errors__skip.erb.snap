@@ -11,5 +11,5 @@ File [0..131]
 
 --- uncovered ---
 line_termination "\n" [59..60]
-command_unquoted_string "PRINTL\n…" [68..95]
+command_raw_string "PRINTL\n…" [68..95]
 line_termination "\n" [130..131]

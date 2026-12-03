@@ -18,7 +18,7 @@ pub enum LexerError {
     /// `\@ cond ? …` without the closing `\@`.
     UnterminatedYenAt,
     /// `\@ cond ? … \@` without `#` (a warning in Emuera).
-    MissingYenAtSharp,
+    MissingYenAtHash,
     /// A line starting with `}` outside a line continuation block.
     UnexpectedContinuationEnd,
     /// Characters other than `{` on the opening line of a line continuation.
@@ -63,7 +63,7 @@ impl LexerError {
                 (Diagnostic::error(), "missing `?` after `\\@` condition")
             }
             Self::UnterminatedYenAt => (Diagnostic::error(), "missing closing `\\@`"),
-            Self::MissingYenAtSharp => (
+            Self::MissingYenAtHash => (
                 Diagnostic::warning(),
                 "missing `#` in `\\@`; the false branch is treated as an empty string",
             ),

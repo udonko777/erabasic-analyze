@@ -9,5 +9,5 @@ File [0..173]
 
 --- uncovered ---
 line_termination "\n" [5..6]
-control_structure "SELECTCASE RESULT\n…" [6..134]
-control_structure "IF A\n…" [134..173]
+block_select_case "SELECTCASE RESULT\n…" [6..134]
+block_if "IF A\n…" [134..173]

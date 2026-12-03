@@ -13,7 +13,7 @@ mod node;
 mod pre_processor;
 
 pub use expression::{
-    BinaryExpr, Expression, NumericLiteral, OperatorToken, ParenExpr, StringLiteral, TernaryExpr,
+    BinaryExpr, Expression, ExpressionList, NumericLiteral, OperatorToken, ParenExpr, StringLiteral, TernaryExpr,
     UnaryExpr,
 };
 pub use file::{Definition, File};
@@ -23,6 +23,6 @@ pub use function::{
 };
 pub use node::{AstNode, ErrorNode};
 pub use pre_processor::{
-    DimDeclaration, EventModifierLine, PreProcessor, PreProcessorArguments, PreProcessorKind,
-    PreProcessorSpecialComment, StorageSpecifier,
+    DefineAttribute, DimDeclaration, DimInitializers, EventModifierAttribute, LocalSizeAttribute,
+    PreProcessor, PreProcessorArguments, PreProcessorSpecialComment,
 };

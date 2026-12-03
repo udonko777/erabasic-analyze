@@ -7,5 +7,5 @@ File [0..131]
 └─ LineTermination [106..107]
 
 --- uncovered ---
-control_structure "IF 1 < hoge\n…" [0..106]
-control_structure "SIF 0\n…" [107..131]
+block_if "IF 1 < hoge\n…" [0..106]
+single_line_if "SIF 0\n…" [107..131]

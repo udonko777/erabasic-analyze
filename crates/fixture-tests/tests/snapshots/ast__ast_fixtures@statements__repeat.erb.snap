@@ -9,5 +9,5 @@ File [0..94]
 
 --- uncovered ---
 line_termination "\n" [12..13]
-control_structure "REPEAT 4\n…" [17..84]
+block_repeat "REPEAT 4\n…" [17..84]
 line_termination "; expect 2" [84..94]
