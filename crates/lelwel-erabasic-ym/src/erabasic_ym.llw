@@ -1,5 +1,5 @@
-token RawStringCommand='<Raw String Command>' RawString='<Raw String>'
-      LabelTrailing='<Label Trailing>' AssignRhs='<assignment right-hand side>';
+token RawStringCommand='<raw string command>' RawString='<raw string>'
+      LabelTrailing='<label trailing>' AssignRhs='<assignment right-hand side>';
 token Identifier='<identifier>';
 token DecimalConst='<decimal literal>' HexConst='<hex literal>' BinaryConst='<binary literal>'
       ScaledPowerOfTwoConst='<power of two literal>'
@@ -22,17 +22,17 @@ token SIf='SIF' If='IF' ElseIf='ELSEIF' Else='ELSE' EndIf='ENDIF' SelectCase='SE
 token Repeat='REPEAT' Rend='REND' For='FOR' Next='NEXT' While='WHILE' Wend='WEND' Do='DO'
       Loop='LOOP';
 token Return='RETURN' ReturnF='RETURNF' ReturnForm='RETURNFORM';
-token Whitespace LineTerminator='<lineTerminator>';
+token Whitespace LineTerminator='<line terminator>';
 token ContinuationOpen='<{ line>' ContinuationBreak='<continued line break>'
       ContinuationClose='<} line>';
 token NotCommentMarker=';!;' DebugCommentMarker=';#;';
 token Comment='<comment>' SkipRegion='<[SKIPSTART] region>' ConditionalDirective='<[IF] directive>';
-token SQuoteLiteralCommand='single quote literal command' SQuoteLiteral='single quote literal';
+token SQuoteLiteralCommand='<single quote literal command>' SQuoteLiteral='<single quote literal>';
 token LBrak2='[[' RBrak2=']]';
-token FormCommand='form command' FormBraceOpen='<{>' FormBraceClose='<}>' FormPercentOpen='<%~>'
-      FormPercentClose='<~%>' FormTripleSigil='form triple sigil';
-token CallFormCommand='callform command';
-token GotoCommand='goto command';
+token FormCommand='<form command>' FormBraceOpen='<{>' FormBraceClose='<}>' FormPercentOpen='<%~>'
+      FormPercentClose='<~%>' FormTripleSigil='<form triple sigil>';
+token CallFormCommand='<callform command>';
+token GotoCommand='<goto command>';
 
 // A `{` line, the line breaks up to the next `}` line, and the `}` line join
 // physical lines into one logical line (see `lexer/logical_line.rs`).

@@ -89,7 +89,7 @@ error: unterminated line continuation: missing closing `}` line
 13 │ {
    │ ^
 
-error: invalid syntax, expected one of: '@', 'callform command', <comment>, ';#;', 'DO', '$', <end of file>, 'FOR', 'form command', 'goto command', '#DEFINE', '#DIM(S)', <event modifier>, '#LOCAL(S)SIZE', <identifier>, 'IF', <lineTerminator>, ';!;', <Raw String Command>, 'REPEAT', 'RETURN', 'RETURNF', 'RETURNFORM', 'SIF', 'single quote literal command', 'SELECTCASE', 'WHILE'
+error: invalid syntax, expected one of: '@', <callform command>, <comment>, ';#;', 'DO', '$', <end of file>, 'FOR', <form command>, <goto command>, '#DEFINE', '#DIM(S)', <event modifier>, '#LOCAL(S)SIZE', <identifier>, 'IF', <line terminator>, ';!;', <raw string command>, 'REPEAT', 'RETURN', 'RETURNF', 'RETURNFORM', 'SIF', <single quote literal command>, 'SELECTCASE', 'WHILE'
   ┌─ fixture.erb:7:1
   │
 7 │ {

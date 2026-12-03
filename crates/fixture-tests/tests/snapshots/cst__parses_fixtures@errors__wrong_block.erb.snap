@@ -71,19 +71,19 @@ file [0..106]
                     LineTerminator "" [106..106]
 
 --- diagnostics ---
-error: invalid syntax, expected one of: <comment>, <lineTerminator>
+error: invalid syntax, expected one of: <comment>, <line terminator>
   ┌─ fixture.erb:4:8
   │
 4 │     DO PRINTFORM {num}
   │        ^^^^^^^^^
 
-error: invalid syntax, expected one of: <binary literal>, ':', ',', <comment>, <compound assign>, <decimal literal>, '=', '==', '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '[[', '(', <lineTerminator>, '-', '--', '+', '++', <single quote equal>, <power of two literal>, <string literal>, '~', '\@'
+error: invalid syntax, expected one of: <binary literal>, ':', ',', <comment>, <compound assign>, <decimal literal>, '=', '==', '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '[[', '(', <line terminator>, '-', '--', '+', '++', <single quote equal>, <power of two literal>, <string literal>, '~', '\@'
   ┌─ fixture.erb:4:18
   │
 4 │     DO PRINTFORM {num}
   │                  ^
 
-error: invalid syntax, expected one of: <binary literal>, ':', ',', <comment>, <compound assign>, <decimal literal>, '=', '==', '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '[[', '(', <lineTerminator>, '-', '--', '+', '++', <single quote equal>, <power of two literal>, <string literal>, '~', '\@'
+error: invalid syntax, expected one of: <binary literal>, ':', ',', <comment>, <compound assign>, <decimal literal>, '=', '==', '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '[[', '(', <line terminator>, '-', '--', '+', '++', <single quote equal>, <power of two literal>, <string literal>, '~', '\@'
   ┌─ fixture.erb:4:22
   │
 4 │     DO PRINTFORM {num}

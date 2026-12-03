@@ -97,7 +97,7 @@ file [0..114]
                     LineTerminator "\n" [113..114]
 
 --- diagnostics ---
-error: invalid syntax, expected one of: ',', <comment>, <lineTerminator>
+error: invalid syntax, expected one of: ',', <comment>, <line terminator>
   ┌─ fixture.erb:5:15
   │
 5 │ #DIM d = [[x]]]

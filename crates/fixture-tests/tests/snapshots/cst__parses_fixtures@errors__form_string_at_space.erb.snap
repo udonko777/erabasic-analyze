@@ -16,7 +16,7 @@ file [0..15]
         function_body [15..15]
 
 --- diagnostics ---
-error: invalid syntax, expected one of: <binary literal>, ':', ',', <comment>, <compound assign>, <decimal literal>, '=', '==', '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '[[', '(', <lineTerminator>, '-', '--', '+', '++', <single quote equal>, <power of two literal>, <string literal>, '~', '\@'
+error: invalid syntax, expected one of: <binary literal>, ':', ',', <comment>, <compound assign>, <decimal literal>, '=', '==', '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '[[', '(', <line terminator>, '-', '--', '+', '++', <single quote equal>, <power of two literal>, <string literal>, '~', '\@'
   ┌─ fixture.erb:1:8
   │
 1 │ PRINTS @ "abc"
