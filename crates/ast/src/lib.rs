@@ -24,5 +24,5 @@ pub use function::{
 pub use node::{AstNode, ErrorNode};
 pub use pre_processor::{
     DefineAttribute, DimDeclaration, DimInitializers, EventModifierAttribute, LocalSizeAttribute,
-    PreProcessor, PreProcessorArguments, PreProcessorSpecialComment, StorageSpecifier,
+    PreProcessor, PreProcessorArguments, PreProcessorSpecialComment,
 };

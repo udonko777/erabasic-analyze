@@ -15,8 +15,7 @@ token PlusPlus='++' MinusMinus='--' Excl='!' Tilde='~' Star='*' Slash='/' Percen
 token Dollar='$' At='@';
 token HashDim='#DIM(S)';
 token HashEventModifier='<event modifier>' HashLocalSize='#LOCAL(S)SIZE' HashDefine='#DEFINE';
-token SaveDataSpecifier='SAVEDATA' CharaDataSpecifier='CHARADATA' GlobalSpecifier='GLOBAL'
-      DynamicSpecifier='DYNAMIC' StaticSpecifier='STATIC' ConstSpecifier='CONST' RefSpecifier='REF';
+token StorageSpecifier='<storage specifier>';
 token RBrak=']';
 token SIf='SIF' If='IF' ElseIf='ELSEIF' Else='ELSE' EndIf='ENDIF' SelectCase='SELECTCASE'
       Case='CASE' CaseElse='CASEELSE' EndSelect='ENDSELECT' Is='IS' To='TO';
@@ -61,30 +60,22 @@ pre_processor^:
 
 // Every alternative is renamed, so no `pre_processor_attribute` node appears
 pre_processor_attribute:
-  HashDim storage_specifier* [pre_processor_arguments [',' dim_sizes] ['=' dim_initializers]]
+  HashDim StorageSpecifier* [pre_processor_arguments [',' dim_sizes] ['=' dim_initializers]]
   line_termination @dim_declaration
 | HashEventModifier [pre_processor_arguments] line_termination @event_modifier_attribute
 | HashLocalSize [expression] line_termination @local_size_attribute
 | '#DEFINE' [pre_processor_arguments [expression]] line_termination @define_attribute
 ;
 
-// `#DIM NAME, 10` / `#DIM NAME, 5, 5`: the array dimensions
-dim_sizes: expression (',' expression)*;
+// `#DIM NAME, 10` / `#DIM NAME, 5, 5`: the array dimensions.
+// A size may be omitted, as in `#DIM REF NAME, ,`; only `REF` allows that,
+// which is left to the AST to check.
+dim_sizes: [expression] (',' [expression])*;
 
 // `#DIM NAME = 1, 2, 3`: the initial values
 dim_initializers: expression (',' expression)*;
 
 pre_processor_arguments: Identifier;
-
-storage_specifier^:
-  'SAVEDATA'
-| 'CHARADATA'
-| 'GLOBAL'
-| 'DYNAMIC'
-| 'STATIC'
-| 'CONST'
-| 'REF'
-;
 
 pre_processor_special_comment:
   ';!;'

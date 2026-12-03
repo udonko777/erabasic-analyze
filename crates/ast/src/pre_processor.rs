@@ -11,7 +11,6 @@ ast_node!(EventModifierAttribute, Rule::EventModifierAttribute);
 ast_node!(LocalSizeAttribute, Rule::LocalSizeAttribute);
 ast_node!(DefineAttribute, Rule::DefineAttribute);
 ast_node!(PreProcessorArguments, Rule::PreProcessorArguments);
-ast_node!(StorageSpecifier, Rule::StorageSpecifier);
 ast_node!(PreProcessorSpecialComment, Rule::PreProcessorSpecialComment);
 
 /// `pre_processor` is elided in the grammar, so the chosen alternative
@@ -78,8 +77,14 @@ impl<'t> DimDeclaration<'t> {
         self.keyword() == Some("#DIMS")
     }
 
-    pub fn storage_specifiers(&self) -> impl Iterator<Item = StorageSpecifier<'t>> + 't {
-        self.children()
+    /// The storage specifier texts (`"SAVEDATA"`, `"REF"`, ...), in order.
+    ///
+    /// The parser lexes all of them as a single `StorageSpecifier` token.
+    pub fn storage_specifiers(&self) -> impl Iterator<Item = &'t str> + 't {
+        let cst = self.cst();
+        non_trivia_children(cst, self.syntax())
+            .filter_map(move |n| cst.match_token(n, Token::StorageSpecifier))
+            .map(|(text, _)| text)
     }
 
     pub fn name(&self) -> Option<PreProcessorArguments<'t>> {

@@ -215,13 +215,7 @@ pub enum Token {
     /// The storage specifiers of `#DIM` (`SAVEDATA`, `GLOBAL`, ...).
     /// Recognized only right after `#DIM` (`line::dim_line`); elsewhere their
     /// names are plain identifiers, e.g. the variable `GLOBAL`.
-    SaveDataSpecifier,
-    CharaDataSpecifier,
-    GlobalSpecifier,
-    DynamicSpecifier,
-    StaticSpecifier,
-    ConstSpecifier,
-    RefSpecifier,
+    StorageSpecifier,
     #[token("]")]
     RBrak,
     #[token("SIF")]
