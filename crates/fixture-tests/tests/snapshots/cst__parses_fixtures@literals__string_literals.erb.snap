@@ -5,7 +5,7 @@ input_file: crates/fixture-tests/fixtures/literals/string_literals.erb
 ---
 file [0..47]
     dim_declaration [0..32]
-        HashDIM "#DIMS" [0..5]
+        HashDim "#DIMS" [0..5]
         Whitespace " " [5..6]
         pre_processor_arguments [6..7]
             Identifier "a" [6..7]

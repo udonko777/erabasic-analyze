@@ -203,25 +203,25 @@ pub enum Token {
     #[token("@")]
     At,
     #[regex("#DIMS?")]
-    HashDIM,
+    HashDim,
     #[token("#SINGLE")]
-    HashSINGLE,
+    HashSingle,
     #[token("#PRI")]
-    HashPRI,
+    HashPri,
     #[token("#LATER")]
-    HashLATER,
+    HashLater,
     #[token("#ONLY")]
-    HashONLY,
+    HashOnly,
     #[token("#FUNCTION")]
-    HashFUNCTION,
+    HashFunction,
     #[token("#FUNCTIONS")]
-    HashFUNCTIONS,
+    HashFunctions,
     #[token("#LOCALSIZE")]
-    HashLOCALSIZE,
+    HashLocalSize,
     #[token("#LOCALSSIZE")]
-    HashLOCALSSIZE,
+    HashLocalsSize,
     #[token("#DEFINE")]
-    HashDEFINE,
+    HashDefine,
     /// The storage specifiers of `#DIM` (`SAVEDATA`, `GLOBAL`, ...).
     /// Recognized only right after `#DIM` (`line::dim_line`); elsewhere their
     /// names are plain identifiers, e.g. the variable `GLOBAL`.

@@ -5,7 +5,7 @@ input_file: crates/fixture-tests/fixtures/errors/dims_squote_eq.erb
 ---
 file [0..19]
     dim_declaration [0..19]
-        HashDIM "#DIMS" [0..5]
+        HashDim "#DIMS" [0..5]
         Whitespace " " [5..6]
         pre_processor_arguments [6..7]
             Identifier "a" [6..7]

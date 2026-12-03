@@ -15,7 +15,7 @@ use crate::lexer::cursor::Cursor;
 /// the line is left to the main lexer.
 ///
 /// ```text
-/// #DIM SAVEDATA GLOBAL X  →  HashDIM, ␣, SaveDataSpecifier, ␣, GlobalSpecifier, ␣, Identifier("X")
+/// #DIM SAVEDATA GLOBAL X  →  HashDim, ␣, SaveDataSpecifier, ␣, GlobalSpecifier, ␣, Identifier("X")
 /// ```
 pub(super) fn lex_dim_specifiers(cur: &mut Cursor<'_, '_>) {
     loop {

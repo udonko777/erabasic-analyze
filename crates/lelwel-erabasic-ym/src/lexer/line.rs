@@ -83,7 +83,7 @@ fn lex_statement_head(cur: &mut Cursor<'_, '_>, token: Token) {
         Token::FormCommand => form::lex_form_line(cur),
         Token::CallFormCommand => form::lex_call_form_name(cur),
         Token::GotoCommand => goto_line::lex_goto_label(cur),
-        Token::HashDIM => dim_line::lex_dim_specifiers(cur),
+        Token::HashDim => dim_line::lex_dim_specifiers(cur),
         _ => nested::lex_nested(cur, token),
     }
 }

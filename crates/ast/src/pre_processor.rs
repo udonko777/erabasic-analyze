@@ -65,11 +65,11 @@ fn keyword<'t, N: AstNode<'t>>(node: &N) -> Option<&'t str> {
 impl<'t> DimDeclaration<'t> {
     /// The declaration keyword text, either `"#DIM"` or `"#DIMS"`.
     ///
-    /// The parser lexes both as a single `HashDIM` token, so this is the
+    /// The parser lexes both as a single `HashDim` token, so this is the
     /// only way to tell them apart.
     pub fn keyword(&self) -> Option<&'t str> {
         non_trivia_children(self.cst(), self.syntax())
-            .find_map(|n| self.cst().match_token(n, Token::HashDIM))
+            .find_map(|n| self.cst().match_token(n, Token::HashDim))
             .map(|(text, _)| text)
     }
 

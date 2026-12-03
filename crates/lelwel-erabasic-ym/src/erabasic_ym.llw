@@ -13,10 +13,10 @@ token PlusPlus='++' MinusMinus='--' Excl='!' Tilde='~' Star='*' Slash='/' Percen
       Pipe='|' Hat='^' AndAnd='&&' PipePipe='||' HatHat='^^' ExclAnd='!&' ExclPipe='!|' Quest='?'
       Hash='#' LPar='(' RPar=')' LBrace='{' RBrace='}' Colon=':';
 token Dollar='$' At='@';
-token HashDIM='#DIM(S)';
-token HashSINGLE='#SINGLE' HashPRI='#PRI' HashLATER='#LATER' HashONLY='#ONLY'
-      HashFUNCTION='#FUNCTION' HashFUNCTIONS='#FUNCTIONS' HashLOCALSIZE='#LOCALSIZE'
-      HashLOCALSSIZE='#LOCALSSIZE' HashDEFINE='#DEFINE';
+token HashDim='#DIM(S)';
+token HashSingle='#SINGLE' HashPri='#PRI' HashLater='#LATER' HashOnly='#ONLY'
+      HashFunction='#FUNCTION' HashFunctions='#FUNCTIONS' HashLocalSize='#LOCALSIZE'
+      HashLocalsSize='#LOCALSSIZE' HashDefine='#DEFINE';
 token SaveDataSpecifier='SAVEDATA' CharaDataSpecifier='CHARADATA' GlobalSpecifier='GLOBAL'
       DynamicSpecifier='DYNAMIC' StaticSpecifier='STATIC' ConstSpecifier='CONST' RefSpecifier='REF';
 token RBrak=']';
@@ -63,7 +63,7 @@ pre_processor^:
 
 // Every alternative is renamed, so no `pre_processor_attribute` node appears
 pre_processor_attribute:
-  HashDIM storage_specifier* [pre_processor_arguments [',' dim_sizes] ['=' dim_initializers]]
+  HashDim storage_specifier* [pre_processor_arguments [',' dim_sizes] ['=' dim_initializers]]
   line_termination @dim_declaration
 | event_modifier [pre_processor_arguments] line_termination @event_modifier_attribute
 | local_size_modifier [expression] line_termination @local_size_attribute
