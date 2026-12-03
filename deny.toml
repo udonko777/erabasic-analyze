@@ -1,6 +1,17 @@
 [licenses]
+# Keep in sync with xtask/about/about.toml (licenses of crates linked into erabasic-ls).
+# MIT-0: borrow-or-share. BSD-3-Clause: encoding_rs (its data tables).
 allow = [
     "MIT",
     "Apache-2.0",
     "Unicode-3.0",
+    "MIT-0",
+    "BSD-3-Clause",
+]
+# Only reached from the dev tools (`ast` / `dump` via ptree, and build scripts); not shipped.
+exceptions = [
+    { crate = "ar_archive_writer", allow = ["Apache-2.0 WITH LLVM-exception"] },
+    { crate = "json5", allow = ["ISC"] },
+    { crate = "option-ext", allow = ["MPL-2.0"] },
+    { crate = "tiny-keccak", allow = ["CC0-1.0"] },
 ]
