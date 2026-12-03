@@ -124,7 +124,7 @@ pub enum Token {
     #[token("\\@")]
     YenAtOpen,
     YenAtQuest,
-    YenAtSharp,
+    YenAtHash,
     YenAtClose,
     #[token("=")]
     Eq,

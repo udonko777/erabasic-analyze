@@ -6,7 +6,7 @@ token DecimalConst='<decimal literal>' HexConst='<hex literal>' BinaryConst='<bi
       ExponentIntegerConst='<exponent integer literal>';
 token StringConst='<string literal>';
 token FormStringOpen='@"' FormStringClose='<closing ">';
-token YenAtOpen='\\@' YenAtQuest='<\\@ ?>' YenAtSharp='<\\@ #>' YenAtClose='<closing \\@>';
+token YenAtOpen='\\@' YenAtQuest='<\\@ ?>' YenAtHash='<\\@ #>' YenAtClose='<closing \\@>';
 token Eq='=' SQuoteEq='<single quote equal>' CompoundAssign='<compound assign>' Comma=',';
 token PlusPlus='++' MinusMinus='--' Excl='!' Tilde='~' Star='*' Slash='/' Percent='%' Plus='+'
       Minus='-' LtLt='<<' GtGt='>>' Lt='<' Gt='>' Leq='<=' Geq='>=' EqEq='==' Neq='!=' And='&'
@@ -208,7 +208,7 @@ form_triple_sigil: FormTripleSigil;
 form_string: FormStringOpen form_text* FormStringClose;
 
 // `\@ cond ? true # false \@`; `#` and the false branch may be omitted
-yen_at_ternary: YenAtOpen expression YenAtQuest yen_at_then [YenAtSharp yen_at_else] YenAtClose;
+yen_at_ternary: YenAtOpen expression YenAtQuest yen_at_then [YenAtHash yen_at_else] YenAtClose;
 
 yen_at_then: form_text*;
 yen_at_else: form_text*;

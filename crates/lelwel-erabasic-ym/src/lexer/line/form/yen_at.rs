@@ -24,13 +24,13 @@ impl FormLexer<'_, '_> {
         self.cur.bump_token(Token::YenAtQuest, 1);
 
         // true branch
-        match self.form(FormEnd::Sharp) {
-            FormStop::Sharp => self.cur.bump_token(Token::YenAtSharp, 1),
+        match self.form(FormEnd::Hash) {
+            FormStop::Hash => self.cur.bump_token(Token::YenAtHash, 1),
             FormStop::YenAt => {
                 // `\@ cond ? true \@`: Emuera accepts it with a warning, and
                 // the false branch evaluates to "".
                 let at = self.cur.pos();
-                self.cur.error(LexerError::MissingYenAtSharp, at..at + 2);
+                self.cur.error(LexerError::MissingYenAtHash, at..at + 2);
                 self.cur.bump_token(Token::YenAtClose, 2);
                 return;
             }

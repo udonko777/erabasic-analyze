@@ -11,7 +11,7 @@ pub(super) enum FormEnd {
     /// Body of `@"…"`, terminated by `"`.
     DoubleQuote,
     /// True branch of `\@ cond ? … # … \@`, terminated by `#` (or `\@`).
-    Sharp,
+    Hash,
     /// False branch of `\@ cond ? … # … \@`, terminated by `\@`.
     YenAt,
     /// Function name of `CALLFORM` and friends, terminated by `(`, `[`, `,`
@@ -26,9 +26,9 @@ pub(super) enum FormStop {
     Eol,
     /// `"` (only with [`FormEnd::DoubleQuote`]).
     DoubleQuote,
-    /// `#` (only with [`FormEnd::Sharp`]).
-    Sharp,
-    /// `\@` (only with [`FormEnd::Sharp`] / [`FormEnd::YenAt`]).
+    /// `#` (only with [`FormEnd::Hash`]).
+    Hash,
+    /// `\@` (only with [`FormEnd::Hash`] / [`FormEnd::YenAt`]).
     YenAt,
     /// `(`, `[`, `,` or `;` (only with [`FormEnd::CallName`]).
     CallName,
@@ -44,8 +44,8 @@ impl FormEnd {
         match self {
             FormEnd::Eol => None,
             FormEnd::DoubleQuote => rest.starts_with('"').then_some(FormStop::DoubleQuote),
-            FormEnd::Sharp if rest.starts_with('#') => Some(FormStop::Sharp),
-            FormEnd::Sharp | FormEnd::YenAt => rest.starts_with("\\@").then_some(FormStop::YenAt),
+            FormEnd::Hash if rest.starts_with('#') => Some(FormStop::Hash),
+            FormEnd::Hash | FormEnd::YenAt => rest.starts_with("\\@").then_some(FormStop::YenAt),
             FormEnd::CallName => rest
                 .starts_with(['(', '[', ',', ';'])
                 .then_some(FormStop::CallName),
