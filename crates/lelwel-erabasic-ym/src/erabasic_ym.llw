@@ -14,9 +14,7 @@ token PlusPlus='++' MinusMinus='--' Excl='!' Tilde='~' Star='*' Slash='/' Percen
       Hash='#' LPar='(' RPar=')' LBrace='{' RBrace='}' Colon=':';
 token Dollar='$' At='@';
 token HashDim='#DIM(S)';
-token HashSingle='#SINGLE' HashPri='#PRI' HashLater='#LATER' HashOnly='#ONLY'
-      HashFunction='#FUNCTION' HashFunctions='#FUNCTIONS' HashLocalSize='#LOCALSIZE'
-      HashLocalsSize='#LOCALSSIZE' HashDefine='#DEFINE';
+token HashEventModifier='<event modifier>' HashLocalSize='#LOCAL(S)SIZE' HashDefine='#DEFINE';
 token SaveDataSpecifier='SAVEDATA' CharaDataSpecifier='CHARADATA' GlobalSpecifier='GLOBAL'
       DynamicSpecifier='DYNAMIC' StaticSpecifier='STATIC' ConstSpecifier='CONST' RefSpecifier='REF';
 token RBrak=']';
@@ -65,8 +63,8 @@ pre_processor^:
 pre_processor_attribute:
   HashDim storage_specifier* [pre_processor_arguments [',' dim_sizes] ['=' dim_initializers]]
   line_termination @dim_declaration
-| event_modifier [pre_processor_arguments] line_termination @event_modifier_attribute
-| local_size_modifier [expression] line_termination @local_size_attribute
+| HashEventModifier [pre_processor_arguments] line_termination @event_modifier_attribute
+| HashLocalSize [expression] line_termination @local_size_attribute
 | '#DEFINE' [pre_processor_arguments [expression]] line_termination @define_attribute
 ;
 
@@ -77,20 +75,6 @@ dim_sizes: expression (',' expression)*;
 dim_initializers: expression (',' expression)*;
 
 pre_processor_arguments: Identifier;
-
-event_modifier^:
-  '#SINGLE'
-| '#PRI'
-| '#LATER'
-| '#ONLY'
-| '#FUNCTION'
-| '#FUNCTIONS'
-;
-
-local_size_modifier^:
-  '#LOCALSIZE'
-| '#LOCALSSIZE'
-;
 
 storage_specifier^:
   'SAVEDATA'

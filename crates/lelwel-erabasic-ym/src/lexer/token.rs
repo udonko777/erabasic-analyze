@@ -204,22 +204,12 @@ pub enum Token {
     At,
     #[regex("#DIMS?")]
     HashDim,
-    #[token("#SINGLE")]
-    HashSingle,
-    #[token("#PRI")]
-    HashPri,
-    #[token("#LATER")]
-    HashLater,
-    #[token("#ONLY")]
-    HashOnly,
-    #[token("#FUNCTION")]
-    HashFunction,
-    #[token("#FUNCTIONS")]
-    HashFunctions,
-    #[token("#LOCALSIZE")]
+    /// `#SINGLE`, `#PRI`, `#LATER`, `#ONLY`, `#FUNCTION`, `#FUNCTIONS`.
+    #[regex("#(SINGLE|PRI|LATER|ONLY|FUNCTIONS?)")]
+    HashEventModifier,
+    /// `#LOCALSIZE`, `#LOCALSSIZE`.
+    #[regex("#LOCALS?SIZE")]
     HashLocalSize,
-    #[token("#LOCALSSIZE")]
-    HashLocalsSize,
     #[token("#DEFINE")]
     HashDefine,
     /// The storage specifiers of `#DIM` (`SAVEDATA`, `GLOBAL`, ...).
