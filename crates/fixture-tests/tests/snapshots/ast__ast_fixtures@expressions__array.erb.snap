@@ -9,7 +9,7 @@ File [0..133]
 
 --- uncovered ---
 line_termination "\n" [11..12]
-pre_processor "#DIM myArray = 1,2,3\n" [12..33]
-pre_processor "#DIM indexArray = 0,2,0\n" [33..57]
-pre_processor "#DIM ans = myArray:0 ; expect 1\n" [57..89]
-pre_processor "#DIM ans = myArray:(indexArray:1) ; expect 3" [89..133]
+dim_declaration "#DIM myArray = 1,2,3\n" [12..33]
+dim_declaration "#DIM indexArray = 0,2,0\n" [33..57]
+dim_declaration "#DIM ans = myArray:0 ; expect 1\n" [57..89]
+dim_declaration "#DIM ans = myArray:(indexArray:1) ; expect 3" [89..133]

@@ -4,19 +4,18 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/errors/dims_squote_eq.erb
 ---
 file [0..19]
-    pre_processor [0..19]
-        dim_declaration [0..19]
-            HashDIM "#DIMS" [0..5]
-            Whitespace " " [5..6]
-            pre_processor_arguments [6..7]
-                Identifier "a" [6..7]
-            Whitespace " " [7..8]
-            error [8..18]
-                SQuoteEq "'=" [8..10]
-                Whitespace " " [10..11]
-                StringConst "\"hello\"" [11..18]
-            line_termination [18..19]
-                LineTerminator "\n" [18..19]
+    dim_declaration [0..19]
+        HashDIM "#DIMS" [0..5]
+        Whitespace " " [5..6]
+        pre_processor_arguments [6..7]
+            Identifier "a" [6..7]
+        Whitespace " " [7..8]
+        error [8..18]
+            SQuoteEq "'=" [8..10]
+            Whitespace " " [10..11]
+            StringConst "\"hello\"" [11..18]
+        line_termination [18..19]
+            LineTerminator "\n" [18..19]
 
 --- diagnostics ---
 error: invalid syntax, expected one of: ',', <comment>, '=', <lineTerminator>

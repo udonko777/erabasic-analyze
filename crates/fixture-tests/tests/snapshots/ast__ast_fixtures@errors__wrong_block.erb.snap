@@ -9,6 +9,6 @@ File [0..106]
 
 --- uncovered ---
 line_termination "\n" [13..14]
-pre_processor "#DIM num = 0\n" [14..27]
+dim_declaration "#DIM num = 0\n" [14..27]
 line_termination "; forget linebreak\n" [31..50]
-control_structure "DO PRINTFORM {num}\n…" [54..106]
+block_do_loop "DO PRINTFORM {num}\n…" [54..106]

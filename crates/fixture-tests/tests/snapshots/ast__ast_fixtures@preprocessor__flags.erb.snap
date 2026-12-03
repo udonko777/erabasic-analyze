@@ -10,9 +10,9 @@ File [0..107]
 ├─ EventModifier Some("#ONLY") [20..26]
 ├─ EventModifier Some("#FUNCTION") [26..45]
 ├─ EventModifier Some("#FUNCTIONS") [45..67]
-├─ EventModifier Some("#LOCALSIZE") [67..78]
-├─ EventModifier Some("#LOCALSSIZE") [78..90]
-└─ EventModifier Some("#DEFINE") [90..107]
+├─ LocalSize Some("#LOCALSIZE") [67..78]
+├─ LocalSize Some("#LOCALSSIZE") [78..90]
+└─ Define Some("someName") [90..107]
 
 --- uncovered ---
 line_termination "\n" [7..8]

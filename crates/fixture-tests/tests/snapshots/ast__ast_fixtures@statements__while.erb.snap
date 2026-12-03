@@ -9,6 +9,6 @@ File [0..104]
 
 --- uncovered ---
 line_termination "\n" [11..12]
-pre_processor "#DIM num = 1\n" [12..25]
-control_structure "WHILE num + 1\n…" [29..93]
+dim_declaration "#DIM num = 1\n" [12..25]
+block_while_wend "WHILE num + 1\n…" [29..93]
 line_termination "; expect 10" [93..104]

@@ -6,7 +6,7 @@ input_file: crates/fixture-tests/fixtures/statements/misc_args.erb
 File [0..143]
 
 --- uncovered ---
-control_structure "SELECTCASE num\n…" [0..92]
+block_select_case "SELECTCASE num\n…" [0..92]
 return_statement "RETURN -1, -1\n" [92..106]
 command_others "CALL F, , x\n" [106..118]
 command_others "CALL G, ARG, \"a\" ,,, \"b\"\n" [118..143]

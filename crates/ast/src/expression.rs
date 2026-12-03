@@ -7,10 +7,16 @@ ast_node!(BinaryExpr, Rule::ExpressionBinary);
 ast_node!(UnaryExpr, Rule::ExpressionUnary);
 ast_node!(TernaryExpr, Rule::ExpressionTernary);
 ast_node!(ParenExpr, Rule::ExpressionParenthesis);
-// `StringConst` is the only `expression` alternative that isn't renamed or
-// elided, so it's the only case where a bare `Rule::Expression` node shows
-// up in the tree.
-ast_node!(StringLiteral, Rule::Expression);
+ast_node!(StringLiteral, Rule::StringLiteral);
+ast_node!(NumericLiteral, Rule::NumericLiteral);
+ast_node!(ExpressionList, Rule::ExpressionList);
+
+impl<'t> ExpressionList<'t> {
+    pub fn expressions(&self) -> impl Iterator<Item = Expression<'t>> + 't {
+        let cst = self.cst();
+        non_trivia_children(cst, self.syntax()).filter_map(move |n| Expression::cast(n, cst))
+    }
+}
 
 impl<'t> BinaryExpr<'t> {
     pub fn lhs(&self) -> Option<Expression<'t>> {
@@ -114,41 +120,8 @@ impl<'t> OperatorToken<'t> {
     }
 }
 
-/// A bare numeric literal token (`numeric_const` is elided, so it never gets
-/// its own rule node — the literal token appears directly as a child).
-#[derive(Debug, Clone, Copy)]
-pub struct NumericLiteral<'t> {
-    node: NodeRef,
-    cst: &'t Cst<'t>,
-}
-
-impl<'t> NumericLiteral<'t> {
-    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
-        match cst.get(node) {
-            Node::Token(
-                Token::DecimalConst
-                | Token::HexConst
-                | Token::BinaryConst
-                | Token::ScaledPowerOfTwoConst
-                | Token::ExponentIntegerConst,
-                _,
-            ) => Some(Self { node, cst }),
-            _ => None,
-        }
-    }
-
-    pub fn text(&self) -> &'t str {
-        &self.cst.source()[self.cst.span(self.node)]
-    }
-
-    pub fn span(&self) -> Span {
-        self.cst.span(self.node)
-    }
-}
-
-/// A parsed `expression`, covering both real rule nodes (binary/unary/
-/// ternary/parenthesized/string-literal) and the bare leaf tokens that
-/// elision leaves directly in the parent's child list (numeric literals).
+/// A parsed `expression`. Only the alternatives the AST covers so far are
+/// listed; the others (identifiers, FORM strings, ...) fail to cast.
 #[derive(Debug, Clone, Copy)]
 pub enum Expression<'t> {
     Binary(BinaryExpr<'t>),
@@ -177,7 +150,7 @@ impl<'t> Expression<'t> {
             Self::Ternary(n) => n.syntax(),
             Self::Parenthesis(n) => n.syntax(),
             Self::StringLiteral(n) => n.syntax(),
-            Self::NumericLiteral(n) => n.node,
+            Self::NumericLiteral(n) => n.syntax(),
         }
     }
 
@@ -188,7 +161,7 @@ impl<'t> Expression<'t> {
             Self::Ternary(n) => n.cst(),
             Self::Parenthesis(n) => n.cst(),
             Self::StringLiteral(n) => n.cst(),
-            Self::NumericLiteral(n) => n.cst,
+            Self::NumericLiteral(n) => n.cst(),
         }
     }
 
