@@ -19,7 +19,7 @@ File [0..189]
 
 --- uncovered ---
 line_termination "; comment\n" [14..24]
-command_unquoted_string "PRINTL EraBasic ready.\n" [28..51]
+command_raw_string "PRINTL EraBasic ready.\n" [28..51]
 line_termination "\n" [51..52]
 numeric_literal "0" [83..84]
 numeric_literal "1" [90..91]

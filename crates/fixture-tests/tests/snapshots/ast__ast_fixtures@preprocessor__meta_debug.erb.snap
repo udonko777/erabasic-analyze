@@ -11,6 +11,6 @@ File [0..99]
 └─ LineTermination [98..99]
 
 --- uncovered ---
-command_unquoted_string "PRINTL debug\n" [15..28]
-command_unquoted_string "PRINTL release\n" [52..67]
-command_unquoted_string "PRINTL debug\n" [78..91]
+command_raw_string "PRINTL debug\n" [15..28]
+command_raw_string "PRINTL release\n" [52..67]
+command_raw_string "PRINTL debug\n" [78..91]

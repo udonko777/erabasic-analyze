@@ -108,8 +108,8 @@ pre_processor_special_comment:
 ;
 
 statement^:
-  command_unquoted_string
-| command_allow_singlequote_literal
+  command_raw_string
+| command_squote_literal
 | command_form
 | command_call_form
 | command_goto
@@ -159,19 +159,19 @@ assignment_tail:
 ;
 
 // RawString consumes `;` literally, so no line comment here
-command_unquoted_string: RawStringCommand RawString LineTerminator;
+command_raw_string: RawStringCommand RawString LineTerminator;
 
 // PRINTV-family arguments; `'…` (up to the next `,`) is a string literal
-command_allow_singlequote_literal: SQuoteLiteralCommand [single_quote_args] line_termination;
+command_squote_literal: SQuoteLiteralCommand [squote_args] line_termination;
 
-single_quote_args: single_quote_literal_or_exp (',' single_quote_literal_or_exp)*;
+squote_args: squote_literal_or_exp (',' squote_literal_or_exp)*;
 
-single_quote_literal_or_exp^:
+squote_literal_or_exp^:
   expression
-| single_quote_literal
+| squote_literal
 ;
 
-single_quote_literal: SQuoteLiteral;
+squote_literal: SQuoteLiteral;
 
 command_form: FormCommand form_text*;
 
