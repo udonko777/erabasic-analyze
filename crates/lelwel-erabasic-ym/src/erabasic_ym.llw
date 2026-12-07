@@ -65,7 +65,11 @@ pre_processor_attribute:
 // `#DIM NAME, 10` / `#DIM NAME, 5, 5`: the array dimensions.
 // A size may be omitted, as in `#DIM REF NAME, ,`; only `REF` allows that,
 // which is left to the AST to check.
-dim_sizes: [expression] (',' [expression])*;
+dim_sizes: dim_size (',' dim_size)*;
+
+// One dimension; empty when omitted, so the n-th `dim_size` is always the n-th
+// dimension
+dim_size: [expression];
 
 // `#DIM NAME = 1, 2, 3`: the initial values
 dim_initializers: expression (',' expression)*;
@@ -347,11 +351,16 @@ identifier_expression:
   )
 ;
 
-call_args: [expression] (',' [expression])*;
+// `F(1, , 3)`: every slot between commas is an `argument` node, empty when
+// omitted, so the n-th `argument` is always the n-th argument.
+// `F()` has a single empty `argument` and no comma: that means no arguments.
+call_args: argument (',' argument)*;
 
 // Same shape as `call_args`, but a separate rule so that `)` doesn't leak
 // into the expected tokens of a command line
-command_args: [expression] (',' [expression])*;
+command_args: argument (',' argument)*;
+
+argument: [expression];
 
 expression_list: expression (',' expression)*;
 
