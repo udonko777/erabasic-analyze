@@ -4,8 +4,6 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/form_string/basic_form.erb
 ---
 File [0..146]
-├─ LineTermination [119..120]
-└─ LineTermination [145..146]
 
 --- uncovered ---
 assignment_statement "STR:0 = aaa\n" [0..12]
@@ -13,5 +11,5 @@ assignment_statement "RESULTS += STR:0\n" [12..29]
 assignment_statement "RESULTS += \"aaa\"\n" [29..46]
 command_others "PRINTS @\"result : %RESULTS%\"\n" [46..75]
 command_others "PRINTS \"str is\" + STR:0\n" [75..99]
-command_form "PRINTFORM %STR:0%！" [99..119]
-command_form "PRINTFORM %STR:0 + \"！\"%" [120..145]
+command_form "PRINTFORM %STR:0%！\n" [99..120]
+command_form "PRINTFORM %STR:0 + \"！\"%\n" [120..146]

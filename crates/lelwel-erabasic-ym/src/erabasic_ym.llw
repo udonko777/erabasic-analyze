@@ -110,7 +110,7 @@ identifier_statement^:
 ;
 
 // TODO: Warn about non-ignorable, non-comment trailing content in the AST
-labeled_statement: '$' Identifier [LabelTrailing];
+labeled_statement: '$' Identifier [LabelTrailing] line_termination;
 
 // Array access is a flat, colon-separated list: `ID(:INDEX)*`.
 // INDEX is a primary term and never an array access itself, so
@@ -148,7 +148,8 @@ squote_literal_or_exp^:
 
 squote_literal: SQuoteLiteral;
 
-command_form: FormCommand form_text*;
+// FORM text consumes `;` literally, so no line comment here
+command_form: FormCommand form_text* LineTerminator;
 
 // `CALLFORM name(args)` / `CALLFORM name, args` (also JUMPFORM, GOTOFORM and
 // the TRY variants). The name is FORM text ending at `(`, `[`, `,` or `;`.

@@ -4,10 +4,9 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/statements/goto_keyword_labels.erb
 ---
 File [0..78]
-└─ LineTermination [5..6]
 
 --- uncovered ---
-labeled_statement "$LOOP" [0..5]
+labeled_statement "$LOOP\n" [0..6]
 command_goto "GOTO LOOP\n" [6..16]
 command_goto "TRYGOTO IF\n" [16..27]
 command_goto "TRYCGOTO RETURN\n" [27..43]

@@ -4,12 +4,11 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/errors/form_trailing_escape.erb
 ---
 file [0..29]
-    command_form [0..14]
+    command_form [0..15]
         FormCommand "PRINTFORM" [0..9]
         Whitespace " " [9..10]
         form_raw_string [10..14]
             RawString "abc\\" [10..14]
-    line_termination [14..15]
         LineTerminator "\n" [14..15]
     command_others [15..29]
         Identifier "PRINTS" [15..21]
