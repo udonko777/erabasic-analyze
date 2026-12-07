@@ -21,4 +21,17 @@ impl<'a> ParserCallbacks<'a> for Parser<'a> {
             .with_message(message)
             .with_label(Label::primary((), span))
     }
+
+    /// Whether the next line is empty: an optional comment, possibly after
+    /// `;!;` / `;#;` markers.
+    fn predicate_single_line_if_1(&self) -> bool {
+        let mut i = 0;
+        while matches!(
+            self.peek(i),
+            Token::NotCommentMarker | Token::DebugCommentMarker
+        ) {
+            i += 1;
+        }
+        matches!(self.peek(i), Token::Comment | Token::LineTerminator)
+    }
 }

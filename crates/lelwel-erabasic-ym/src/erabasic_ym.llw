@@ -234,7 +234,11 @@ control_structure^:
 | block_do_loop
 ;
 
-single_line_if: SIf expression line_termination inner_definition;
+// Lines with nothing but an optional comment between `SIF` and its body are
+// skipped, so is a line with only `;!;` / `;#;`
+// markers and nothing after them (see `predicate_single_line_if_1`).
+// the grammar takes the debug-mode reading.
+single_line_if: SIf expression line_termination (?1 (empty_line | marked_line))* inner_definition;
 
 block_if: if_branch else_if_branch* [else_branch] EndIf line_termination;
 

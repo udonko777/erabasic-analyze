@@ -1,0 +1,16 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/statements/sif.erb
+---
+File [0..293]
+└─ Function Some("SIF_BODY") [0..293]
+   └─ FunctionBody [10..293]
+
+--- uncovered ---
+line_termination "\n" [9..10]
+single_line_if "SIF 1\n…" [10..51]
+single_line_if "SIF 1\n…" [51..134]
+single_line_if "SIF 1\n…" [134..216]
+single_line_if "SIF 1\n…" [216..273]
+command_raw_string "PRINTL Outside SIF.\n" [273..293]
