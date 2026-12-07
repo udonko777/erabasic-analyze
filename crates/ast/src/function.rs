@@ -2,6 +2,7 @@ use lelwel_erabasic_ym::lexer::Token;
 use lelwel_erabasic_ym::parser::{Cst, NodeRef, Rule};
 
 use crate::expression::{Expression, ExpressionList, VariableAccess};
+use crate::file::Definition;
 use crate::node::{AstNode, ErrorNode, ast_node, non_trivia_children};
 use crate::pre_processor::PreProcessor;
 
@@ -12,6 +13,11 @@ ast_node!(InnerDefinition, Rule::InnerDefinition);
 ast_node!(ReturnStatement, Rule::ReturnStatement);
 ast_node!(LineTermination, Rule::LineTermination);
 ast_node!(EmptyLine, Rule::EmptyLine);
+ast_node!(
+    /// A line prefixed with `;!;` or `;#;`, wrapping the line's own node.
+    MarkedLine,
+    Rule::MarkedLine
+);
 
 impl<'t> Function<'t> {
     pub fn name(&self) -> Option<&'t str> {
@@ -145,5 +151,19 @@ impl<'t> LineTermination<'t> {
         non_trivia_children(self.cst(), self.syntax())
             .find_map(|n| self.cst().match_token(n, Token::Comment))
             .map(|(text, _)| text)
+    }
+}
+
+impl<'t> MarkedLine<'t> {
+    /// `true` for `;#;` (debug mode only), `false` for `;!;`.
+    pub fn is_debug(&self) -> bool {
+        non_trivia_children(self.cst(), self.syntax())
+            .next()
+            .is_some_and(|n| self.cst().match_token(n, Token::DebugCommentMarker).is_some())
+    }
+
+    /// The marked line's own node.
+    pub fn line(&self) -> Option<Definition<'t>> {
+        non_trivia_children(self.cst(), self.syntax()).find_map(|n| Definition::cast(n, self.cst()))
     }
 }

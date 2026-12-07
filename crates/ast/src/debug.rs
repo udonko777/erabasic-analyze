@@ -131,6 +131,17 @@ impl Walker {
             Definition::Function(f) => self.function(f),
             Definition::Expression(e) => self.expression(e),
             Definition::EmptyLine(el) => self.empty_line(el),
+            Definition::MarkedLine(m) => {
+                self.tree.begin_child(format!(
+                    "MarkedLine debug={:?} [{:?}]",
+                    m.is_debug(),
+                    m.span()
+                ));
+                if let Some(line) = m.line() {
+                    self.definition(&line);
+                }
+                self.tree.end_child();
+            }
             Definition::Error(e) => {
                 self.tree
                     .add_empty_child(format!("Error {:?} [{:?}]", e.text(), e.span()));
@@ -213,13 +224,6 @@ impl Walker {
                     self.expression(&value);
                 }
                 self.tree.end_child();
-            }
-            PreProcessor::SpecialComment(c) => {
-                self.tree.add_empty_child(format!(
-                    "SpecialComment {:?} [{:?}]",
-                    c.text(),
-                    c.span()
-                ));
             }
         }
     }

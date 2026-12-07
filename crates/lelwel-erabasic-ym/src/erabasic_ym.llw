@@ -53,11 +53,6 @@ definition^:
 | inner_definition
 ;
 
-pre_processor^:
-  pre_processor_attribute
-| pre_processor_special_comment
-;
-
 // Every alternative is renamed, so no `pre_processor_attribute` node appears
 pre_processor_attribute:
   HashDim StorageSpecifier* [pre_processor_arguments [',' dim_sizes] ['=' dim_initializers]]
@@ -77,10 +72,12 @@ dim_initializers: expression (',' expression)*;
 
 pre_processor_arguments: Identifier;
 
-pre_processor_special_comment:
-  ';!;'
-| ';#;'
-;
+// `;!;` / `;#;` at the start of a line make the rest of the line code
+// (`;#;`: only in debug mode). The marker belongs to the line, so it wraps the
+// line's own node, e.g. the statement that `SIF` applies to.
+// A block's middle and closing lines (`ELSE`, `ENDIF`, `LOOP`, ...) are not
+// `inner_definition`s, so they cannot take a marker.
+marked_line: (';!;' | ';#;') inner_definition;
 
 statement^:
   command_raw_string
@@ -216,9 +213,10 @@ argument_declaration: <1 Identifier (':' index_term)* 1>variable_access ['=' exp
 function_body: (?t inner_definition)*;
 
 inner_definition^:
-  pre_processor
+  pre_processor_attribute
 | statement
 | control_structure
+| marked_line
 | empty_line
 ;
 

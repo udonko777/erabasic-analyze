@@ -3,21 +3,21 @@ source: crates/fixture-tests/tests/ast.rs
 expression: render(&source)
 input_file: crates/fixture-tests/fixtures/preprocessor/special_comment.erb
 ---
-File [0..240]
-├─ SpecialComment ";!;" [0..3]
+File [0..293]
+├─ MarkedLine debug=false [0..80]
 ├─ EmptyLine [80..81]
 │  └─ LineTermination [80..81]
-├─ SpecialComment ";#;" [81..84]
+├─ MarkedLine debug=true [81..134]
 ├─ EmptyLine [134..135]
 │  └─ LineTermination [134..135]
-├─ SpecialComment ";!;" [135..138]
-├─ EmptyLine [164..165]
-│  └─ LineTermination [164..165]
+├─ MarkedLine debug=false [135..165]
+│  └─ EmptyLine [164..165]
+│     └─ LineTermination [164..165]
 ├─ EmptyLine [165..166]
 │  └─ LineTermination [165..166]
-└─ Function Some("valid_function_definition") [166..240]
+└─ Function Some("valid_function_definition") [166..293]
    ├─ Argument "ARG:0"
-   └─ FunctionBody [203..240]
+   └─ FunctionBody [203..293]
 
 --- uncovered ---
 command_raw_string "PRINTL This line is treated as a comment in systems that do not support it.\n" [4..80]
@@ -25,4 +25,5 @@ command_raw_string "PRINTL This line is executed only in debug mode.\n" [85..134
 numeric_literal "0" [198..199]
 line_termination "\n" [200..201]
 empty_line "; comment on function!\n" [203..226]
-return_statement "RETURN ARG:0" [228..240]
+return_statement "RETURN ARG:0\n" [228..241]
+single_line_if "SIF 1\n…" [241..293]

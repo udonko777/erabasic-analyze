@@ -1,7 +1,7 @@
 use lelwel_erabasic_ym::parser::{Cst, NodeRef, Rule};
 
 use crate::expression::Expression;
-use crate::function::{EmptyLine, Function};
+use crate::function::{EmptyLine, Function, MarkedLine};
 use crate::node::{AstNode, ErrorNode, ast_node, non_trivia_children};
 use crate::pre_processor::PreProcessor;
 
@@ -26,6 +26,7 @@ pub enum Definition<'t> {
     Function(Function<'t>),
     Expression(Expression<'t>),
     EmptyLine(EmptyLine<'t>),
+    MarkedLine(MarkedLine<'t>),
     /// Content the parser couldn't match against any rule (e.g. a statement
     /// like `PRINTL ...`, since no statement grammar exists yet).
     Error(ErrorNode<'t>),
@@ -37,6 +38,7 @@ impl<'t> Definition<'t> {
             .map(Self::PreProcessor)
             .or_else(|| Function::cast(node, cst).map(Self::Function))
             .or_else(|| EmptyLine::cast(node, cst).map(Self::EmptyLine))
+            .or_else(|| MarkedLine::cast(node, cst).map(Self::MarkedLine))
             .or_else(|| Expression::cast(node, cst).map(Self::Expression))
             .or_else(|| ErrorNode::cast(node, cst).map(Self::Error))
     }
@@ -47,6 +49,7 @@ impl<'t> Definition<'t> {
             Self::Function(n) => n.syntax(),
             Self::Expression(n) => n.syntax(),
             Self::EmptyLine(n) => n.syntax(),
+            Self::MarkedLine(n) => n.syntax(),
             Self::Error(n) => n.syntax(),
         }
     }
@@ -57,6 +60,7 @@ impl<'t> Definition<'t> {
             Self::Function(n) => n.cst(),
             Self::Expression(n) => n.cst(),
             Self::EmptyLine(n) => n.cst(),
+            Self::MarkedLine(n) => n.cst(),
             Self::Error(n) => n.cst(),
         }
     }

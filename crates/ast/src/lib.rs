@@ -19,10 +19,10 @@ pub use expression::{
 pub use file::{Definition, File};
 pub use function::{
     Argument, EmptyLine, EndFunctionKeyword, Function, FunctionBody, InnerDefinition, InnerDefinitionKind,
-    LineTermination, ReturnStatement,
+    LineTermination, MarkedLine, ReturnStatement,
 };
 pub use node::{AstNode, ErrorNode};
 pub use pre_processor::{
     DefineAttribute, DimDeclaration, DimInitializers, EventModifierAttribute, LocalSizeAttribute,
-    PreProcessor, PreProcessorArguments, PreProcessorSpecialComment,
+    PreProcessor, PreProcessorArguments,
 };
