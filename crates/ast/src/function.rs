@@ -76,7 +76,7 @@ impl<'t> FunctionBody<'t> {
         self.children()
     }
 
-    /// The function's `RETURN`/`RETURNF`/`RETURNFORM` statement, if any.
+    /// The function's `RETURN`/`RETURNF` statement, if any.
     /// Nested under an `inner_definition`, so this searches the body's
     /// children rather than taking the first direct child.
     pub fn end_function(&self) -> Option<ReturnStatement<'t>> {
@@ -114,7 +114,6 @@ impl<'t> InnerDefinitionKind<'t> {
 pub enum EndFunctionKeyword {
     Return,
     ReturnF,
-    ReturnForm,
 }
 
 impl<'t> ReturnStatement<'t> {
@@ -124,8 +123,6 @@ impl<'t> ReturnStatement<'t> {
             Some(EndFunctionKeyword::Return)
         } else if self.cst().match_token(first, Token::ReturnF).is_some() {
             Some(EndFunctionKeyword::ReturnF)
-        } else if self.cst().match_token(first, Token::ReturnForm).is_some() {
-            Some(EndFunctionKeyword::ReturnForm)
         } else {
             None
         }

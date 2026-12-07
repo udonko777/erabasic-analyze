@@ -1,0 +1,36 @@
+---
+source: crates/fixture-tests/tests/cst.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/errors/return_form_percent.erb
+---
+file [0..77]
+    function [0..77]
+        At "@" [0..1]
+        Identifier "RETURN_FORM_PERCENT" [1..20]
+        line_termination [20..21]
+            LineTerminator "\n" [20..21]
+        function_body [21..77]
+            empty_line [21..58]
+                line_termination [21..58]
+                    Comment "; `%` opens `%…%` here, not modulo" [21..57]
+                    LineTerminator "\n" [57..58]
+            return_form_statement [58..77]
+                ReturnForm "RETURNFORM" [58..68]
+                Whitespace " " [68..69]
+                form_argument [69..76]
+                    form_raw_string [69..71]
+                        RawString "A " [69..71]
+                    string_form_literal [71..76]
+                        FormPercentOpen "%" [71..72]
+                        Whitespace " " [72..73]
+                        numeric_literal [73..76]
+                            DecimalConst "100" [73..76]
+                        FormPercentClose "" [76..76]
+                LineTerminator "\n" [76..77]
+
+--- diagnostics ---
+error: missing closing `%`
+  ┌─ fixture.erb:3:14
+  │
+3 │ RETURNFORM A % 100
+  │              ^^^^^

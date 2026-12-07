@@ -17,6 +17,8 @@ pub(super) enum FormEnd {
     /// Function name of `CALLFORM` and friends, terminated by `(`, `[`, `,`
     /// or `;` (Emuera's `LeftParenthesis_Bracket_Comma_Semicolon`).
     CallName,
+    /// An argument of `RETURNFORM`, terminated by `,`.
+    Comma,
 }
 
 /// What stopped `FormLexer::form`. The terminator itself is not consumed.
@@ -32,6 +34,8 @@ pub(super) enum FormStop {
     YenAt,
     /// `(`, `[`, `,` or `;` (only with [`FormEnd::CallName`]).
     CallName,
+    /// `,` (only with [`FormEnd::Comma`]).
+    Comma,
 }
 
 impl FormEnd {
@@ -49,6 +53,7 @@ impl FormEnd {
             FormEnd::CallName => rest
                 .starts_with(['(', '[', ',', ';'])
                 .then_some(FormStop::CallName),
+            FormEnd::Comma => rest.starts_with(',').then_some(FormStop::Comma),
         }
     }
 }
