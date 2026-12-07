@@ -254,7 +254,10 @@ single_line_if: SIf expression line_termination (?1 (empty_line | marked_line))*
 
 single_line_if_body: inner_definition;
 
-block_if: if_branch else_if_branch* [else_branch] EndIf line_termination;
+// Every block is made of whole lines: a `*_head` line, bodies (and the middle
+// lines that start them), and an `*_end` line. Each line node ends with its
+// own `line_termination`.
+block_if: if_branch else_if_branch* [else_branch] if_end;
 
 if_branch: if_head structure_body;
 else_if_branch: else_if_head structure_body;
@@ -263,10 +266,13 @@ else_branch: else_head structure_body;
 if_head: If expression line_termination;
 else_if_head: ElseIf expression line_termination;
 else_head: Else line_termination;
+if_end: EndIf line_termination;
 
-block_select_case:
-  SelectCase expression line_termination empty_line* case_branch* [case_else_branch] EndSelect line_termination
-;
+// Only empty lines may come between `SELECTCASE` and the first `CASE`
+block_select_case: select_case_head empty_line* case_branch* [case_else_branch] select_case_end;
+
+select_case_head: SelectCase expression line_termination;
+select_case_end: EndSelect line_termination;
 
 case_branch: case_head structure_body;
 case_else_branch: case_else_head structure_body;
@@ -289,22 +295,27 @@ case_clause:
 | expression [To expression] @case_clause_range
 ;
 
-block_repeat: repeat_head structure_body Rend line_termination;
+block_repeat: repeat_head structure_body repeat_end;
 
 repeat_head: Repeat expression line_termination;
+repeat_end: Rend line_termination;
 
-block_for_next: for_head structure_body Next line_termination;
+block_for_next: for_head structure_body for_end;
 
 // Positional: counter, start, end, [step]
 for_head: For identifier_expression ',' expression ',' expression [',' expression] line_termination;
+for_end: Next line_termination;
 
-block_while_wend: while_head structure_body Wend line_termination;
+block_while_wend: while_head structure_body while_end;
 
 while_head: While expression line_termination;
+while_end: Wend line_termination;
 
-block_do_loop: Do line_termination structure_body loop_condition line_termination;
+block_do_loop: do_head structure_body do_end;
 
-loop_condition: Loop expression;
+do_head: Do line_termination;
+// `LOOP cond`: the loop repeats while `cond` holds
+do_end: Loop expression line_termination;
 
 structure_body: (?t inner_definition)*;
 
