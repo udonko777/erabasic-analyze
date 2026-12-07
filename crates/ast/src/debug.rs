@@ -14,7 +14,7 @@ use lelwel_erabasic_ym::parser::{Cst, Node, NodeRef, Rule, Span};
 use ptree::{PrintConfig, TreeBuilder};
 
 use crate::{
-    AstNode, Definition, Expression, File, FunctionBody, InnerDefinitionKind, LineTermination,
+    AstNode, Definition, Expression, File, FunctionBody, InnerDefinitionKind, EmptyLine, LineTermination,
     PreProcessor,
 };
 
@@ -130,12 +130,33 @@ impl Walker {
             Definition::PreProcessor(pp) => self.pre_processor(pp),
             Definition::Function(f) => self.function(f),
             Definition::Expression(e) => self.expression(e),
-            Definition::LineTermination(lt) => self.line_termination(lt),
+            Definition::EmptyLine(el) => self.empty_line(el),
+            Definition::MarkedLine(m) => {
+                self.tree.begin_child(format!(
+                    "MarkedLine debug={:?} [{:?}]",
+                    m.is_debug(),
+                    m.span()
+                ));
+                if let Some(line) = m.line() {
+                    self.definition(&line);
+                }
+                self.tree.end_child();
+            }
             Definition::Error(e) => {
                 self.tree
                     .add_empty_child(format!("Error {:?} [{:?}]", e.text(), e.span()));
             }
         }
+    }
+
+    fn empty_line(&mut self, el: &EmptyLine<'_>) {
+        self.visit(el.syntax());
+        self.tree
+            .begin_child(format!("EmptyLine [{:?}]", el.span()));
+        if let Some(lt) = el.line_termination() {
+            self.line_termination(&lt);
+        }
+        self.tree.end_child();
     }
 
     fn line_termination(&mut self, lt: &LineTermination<'_>) {
@@ -204,13 +225,6 @@ impl Walker {
                 }
                 self.tree.end_child();
             }
-            PreProcessor::SpecialComment(c) => {
-                self.tree.add_empty_child(format!(
-                    "SpecialComment {:?} [{:?}]",
-                    c.text(),
-                    c.span()
-                ));
-            }
         }
     }
 
@@ -220,9 +234,13 @@ impl Walker {
             .begin_child(format!("Function {:?} [{:?}]", f.name(), f.span()));
         for arg in f.arguments() {
             self.visit(arg.syntax());
+            let variable = arg.variable();
+            if let Some(v) = &variable {
+                self.visit(v.syntax());
+            }
             let default = arg.default();
             self.tree
-                .begin_child(format!("Argument {:?}", arg.variable()));
+                .begin_child(format!("Argument {:?}", variable.map_or("", |v| v.text())));
             if let Some(e) = default {
                 self.expression(&e);
             }
@@ -260,7 +278,7 @@ impl Walker {
                     }
                     self.tree.end_child();
                 }
-                Some(InnerDefinitionKind::LineTermination(lt)) => self.line_termination(&lt),
+                Some(InnerDefinitionKind::EmptyLine(el)) => self.empty_line(&el),
                 None => {
                     self.tree.add_empty_child(format!(
                         "InnerDefinition(unrecognized) [{:?}]",

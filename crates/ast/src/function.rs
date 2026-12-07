@@ -1,7 +1,8 @@
 use lelwel_erabasic_ym::lexer::Token;
 use lelwel_erabasic_ym::parser::{Cst, NodeRef, Rule};
 
-use crate::expression::{Expression, ExpressionList};
+use crate::expression::{Expression, ExpressionList, VariableAccess};
+use crate::file::Definition;
 use crate::node::{AstNode, ErrorNode, ast_node, non_trivia_children};
 use crate::pre_processor::PreProcessor;
 
@@ -11,6 +12,12 @@ ast_node!(FunctionBody, Rule::FunctionBody);
 ast_node!(InnerDefinition, Rule::InnerDefinition);
 ast_node!(ReturnStatement, Rule::ReturnStatement);
 ast_node!(LineTermination, Rule::LineTermination);
+ast_node!(EmptyLine, Rule::EmptyLine);
+ast_node!(
+    /// A line prefixed with `;!;` or `;#;`, wrapping the line's own node.
+    MarkedLine,
+    Rule::MarkedLine
+);
 
 impl<'t> Function<'t> {
     pub fn name(&self) -> Option<&'t str> {
@@ -37,27 +44,13 @@ impl<'t> Function<'t> {
 impl<'t> Argument<'t> {
     /// The variable name (`ARG`, `ARGS`, a `#DIM`-ed local, ...).
     pub fn name(&self) -> Option<&'t str> {
-        self.cst()
-            .match_token(
-                non_trivia_children(self.cst(), self.syntax()).next()?,
-                Token::Identifier,
-            )
-            .map(|(text, _)| text)
+        self.variable()?.name()
     }
 
     /// The variable with its indices but without the default value, e.g.
-    /// `"ARG:1"` for `ARG:1 = 0`.
-    pub fn variable(&self) -> &'t str {
-        let cst = self.cst();
-        let mut end = None;
-        for n in non_trivia_children(cst, self.syntax()) {
-            if cst.match_token(n, Token::Eq).is_some() {
-                break;
-            }
-            end = Some(cst.span(n).end);
-        }
-        let span = self.span();
-        &cst.source()[span.start..end.unwrap_or(span.start)]
+    /// `ARG:1` for `ARG:1 = 0`.
+    pub fn variable(&self) -> Option<VariableAccess<'t>> {
+        self.child()
     }
 
     /// The default value expression after `=`, if any.
@@ -83,7 +76,7 @@ impl<'t> FunctionBody<'t> {
         self.children()
     }
 
-    /// The function's `RETURN`/`RETURNF`/`RETURNFORM` statement, if any.
+    /// The function's `RETURN`/`RETURNF` statement, if any.
     /// Nested under an `inner_definition`, so this searches the body's
     /// children rather than taking the first direct child.
     pub fn end_function(&self) -> Option<ReturnStatement<'t>> {
@@ -105,7 +98,7 @@ impl<'t> InnerDefinition<'t> {
 pub enum InnerDefinitionKind<'t> {
     PreProcessor(PreProcessor<'t>),
     ReturnStatement(ReturnStatement<'t>),
-    LineTermination(LineTermination<'t>),
+    EmptyLine(EmptyLine<'t>),
 }
 
 impl<'t> InnerDefinitionKind<'t> {
@@ -113,7 +106,7 @@ impl<'t> InnerDefinitionKind<'t> {
         PreProcessor::cast(node, cst)
             .map(Self::PreProcessor)
             .or_else(|| ReturnStatement::cast(node, cst).map(Self::ReturnStatement))
-            .or_else(|| LineTermination::cast(node, cst).map(Self::LineTermination))
+            .or_else(|| EmptyLine::cast(node, cst).map(Self::EmptyLine))
     }
 }
 
@@ -121,7 +114,6 @@ impl<'t> InnerDefinitionKind<'t> {
 pub enum EndFunctionKeyword {
     Return,
     ReturnF,
-    ReturnForm,
 }
 
 impl<'t> ReturnStatement<'t> {
@@ -131,8 +123,6 @@ impl<'t> ReturnStatement<'t> {
             Some(EndFunctionKeyword::Return)
         } else if self.cst().match_token(first, Token::ReturnF).is_some() {
             Some(EndFunctionKeyword::ReturnF)
-        } else if self.cst().match_token(first, Token::ReturnForm).is_some() {
-            Some(EndFunctionKeyword::ReturnForm)
         } else {
             None
         }
@@ -147,10 +137,30 @@ impl<'t> ReturnStatement<'t> {
     }
 }
 
+impl<'t> EmptyLine<'t> {
+    pub fn line_termination(&self) -> Option<LineTermination<'t>> {
+        self.child()
+    }
+}
+
 impl<'t> LineTermination<'t> {
     pub fn comment(&self) -> Option<&'t str> {
         non_trivia_children(self.cst(), self.syntax())
             .find_map(|n| self.cst().match_token(n, Token::Comment))
             .map(|(text, _)| text)
+    }
+}
+
+impl<'t> MarkedLine<'t> {
+    /// `true` for `;#;` (debug mode only), `false` for `;!;`.
+    pub fn is_debug(&self) -> bool {
+        non_trivia_children(self.cst(), self.syntax())
+            .next()
+            .is_some_and(|n| self.cst().match_token(n, Token::DebugCommentMarker).is_some())
+    }
+
+    /// The marked line's own node.
+    pub fn line(&self) -> Option<Definition<'t>> {
+        non_trivia_children(self.cst(), self.syntax()).find_map(|n| Definition::cast(n, self.cst()))
     }
 }

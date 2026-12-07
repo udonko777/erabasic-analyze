@@ -1,0 +1,14 @@
+@SIF_BODY
+SIF 1
+	PRINTL The next line is the body.
+SIF 1
+	; Comment-only and blank lines are skipped.
+
+	PRINTL The body is this line.
+SIF 1
+;#;
+;!; ; Marker-only lines are skipped too.
+	PRINTL The body is this line.
+SIF 1
+;#;PRINTL A marked line is the body in debug mode.
+PRINTL Outside SIF.

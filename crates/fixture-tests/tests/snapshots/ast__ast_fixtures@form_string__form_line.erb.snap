@@ -4,17 +4,11 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/form_string/form_line.erb
 ---
 File [0..147]
-├─ LineTermination [25..26]
-├─ LineTermination [52..53]
-├─ LineTermination [81..82]
-├─ LineTermination [99..100]
-├─ LineTermination [114..115]
-└─ LineTermination [146..147]
 
 --- uncovered ---
-command_form "PRINTFORM \\@ X ? t # f \\@" [0..25]
-command_form "PRINTFORM pre\\@X?t#f\\@post" [26..52]
-command_form "PRINTFORM %(A % B)% and %A%=" [53..81]
-command_form "PRINTFORM ab***cd" [82..99]
-command_form "PRINTFORM \\***" [100..114]
-command_form "PRINTFORM \"quoted\" @\"at\" #sharp" [115..146]
+command_form "PRINTFORM \\@ X ? t # f \\@\n" [0..26]
+command_form "PRINTFORM pre\\@X?t#f\\@post\n" [26..53]
+command_form "PRINTFORM %(A % B)% and %A%=\n" [53..82]
+command_form "PRINTFORM ab***cd\n" [82..100]
+command_form "PRINTFORM \\***\n" [100..115]
+command_form "PRINTFORM \"quoted\" @\"at\" #sharp\n" [115..147]

@@ -10,4 +10,4 @@ File [0..94]
 --- uncovered ---
 line_termination "\n" [12..13]
 block_repeat "REPEAT 4\n…" [17..84]
-line_termination "; expect 2" [84..94]
+empty_line "; expect 2" [84..94]

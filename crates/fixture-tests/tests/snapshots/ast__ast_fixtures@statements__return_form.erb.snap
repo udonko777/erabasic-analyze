@@ -1,0 +1,14 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/statements/return_form.erb
+---
+File [0..84]
+└─ Function Some("RETURN_FORM") [0..84]
+   └─ FunctionBody [13..84]
+
+--- uncovered ---
+line_termination "\n" [12..13]
+return_form_statement "RETURNFORM %STR%\n" [13..30]
+return_form_statement "RETURNFORM {A}0, B%C%, ; is literal text\n" [30..71]
+return_form_statement "RETURNFORM ,\n" [71..84]

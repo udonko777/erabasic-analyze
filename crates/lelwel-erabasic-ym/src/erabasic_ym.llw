@@ -53,11 +53,6 @@ definition^:
 | inner_definition
 ;
 
-pre_processor^:
-  pre_processor_attribute
-| pre_processor_special_comment
-;
-
 // Every alternative is renamed, so no `pre_processor_attribute` node appears
 pre_processor_attribute:
   HashDim StorageSpecifier* [pre_processor_arguments [',' dim_sizes] ['=' dim_initializers]]
@@ -70,17 +65,23 @@ pre_processor_attribute:
 // `#DIM NAME, 10` / `#DIM NAME, 5, 5`: the array dimensions.
 // A size may be omitted, as in `#DIM REF NAME, ,`; only `REF` allows that,
 // which is left to the AST to check.
-dim_sizes: [expression] (',' [expression])*;
+dim_sizes: dim_size (',' dim_size)*;
+
+// One dimension; empty when omitted, so the n-th `dim_size` is always the n-th
+// dimension
+dim_size: [expression];
 
 // `#DIM NAME = 1, 2, 3`: the initial values
 dim_initializers: expression (',' expression)*;
 
 pre_processor_arguments: Identifier;
 
-pre_processor_special_comment:
-  ';!;'
-| ';#;'
-;
+// `;!;` / `;#;` at the start of a line make the rest of the line code
+// (`;#;`: only in debug mode). The marker belongs to the line, so it wraps the
+// line's own node, e.g. the statement that `SIF` applies to.
+// A block's middle and closing lines (`ELSE`, `ENDIF`, `LOOP`, ...) are not
+// `inner_definition`s, so they cannot take a marker.
+marked_line: (';!;' | ';#;') inner_definition;
 
 statement^:
   command_raw_string
@@ -89,6 +90,7 @@ statement^:
 | command_call_form
 | command_goto
 | return_statement
+| return_form_statement
 | identifier_statement
 | labeled_statement
 ; //and more
@@ -110,7 +112,7 @@ identifier_statement^:
 ;
 
 // TODO: Warn about non-ignorable, non-comment trailing content in the AST
-labeled_statement: '$' Identifier [LabelTrailing];
+labeled_statement: '$' Identifier [LabelTrailing] line_termination;
 
 // Array access is a flat, colon-separated list: `ID(:INDEX)*`.
 // INDEX is a primary term and never an array access itself, so
@@ -148,7 +150,8 @@ squote_literal_or_exp^:
 
 squote_literal: SQuoteLiteral;
 
-command_form: FormCommand form_text*;
+// FORM text consumes `;` literally, so no line comment here
+command_form: FormCommand form_text* LineTerminator;
 
 // `CALLFORM name(args)` / `CALLFORM name, args` (also JUMPFORM, GOTOFORM and
 // the TRY variants). The name is FORM text ending at `(`, `[`, `,` or `;`.
@@ -208,21 +211,29 @@ arguments^:
 ;
 
 // An argument is any variable (`ARG`, `ARGS:1`, a `#DIM`-ed local, ...),
-// optionally with a default value
-argument_declaration: Identifier (':' index_term)* ['=' expression];
+// optionally with a default value. The variable is a `variable_access` node, so
+// its indices never mix with the default value.
+argument_declaration: <1 Identifier (':' index_term)* 1>variable_access ['=' expression];
 
 function_body: (?t inner_definition)*;
 
 inner_definition^:
-  pre_processor
+  pre_processor_attribute
 | statement
 | control_structure
-| line_termination
+| marked_line
+| empty_line
 ;
 
-return_statement: return_keyword [expression_list] line_termination;
+return_statement: ('RETURN' | 'RETURNF') [expression_list] line_termination;
 
-return_keyword^: 'RETURN' | 'RETURNF' | 'RETURNFORM';
+// `RETURNFORM` takes FORM strings separated by `,`; each one's value is parsed
+// as an expression at run time, so `%` opens `%…%` instead of being modulo.
+// FORM text consumes `;` literally, so no line comment here
+return_form_statement: 'RETURNFORM' form_argument (',' form_argument)* LineTerminator;
+
+// One FORM string among several separated by `,`; it may be empty
+form_argument: form_text*;
 
 control_structure^:
   single_line_if
@@ -234,9 +245,19 @@ control_structure^:
 | block_do_loop
 ;
 
-single_line_if: SIf expression line_termination inner_definition;
+// Lines with nothing but an optional comment between `SIF` and its body are
+// skipped, so is a line with only `;!;` / `;#;`
+// markers and nothing after them (see `predicate_single_line_if_1`).
+// the grammar takes the debug-mode reading.
+// The skipped lines are `inner_definition`s too, so the body gets its own node.
+single_line_if: SIf expression line_termination (?1 (empty_line | marked_line))* single_line_if_body;
 
-block_if: if_branch else_if_branch* [else_branch] EndIf line_termination;
+single_line_if_body: inner_definition;
+
+// Every block is made of whole lines: a `*_head` line, bodies (and the middle
+// lines that start them), and an `*_end` line. Each line node ends with its
+// own `line_termination`.
+block_if: if_branch else_if_branch* [else_branch] if_end;
 
 if_branch: if_head structure_body;
 else_if_branch: else_if_head structure_body;
@@ -245,10 +266,13 @@ else_branch: else_head structure_body;
 if_head: If expression line_termination;
 else_if_head: ElseIf expression line_termination;
 else_head: Else line_termination;
+if_end: EndIf line_termination;
 
-block_select_case:
-  SelectCase expression line_termination* case_branch* [case_else_branch] EndSelect line_termination
-;
+// Only empty lines may come between `SELECTCASE` and the first `CASE`
+block_select_case: select_case_head empty_line* case_branch* [case_else_branch] select_case_end;
+
+select_case_head: SelectCase expression line_termination;
+select_case_end: EndSelect line_termination;
 
 case_branch: case_head structure_body;
 case_else_branch: case_else_head structure_body;
@@ -271,22 +295,27 @@ case_clause:
 | expression [To expression] @case_clause_range
 ;
 
-block_repeat: repeat_head structure_body Rend line_termination;
+block_repeat: repeat_head structure_body repeat_end;
 
 repeat_head: Repeat expression line_termination;
+repeat_end: Rend line_termination;
 
-block_for_next: for_head structure_body Next line_termination;
+block_for_next: for_head structure_body for_end;
 
 // Positional: counter, start, end, [step]
 for_head: For identifier_expression ',' expression ',' expression [',' expression] line_termination;
+for_end: Next line_termination;
 
-block_while_wend: while_head structure_body Wend line_termination;
+block_while_wend: while_head structure_body while_end;
 
 while_head: While expression line_termination;
+while_end: Wend line_termination;
 
-block_do_loop: Do line_termination structure_body loop_condition line_termination;
+block_do_loop: do_head structure_body do_end;
 
-loop_condition: Loop expression;
+do_head: Do line_termination;
+// `LOOP cond`: the loop repeats while `cond` holds
+do_end: Loop expression line_termination;
 
 structure_body: (?t inner_definition)*;
 
@@ -336,11 +365,16 @@ identifier_expression:
   )
 ;
 
-call_args: [expression] (',' [expression])*;
+// `F(1, , 3)`: every slot between commas is an `argument` node, empty when
+// omitted, so the n-th `argument` is always the n-th argument.
+// `F()` has a single empty `argument` and no comma: that means no arguments.
+call_args: argument (',' argument)*;
 
 // Same shape as `call_args`, but a separate rule so that `)` doesn't leak
 // into the expected tokens of a command line
-command_args: [expression] (',' [expression])*;
+command_args: argument (',' argument)*;
+
+argument: [expression];
 
 expression_list: expression (',' expression)*;
 
@@ -351,3 +385,7 @@ rename_ref: '[[' RawString ']]';
 // whenever the source doesn't already end with one, so this rule can still
 // match a statement line that ends at end of input. See `tokenize` in lexer.rs.
 line_termination: [Comment] LineTerminator;
+
+// A line with nothing but an optional comment. A separate node from the
+// `line_termination` that ends every other line, so the two never mix.
+empty_line: line_termination;

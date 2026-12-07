@@ -9,5 +9,4 @@ File [0..56]
 
 --- uncovered ---
 line_termination "\n" [37..38]
-command_form "PRINTFORM %[[foo%" [38..55]
-line_termination "\n" [55..56]
+command_form "PRINTFORM %[[foo%\n" [38..56]

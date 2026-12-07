@@ -14,15 +14,15 @@ mod pre_processor;
 
 pub use expression::{
     BinaryExpr, Expression, ExpressionList, NumericLiteral, OperatorToken, ParenExpr, StringLiteral, TernaryExpr,
-    UnaryExpr,
+    UnaryExpr, VariableAccess,
 };
 pub use file::{Definition, File};
 pub use function::{
-    Argument, EndFunctionKeyword, Function, FunctionBody, InnerDefinition, InnerDefinitionKind,
-    LineTermination, ReturnStatement,
+    Argument, EmptyLine, EndFunctionKeyword, Function, FunctionBody, InnerDefinition, InnerDefinitionKind,
+    LineTermination, MarkedLine, ReturnStatement,
 };
 pub use node::{AstNode, ErrorNode};
 pub use pre_processor::{
     DefineAttribute, DimDeclaration, DimInitializers, EventModifierAttribute, LocalSizeAttribute,
-    PreProcessor, PreProcessorArguments, PreProcessorSpecialComment,
+    PreProcessor, PreProcessorArguments,
 };

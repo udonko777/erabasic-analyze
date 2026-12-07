@@ -10,9 +10,9 @@ File [0..79]
 
 --- uncovered ---
 line_termination "\n" [5..6]
-line_termination "\n" [7..8]
+empty_line "\n" [7..8]
 command_raw_string "PRINT a\n…" [19..29]
 command_others "PRINT b\n…" [33..45]
 command_raw_string "PRINT c\n…" [48..58]
-line_termination "\n" [59..60]
+empty_line "\n" [59..60]
 command_raw_string "PRINT unterminated\n" [60..79]

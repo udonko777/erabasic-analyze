@@ -1,7 +1,7 @@
 use lelwel_erabasic_ym::parser::{Cst, NodeRef, Rule};
 
 use crate::expression::Expression;
-use crate::function::{Function, LineTermination};
+use crate::function::{EmptyLine, Function, MarkedLine};
 use crate::node::{AstNode, ErrorNode, ast_node, non_trivia_children};
 use crate::pre_processor::PreProcessor;
 
@@ -25,7 +25,8 @@ pub enum Definition<'t> {
     PreProcessor(PreProcessor<'t>),
     Function(Function<'t>),
     Expression(Expression<'t>),
-    LineTermination(LineTermination<'t>),
+    EmptyLine(EmptyLine<'t>),
+    MarkedLine(MarkedLine<'t>),
     /// Content the parser couldn't match against any rule (e.g. a statement
     /// like `PRINTL ...`, since no statement grammar exists yet).
     Error(ErrorNode<'t>),
@@ -36,7 +37,8 @@ impl<'t> Definition<'t> {
         PreProcessor::cast(node, cst)
             .map(Self::PreProcessor)
             .or_else(|| Function::cast(node, cst).map(Self::Function))
-            .or_else(|| LineTermination::cast(node, cst).map(Self::LineTermination))
+            .or_else(|| EmptyLine::cast(node, cst).map(Self::EmptyLine))
+            .or_else(|| MarkedLine::cast(node, cst).map(Self::MarkedLine))
             .or_else(|| Expression::cast(node, cst).map(Self::Expression))
             .or_else(|| ErrorNode::cast(node, cst).map(Self::Error))
     }
@@ -46,7 +48,8 @@ impl<'t> Definition<'t> {
             Self::PreProcessor(n) => n.syntax(),
             Self::Function(n) => n.syntax(),
             Self::Expression(n) => n.syntax(),
-            Self::LineTermination(n) => n.syntax(),
+            Self::EmptyLine(n) => n.syntax(),
+            Self::MarkedLine(n) => n.syntax(),
             Self::Error(n) => n.syntax(),
         }
     }
@@ -56,7 +59,8 @@ impl<'t> Definition<'t> {
             Self::PreProcessor(n) => n.cst(),
             Self::Function(n) => n.cst(),
             Self::Expression(n) => n.cst(),
-            Self::LineTermination(n) => n.cst(),
+            Self::EmptyLine(n) => n.cst(),
+            Self::MarkedLine(n) => n.cst(),
             Self::Error(n) => n.cst(),
         }
     }

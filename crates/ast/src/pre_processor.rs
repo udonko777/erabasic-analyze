@@ -11,17 +11,15 @@ ast_node!(EventModifierAttribute, Rule::EventModifierAttribute);
 ast_node!(LocalSizeAttribute, Rule::LocalSizeAttribute);
 ast_node!(DefineAttribute, Rule::DefineAttribute);
 ast_node!(PreProcessorArguments, Rule::PreProcessorArguments);
-ast_node!(PreProcessorSpecialComment, Rule::PreProcessorSpecialComment);
 
-/// `pre_processor` is elided in the grammar, so the chosen alternative
-/// appears directly in the parent.
+/// Every alternative of `pre_processor_attribute` is renamed, so the chosen
+/// alternative appears directly in the parent.
 #[derive(Debug, Clone, Copy)]
 pub enum PreProcessor<'t> {
     DimDeclaration(DimDeclaration<'t>),
     EventModifier(EventModifierAttribute<'t>),
     LocalSize(LocalSizeAttribute<'t>),
     Define(DefineAttribute<'t>),
-    SpecialComment(PreProcessorSpecialComment<'t>),
 }
 
 impl<'t> PreProcessor<'t> {
@@ -31,7 +29,6 @@ impl<'t> PreProcessor<'t> {
             .or_else(|| EventModifierAttribute::cast(node, cst).map(Self::EventModifier))
             .or_else(|| LocalSizeAttribute::cast(node, cst).map(Self::LocalSize))
             .or_else(|| DefineAttribute::cast(node, cst).map(Self::Define))
-            .or_else(|| PreProcessorSpecialComment::cast(node, cst).map(Self::SpecialComment))
     }
 
     pub fn syntax(&self) -> NodeRef {
@@ -40,7 +37,6 @@ impl<'t> PreProcessor<'t> {
             Self::EventModifier(n) => n.syntax(),
             Self::LocalSize(n) => n.syntax(),
             Self::Define(n) => n.syntax(),
-            Self::SpecialComment(n) => n.syntax(),
         }
     }
 
@@ -50,7 +46,6 @@ impl<'t> PreProcessor<'t> {
             Self::EventModifier(n) => n.cst(),
             Self::LocalSize(n) => n.cst(),
             Self::Define(n) => n.cst(),
-            Self::SpecialComment(n) => n.cst(),
         }
     }
 }
@@ -144,12 +139,6 @@ impl<'t> DefineAttribute<'t> {
 
     pub fn value(&self) -> Option<Expression<'t>> {
         non_trivia_children(self.cst(), self.syntax()).find_map(|n| Expression::cast(n, self.cst()))
-    }
-}
-
-impl<'t> PreProcessorSpecialComment<'t> {
-    pub fn is_debug(&self) -> bool {
-        self.text().trim() == ";#;"
     }
 }
 

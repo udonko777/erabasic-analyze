@@ -4,8 +4,7 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/errors/form_trailing_escape.erb
 ---
 File [0..29]
-└─ LineTermination [14..15]
 
 --- uncovered ---
-command_form "PRINTFORM abc\\" [0..14]
+command_form "PRINTFORM abc\\\n" [0..15]
 command_others "PRINTS @\"abc\\\n" [15..29]

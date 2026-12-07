@@ -4,8 +4,7 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/errors/form_string_unclosed_percent.erb
 ---
 File [0..26]
-└─ LineTermination [25..26]
 
 --- uncovered ---
 command_others "PRINTS @\"%A\"\n" [0..13]
-command_form "PRINTFORM {A" [13..25]
+command_form "PRINTFORM {A\n" [13..26]

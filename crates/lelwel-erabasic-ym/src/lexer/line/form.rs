@@ -73,6 +73,19 @@ pub(super) fn lex_call_form_name(cur: &mut Cursor<'_, '_>) {
     debug_assert!(matches!(stop, FormStop::Eol | FormStop::CallName));
 }
 
+/// Lexes the arguments of `RETURNFORM`, FORM texts separated by `,`, up to,
+/// but not including, the line terminator, right after the `ReturnForm`
+/// token was pushed. As with [`lex_form_line`], `;` is literal text.
+///
+/// The separator after the command is split off as in [`lex_form_line`].
+pub(super) fn lex_form_args(cur: &mut Cursor<'_, '_>) {
+    cur.bump_separator();
+    let mut form = FormLexer::new(cur);
+    while form.form(FormEnd::Comma) == FormStop::Comma {
+        form.cur.bump_token(Token::Comma, 1);
+    }
+}
+
 /// Lexes the rest of `@"…"` right after [`Token::FormStringOpen`] was pushed.
 pub(super) fn lex_form_string(cur: &mut Cursor<'_, '_>) {
     FormLexer::new(cur).form_string_rest();
