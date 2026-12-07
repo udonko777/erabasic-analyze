@@ -4,9 +4,10 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/functions/arguments.erb
 ---
 file [0..141]
-    line_termination [0..56]
-        Comment "; bare ARG / ARGS, private variables and default values" [0..55]
-        LineTerminator "\n" [55..56]
+    empty_line [0..56]
+        line_termination [0..56]
+            Comment "; bare ARG / ARGS, private variables and default values" [0..55]
+            LineTerminator "\n" [55..56]
     function [56..65]
         At "@" [56..57]
         Identifier "f1" [57..59]

@@ -4,17 +4,19 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/preprocessor/skip.erb
 ---
 File [0..366]
-├─ LineTermination [87..88]
-├─ LineTermination [88..89]
+├─ EmptyLine [87..88]
+│  └─ LineTermination [87..88]
+├─ EmptyLine [88..89]
+│  └─ LineTermination [88..89]
 └─ Function Some("func") [89..366]
    └─ FunctionBody [97..366]
 
 --- uncovered ---
 line_termination "\n" [94..95]
 command_raw_string "PRINTL before\n" [97..111]
-line_termination "\n" [179..180]
+empty_line "\n" [179..180]
 command_raw_string "PRINTL after\n" [182..195]
 block_if "IF 1\n…" [197..265]
 pre_processor_special_comment ";!;" [267..270]
-line_termination "\n" [301..302]
+empty_line "\n" [301..302]
 command_raw_string "PRINTL [SKIPSTART] in the middle of a line is not a directive\n" [304..366]

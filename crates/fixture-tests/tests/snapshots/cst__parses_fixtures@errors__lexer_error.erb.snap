@@ -45,8 +45,9 @@ file [0..30]
             Identifier "num" [26..29]
             error [29..30]
                 RBrace "}" [29..30]
-            line_termination [30..30]
-                LineTerminator "" [30..30]
+            empty_line [30..30]
+                line_termination [30..30]
+                    LineTerminator "" [30..30]
 
 --- diagnostics ---
 error: invalid syntax, expected one of: '@', <callform command>, <comment>, ';#;', 'DO', '$', <end of file>, 'FOR', <form command>, <goto command>, '#DEFINE', '#DIM(S)', <event modifier>, '#LOCAL(S)SIZE', <identifier>, 'IF', <line terminator>, ';!;', <raw string command>, 'REPEAT', 'RETURN', 'RETURNF', 'RETURNFORM', 'SIF', <single quote literal command>, 'SELECTCASE', 'WHILE'

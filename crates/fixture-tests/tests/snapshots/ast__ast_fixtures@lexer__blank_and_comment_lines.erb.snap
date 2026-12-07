@@ -4,7 +4,11 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/lexer/blank_and_comment_lines.erb
 ---
 File [0..10]
-├─ LineTermination [0..4]
-├─ LineTermination [4..5]
-├─ LineTermination [5..6]
-└─ LineTermination [6..10]
+├─ EmptyLine [0..4]
+│  └─ LineTermination [0..4]
+├─ EmptyLine [4..5]
+│  └─ LineTermination [4..5]
+├─ EmptyLine [5..6]
+│  └─ LineTermination [5..6]
+└─ EmptyLine [6..10]
+   └─ LineTermination [6..10]

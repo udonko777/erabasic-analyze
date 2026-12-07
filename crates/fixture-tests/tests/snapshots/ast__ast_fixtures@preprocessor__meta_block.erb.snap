@@ -4,12 +4,18 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/preprocessor/meta_block.erb
 ---
 File [0..249]
-├─ LineTermination [11..12]
-├─ LineTermination [54..55]
-├─ LineTermination [122..123]
-├─ LineTermination [175..176]
-├─ LineTermination [176..177]
-└─ LineTermination [249..249]
+├─ EmptyLine [11..12]
+│  └─ LineTermination [11..12]
+├─ EmptyLine [54..55]
+│  └─ LineTermination [54..55]
+├─ EmptyLine [122..123]
+│  └─ LineTermination [122..123]
+├─ EmptyLine [175..176]
+│  └─ LineTermination [175..176]
+├─ EmptyLine [176..177]
+│  └─ LineTermination [176..177]
+└─ EmptyLine [249..249]
+   └─ LineTermination [249..249]
 
 --- uncovered ---
 command_raw_string "PRINTL HOGE is defined\n" [16..39]

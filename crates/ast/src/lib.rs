@@ -18,7 +18,7 @@ pub use expression::{
 };
 pub use file::{Definition, File};
 pub use function::{
-    Argument, EndFunctionKeyword, Function, FunctionBody, InnerDefinition, InnerDefinitionKind,
+    Argument, EmptyLine, EndFunctionKeyword, Function, FunctionBody, InnerDefinition, InnerDefinitionKind,
     LineTermination, ReturnStatement,
 };
 pub use node::{AstNode, ErrorNode};

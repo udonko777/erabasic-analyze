@@ -11,6 +11,7 @@ ast_node!(FunctionBody, Rule::FunctionBody);
 ast_node!(InnerDefinition, Rule::InnerDefinition);
 ast_node!(ReturnStatement, Rule::ReturnStatement);
 ast_node!(LineTermination, Rule::LineTermination);
+ast_node!(EmptyLine, Rule::EmptyLine);
 
 impl<'t> Function<'t> {
     pub fn name(&self) -> Option<&'t str> {
@@ -105,7 +106,7 @@ impl<'t> InnerDefinition<'t> {
 pub enum InnerDefinitionKind<'t> {
     PreProcessor(PreProcessor<'t>),
     ReturnStatement(ReturnStatement<'t>),
-    LineTermination(LineTermination<'t>),
+    EmptyLine(EmptyLine<'t>),
 }
 
 impl<'t> InnerDefinitionKind<'t> {
@@ -113,7 +114,7 @@ impl<'t> InnerDefinitionKind<'t> {
         PreProcessor::cast(node, cst)
             .map(Self::PreProcessor)
             .or_else(|| ReturnStatement::cast(node, cst).map(Self::ReturnStatement))
-            .or_else(|| LineTermination::cast(node, cst).map(Self::LineTermination))
+            .or_else(|| EmptyLine::cast(node, cst).map(Self::EmptyLine))
     }
 }
 
@@ -142,6 +143,12 @@ impl<'t> ReturnStatement<'t> {
         self.child()
     }
 
+    pub fn line_termination(&self) -> Option<LineTermination<'t>> {
+        self.child()
+    }
+}
+
+impl<'t> EmptyLine<'t> {
     pub fn line_termination(&self) -> Option<LineTermination<'t>> {
         self.child()
     }

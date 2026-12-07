@@ -218,7 +218,7 @@ inner_definition^:
   pre_processor
 | statement
 | control_structure
-| line_termination
+| empty_line
 ;
 
 return_statement: return_keyword [expression_list] line_termination;
@@ -248,7 +248,7 @@ else_if_head: ElseIf expression line_termination;
 else_head: Else line_termination;
 
 block_select_case:
-  SelectCase expression line_termination* case_branch* [case_else_branch] EndSelect line_termination
+  SelectCase expression line_termination empty_line* case_branch* [case_else_branch] EndSelect line_termination
 ;
 
 case_branch: case_head structure_body;
@@ -352,3 +352,7 @@ rename_ref: '[[' RawString ']]';
 // whenever the source doesn't already end with one, so this rule can still
 // match a statement line that ends at end of input. See `tokenize` in lexer.rs.
 line_termination: [Comment] LineTerminator;
+
+// A line with nothing but an optional comment. A separate node from the
+// `line_termination` that ends every other line, so the two never mix.
+empty_line: line_termination;

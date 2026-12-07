@@ -4,7 +4,8 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/functions/arguments.erb
 ---
 File [0..141]
-├─ LineTermination [0..56]
+├─ EmptyLine [0..56]
+│  └─ LineTermination [0..56]
 ├─ Function Some("f1") [56..65]
 │  ├─ Argument "ARG"
 │  └─ FunctionBody [65..65]
