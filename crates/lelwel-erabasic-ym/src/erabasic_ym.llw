@@ -209,8 +209,9 @@ arguments^:
 ;
 
 // An argument is any variable (`ARG`, `ARGS:1`, a `#DIM`-ed local, ...),
-// optionally with a default value
-argument_declaration: Identifier (':' index_term)* ['=' expression];
+// optionally with a default value. The variable is a `variable_access` node, so
+// its indices never mix with the default value.
+argument_declaration: <1 Identifier (':' index_term)* 1>variable_access ['=' expression];
 
 function_body: (?t inner_definition)*;
 

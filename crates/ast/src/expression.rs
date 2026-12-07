@@ -10,6 +10,19 @@ ast_node!(ParenExpr, Rule::ExpressionParenthesis);
 ast_node!(StringLiteral, Rule::StringLiteral);
 ast_node!(NumericLiteral, Rule::NumericLiteral);
 ast_node!(ExpressionList, Rule::ExpressionList);
+ast_node!(VariableAccess, Rule::VariableAccess);
+
+impl<'t> VariableAccess<'t> {
+    /// The variable name, without indices.
+    pub fn name(&self) -> Option<&'t str> {
+        self.cst()
+            .match_token(
+                non_trivia_children(self.cst(), self.syntax()).next()?,
+                Token::Identifier,
+            )
+            .map(|(text, _)| text)
+    }
+}
 
 impl<'t> ExpressionList<'t> {
     pub fn expressions(&self) -> impl Iterator<Item = Expression<'t>> + 't {

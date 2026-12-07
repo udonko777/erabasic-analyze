@@ -14,7 +14,7 @@ mod pre_processor;
 
 pub use expression::{
     BinaryExpr, Expression, ExpressionList, NumericLiteral, OperatorToken, ParenExpr, StringLiteral, TernaryExpr,
-    UnaryExpr,
+    UnaryExpr, VariableAccess,
 };
 pub use file::{Definition, File};
 pub use function::{

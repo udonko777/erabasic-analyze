@@ -230,9 +230,13 @@ impl Walker {
             .begin_child(format!("Function {:?} [{:?}]", f.name(), f.span()));
         for arg in f.arguments() {
             self.visit(arg.syntax());
+            let variable = arg.variable();
+            if let Some(v) = &variable {
+                self.visit(v.syntax());
+            }
             let default = arg.default();
             self.tree
-                .begin_child(format!("Argument {:?}", arg.variable()));
+                .begin_child(format!("Argument {:?}", variable.map_or("", |v| v.text())));
             if let Some(e) = default {
                 self.expression(&e);
             }

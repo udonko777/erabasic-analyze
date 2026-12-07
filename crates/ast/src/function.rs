@@ -1,7 +1,7 @@
 use lelwel_erabasic_ym::lexer::Token;
 use lelwel_erabasic_ym::parser::{Cst, NodeRef, Rule};
 
-use crate::expression::{Expression, ExpressionList};
+use crate::expression::{Expression, ExpressionList, VariableAccess};
 use crate::node::{AstNode, ErrorNode, ast_node, non_trivia_children};
 use crate::pre_processor::PreProcessor;
 
@@ -38,27 +38,13 @@ impl<'t> Function<'t> {
 impl<'t> Argument<'t> {
     /// The variable name (`ARG`, `ARGS`, a `#DIM`-ed local, ...).
     pub fn name(&self) -> Option<&'t str> {
-        self.cst()
-            .match_token(
-                non_trivia_children(self.cst(), self.syntax()).next()?,
-                Token::Identifier,
-            )
-            .map(|(text, _)| text)
+        self.variable()?.name()
     }
 
     /// The variable with its indices but without the default value, e.g.
-    /// `"ARG:1"` for `ARG:1 = 0`.
-    pub fn variable(&self) -> &'t str {
-        let cst = self.cst();
-        let mut end = None;
-        for n in non_trivia_children(cst, self.syntax()) {
-            if cst.match_token(n, Token::Eq).is_some() {
-                break;
-            }
-            end = Some(cst.span(n).end);
-        }
-        let span = self.span();
-        &cst.source()[span.start..end.unwrap_or(span.start)]
+    /// `ARG:1` for `ARG:1 = 0`.
+    pub fn variable(&self) -> Option<VariableAccess<'t>> {
+        self.child()
     }
 
     /// The default value expression after `=`, if any.
