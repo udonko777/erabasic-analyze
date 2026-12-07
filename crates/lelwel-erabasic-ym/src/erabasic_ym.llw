@@ -249,7 +249,10 @@ control_structure^:
 // skipped, so is a line with only `;!;` / `;#;`
 // markers and nothing after them (see `predicate_single_line_if_1`).
 // the grammar takes the debug-mode reading.
-single_line_if: SIf expression line_termination (?1 (empty_line | marked_line))* inner_definition;
+// The skipped lines are `inner_definition`s too, so the body gets its own node.
+single_line_if: SIf expression line_termination (?1 (empty_line | marked_line))* single_line_if_body;
+
+single_line_if_body: inner_definition;
 
 block_if: if_branch else_if_branch* [else_branch] EndIf line_termination;
 
