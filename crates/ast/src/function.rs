@@ -156,7 +156,11 @@ impl<'t> MarkedLine<'t> {
     pub fn is_debug(&self) -> bool {
         non_trivia_children(self.cst(), self.syntax())
             .next()
-            .is_some_and(|n| self.cst().match_token(n, Token::DebugCommentMarker).is_some())
+            .is_some_and(|n| {
+                self.cst()
+                    .match_token(n, Token::DebugCommentMarker)
+                    .is_some()
+            })
     }
 
     /// The marked line's own node.
