@@ -1,54 +1,10 @@
 use lelwel_erabasic_ym::lexer::Token;
-use lelwel_erabasic_ym::parser::{Cst, NodeRef, Rule};
 
-use crate::expression::Expression;
-use crate::function::LineTermination;
-use crate::node::{AstNode, ast_node, non_trivia_children};
-
-ast_node!(DimDeclaration, Rule::DimDeclaration);
-ast_node!(DimInitializers, Rule::DimInitializers);
-ast_node!(EventModifierAttribute, Rule::EventModifierAttribute);
-ast_node!(LocalSizeAttribute, Rule::LocalSizeAttribute);
-ast_node!(DefineAttribute, Rule::DefineAttribute);
-ast_node!(PreProcessorArguments, Rule::PreProcessorArguments);
-
-/// Every alternative of `pre_processor_attribute` is renamed, so the chosen
-/// alternative appears directly in the parent.
-#[derive(Debug, Clone, Copy)]
-pub enum PreProcessor<'t> {
-    DimDeclaration(DimDeclaration<'t>),
-    EventModifier(EventModifierAttribute<'t>),
-    LocalSize(LocalSizeAttribute<'t>),
-    Define(DefineAttribute<'t>),
-}
-
-impl<'t> PreProcessor<'t> {
-    pub fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
-        DimDeclaration::cast(node, cst)
-            .map(Self::DimDeclaration)
-            .or_else(|| EventModifierAttribute::cast(node, cst).map(Self::EventModifier))
-            .or_else(|| LocalSizeAttribute::cast(node, cst).map(Self::LocalSize))
-            .or_else(|| DefineAttribute::cast(node, cst).map(Self::Define))
-    }
-
-    pub fn syntax(&self) -> NodeRef {
-        match self {
-            Self::DimDeclaration(n) => n.syntax(),
-            Self::EventModifier(n) => n.syntax(),
-            Self::LocalSize(n) => n.syntax(),
-            Self::Define(n) => n.syntax(),
-        }
-    }
-
-    pub fn cst(&self) -> &'t Cst<'t> {
-        match self {
-            Self::DimDeclaration(n) => n.cst(),
-            Self::EventModifier(n) => n.cst(),
-            Self::LocalSize(n) => n.cst(),
-            Self::Define(n) => n.cst(),
-        }
-    }
-}
+use crate::generated::{
+    DefineAttribute, DimDeclaration, DimInitializers, EventModifierAttribute, Expression,
+    LineTermination, LocalSizeAttribute, PreProcessorArguments,
+};
+use crate::node::{AstNode, non_trivia_children};
 
 /// The text of the first non-trivia child, i.e. the leading keyword token.
 fn keyword<'t, N: AstNode<'t>>(node: &N) -> Option<&'t str> {

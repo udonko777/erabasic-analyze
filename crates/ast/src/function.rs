@@ -1,22 +1,10 @@
 use lelwel_erabasic_ym::lexer::Token;
-use lelwel_erabasic_ym::parser::{Cst, NodeRef, Rule};
 
-use crate::expression::{Expression, ExpressionList, VariableAccess};
-use crate::file::Definition;
-use crate::node::{AstNode, ErrorNode, ast_node, non_trivia_children};
-use crate::pre_processor::PreProcessor;
-
-ast_node!(Function, Rule::Function);
-ast_node!(Argument, Rule::ArgumentDeclaration);
-ast_node!(FunctionBody, Rule::FunctionBody);
-ast_node!(ReturnStatement, Rule::ReturnStatement);
-ast_node!(LineTermination, Rule::LineTermination);
-ast_node!(EmptyLine, Rule::EmptyLine);
-ast_node!(
-    /// A line prefixed with `;!;` or `;#;`, wrapping the line's own node.
-    MarkedLine,
-    Rule::MarkedLine
-);
+use crate::generated::{
+    Argument, EmptyLine, ErrorNode, Expression, ExpressionList, Function, FunctionBody,
+    InnerDefinitionKind, LineTermination, MarkedLine, ReturnStatement, VariableAccess,
+};
+use crate::node::{AstNode, non_trivia_children};
 
 impl<'t> Function<'t> {
     pub fn name(&self) -> Option<&'t str> {
@@ -90,24 +78,6 @@ impl<'t> FunctionBody<'t> {
     }
 }
 
-#[derive(Debug, Clone, Copy)]
-pub enum InnerDefinitionKind<'t> {
-    PreProcessor(PreProcessor<'t>),
-    ReturnStatement(ReturnStatement<'t>),
-    EmptyLine(EmptyLine<'t>),
-    MarkedLine(MarkedLine<'t>),
-}
-
-impl<'t> InnerDefinitionKind<'t> {
-    pub(crate) fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
-        PreProcessor::cast(node, cst)
-            .map(Self::PreProcessor)
-            .or_else(|| ReturnStatement::cast(node, cst).map(Self::ReturnStatement))
-            .or_else(|| EmptyLine::cast(node, cst).map(Self::EmptyLine))
-            .or_else(|| MarkedLine::cast(node, cst).map(Self::MarkedLine))
-    }
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EndFunctionKeyword {
     Return,
@@ -162,7 +132,8 @@ impl<'t> MarkedLine<'t> {
     }
 
     /// The marked line's own node.
-    pub fn line(&self) -> Option<Definition<'t>> {
-        non_trivia_children(self.cst(), self.syntax()).find_map(|n| Definition::cast(n, self.cst()))
+    pub fn line(&self) -> Option<crate::generated::Definition<'t>> {
+        non_trivia_children(self.cst(), self.syntax())
+            .find_map(|n| crate::generated::Definition::cast(n, self.cst()))
     }
 }

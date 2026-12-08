@@ -1,5 +1,5 @@
 use clap::Parser as _;
-use xtask::{corpus, dist};
+use xtask::{codegen, corpus, dist};
 
 /// Development tasks for erabasic-analyze.
 #[derive(clap::Parser)]
@@ -14,6 +14,8 @@ enum Command {
     Corpus(corpus::Args),
     /// Build a VSIX for one platform with the `erabasic-ls` binary bundled (into `target/dist/`).
     Dist(dist::Args),
+    /// Generate `crates/ast/src/generated.rs` from `crates/ast/erabasic.ungram`.
+    Codegen(codegen::Args),
 }
 
 fn main() -> anyhow::Result<std::process::ExitCode> {
@@ -21,5 +23,6 @@ fn main() -> anyhow::Result<std::process::ExitCode> {
     match cli.command {
         Command::Corpus(args) => corpus::run(args),
         Command::Dist(args) => dist::run(args),
+        Command::Codegen(args) => codegen::run(args),
     }
 }

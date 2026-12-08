@@ -26,6 +26,11 @@ itertools = "0.15.0"
 anyhow = "1.0.104"
 serde = { version = "1.0.229", features = ["derive"] }
 xshell = "0.2.7"
+ungrammar = "1"
+quote = "1"
+proc-macro2 = "1"
+prettyplease = "0.2"
+syn = { version = "2", features = ["full"] }
 
 [lints]
 workspace = true

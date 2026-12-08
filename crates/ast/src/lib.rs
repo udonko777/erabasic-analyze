@@ -3,26 +3,27 @@
 //! around a `NodeRef` plus a borrow of the underlying `Cst`, and every
 //! accessor returns `Option` so callers degrade gracefully wherever the
 //! grammar is still incomplete (unrecognized content surfaces as
-//! [`node::ErrorNode`]/[`file::Definition::Error`] instead of panicking).
+//! [`ErrorNode`]/[`Definition::Error`] instead of panicking).
+//!
+//! Struct and enum boilerplate is generated from `erabasic.ungram` via
+//! `cargo xtask codegen` → `src/generated.rs`. Accessor methods live in the
+//! sibling source files.
 
 pub mod debug;
 mod expression;
 mod file;
 mod function;
+pub mod generated;
 mod node;
 mod pre_processor;
 
-pub use expression::{
-    BinaryExpr, Expression, ExpressionList, NumericLiteral, OperatorToken, ParenExpr,
-    StringLiteral, TernaryExpr, UnaryExpr, VariableAccess,
+pub use expression::OperatorToken;
+pub use function::EndFunctionKeyword;
+pub use generated::{
+    Argument, BinaryExpr, DefineAttribute, Definition, DimDeclaration, DimInitializers, EmptyLine,
+    ErrorNode, EventModifierAttribute, Expression, ExpressionList, File, Function, FunctionBody,
+    InnerDefinitionKind, LineTermination, LocalSizeAttribute, MarkedLine, NumericLiteral,
+    ParenExpr, PreProcessor, PreProcessorArguments, ReturnStatement, StringLiteral, TernaryExpr,
+    UnaryExpr, VariableAccess,
 };
-pub use file::{Definition, File};
-pub use function::{
-    Argument, EmptyLine, EndFunctionKeyword, Function, FunctionBody, InnerDefinitionKind,
-    LineTermination, MarkedLine, ReturnStatement,
-};
-pub use node::{AstNode, ErrorNode};
-pub use pre_processor::{
-    DefineAttribute, DimDeclaration, DimInitializers, EventModifierAttribute, LocalSizeAttribute,
-    PreProcessor, PreProcessorArguments,
-};
+pub use node::AstNode;

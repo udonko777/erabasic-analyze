@@ -1,0 +1,84 @@
+// erabasic AST grammar.
+//
+// Each entry is either a struct node (wraps a single CST Rule variant)
+// or an enum node (alternation over several node types).
+// Labeled alternations (Variant:NodeType) control the enum variant name.
+// Field labels (field:NodeType) are documentation; accessor methods are
+// written by hand in the sibling impl files.
+//
+// Struct nodes whose name differs from the Rule variant are mapped in
+// codegen.rs::node_to_rule().
+// Token literals (e.g. 'newline') are documentation only; the codegen
+// ignores them when generating the AstNode impl.
+
+File = Definition*
+
+// function
+
+Function = Argument* body:FunctionBody
+Argument = variable:VariableAccess default:Expression
+FunctionBody = InnerDefinitionKind*
+ReturnStatement = values:ExpressionList line_termination:LineTermination
+EmptyLine = line_termination:LineTermination
+MarkedLine = line:Definition
+LineTermination = 'newline'
+
+// expression
+
+BinaryExpr = lhs:Expression rhs:Expression
+UnaryExpr = Expression
+TernaryExpr = condition:Expression then_branch:Expression else_branch:Expression
+ParenExpr = inner:Expression
+StringLiteral = 'string_const'
+NumericLiteral = 'integer_or_real_const'
+ExpressionList = Expression*
+VariableAccess = 'identifier'
+
+// pre-processor attributes
+
+DimDeclaration =
+  name:PreProcessorArguments
+  initializers:DimInitializers
+  line_termination:LineTermination
+DimInitializers = Expression*
+EventModifierAttribute = argument:PreProcessorArguments
+LocalSizeAttribute = size:Expression
+DefineAttribute =
+  name:PreProcessorArguments
+  value:Expression
+PreProcessorArguments = 'identifier'
+
+// error recovery
+
+ErrorNode = 'error'
+
+// enum nodes (alternations)
+
+Expression =
+  Binary:BinaryExpr
+| Unary:UnaryExpr
+| Ternary:TernaryExpr
+| Parenthesis:ParenExpr
+| StringLiteral
+| NumericLiteral
+
+PreProcessor =
+  DimDeclaration
+| EventModifier:EventModifierAttribute
+| LocalSize:LocalSizeAttribute
+| Define:DefineAttribute
+
+// Cast order matters: more-specific nodes before less-specific ones.
+Definition =
+  PreProcessor
+| Function
+| EmptyLine
+| MarkedLine
+| Expression
+| Error:ErrorNode
+
+InnerDefinitionKind =
+  PreProcessor
+| ReturnStatement
+| EmptyLine
+| MarkedLine

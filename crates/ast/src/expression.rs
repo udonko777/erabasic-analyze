@@ -1,16 +1,11 @@
 use lelwel_erabasic_ym::lexer::Token;
-use lelwel_erabasic_ym::parser::{Cst, Node, NodeRef, Rule, Span};
+use lelwel_erabasic_ym::parser::{Cst, Node, NodeRef, Span};
 
-use crate::node::{AstNode, ast_node, non_trivia_children};
-
-ast_node!(BinaryExpr, Rule::ExpressionBinary);
-ast_node!(UnaryExpr, Rule::ExpressionUnary);
-ast_node!(TernaryExpr, Rule::ExpressionTernary);
-ast_node!(ParenExpr, Rule::ExpressionParenthesis);
-ast_node!(StringLiteral, Rule::StringLiteral);
-ast_node!(NumericLiteral, Rule::NumericLiteral);
-ast_node!(ExpressionList, Rule::ExpressionList);
-ast_node!(VariableAccess, Rule::VariableAccess);
+use crate::generated::Expression;
+use crate::generated::{
+    BinaryExpr, ExpressionList, ParenExpr, StringLiteral, TernaryExpr, UnaryExpr, VariableAccess,
+};
+use crate::node::{AstNode, non_trivia_children};
 
 impl<'t> VariableAccess<'t> {
     /// The variable name, without indices.
@@ -110,7 +105,7 @@ pub struct OperatorToken<'t> {
 }
 
 impl<'t> OperatorToken<'t> {
-    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+    pub(crate) fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
         match cst.get(node) {
             Node::Token(..) => Some(Self { node, cst }),
             Node::Rule(..) => None,
@@ -130,59 +125,5 @@ impl<'t> OperatorToken<'t> {
 
     pub fn span(&self) -> Span {
         self.cst.span(self.node)
-    }
-}
-
-/// A parsed `expression`. Only the alternatives the AST covers so far are
-/// listed; the others (identifiers, FORM strings, ...) fail to cast.
-#[derive(Debug, Clone, Copy)]
-pub enum Expression<'t> {
-    Binary(BinaryExpr<'t>),
-    Unary(UnaryExpr<'t>),
-    Ternary(TernaryExpr<'t>),
-    Parenthesis(ParenExpr<'t>),
-    StringLiteral(StringLiteral<'t>),
-    NumericLiteral(NumericLiteral<'t>),
-}
-
-impl<'t> Expression<'t> {
-    pub fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
-        BinaryExpr::cast(node, cst)
-            .map(Self::Binary)
-            .or_else(|| UnaryExpr::cast(node, cst).map(Self::Unary))
-            .or_else(|| TernaryExpr::cast(node, cst).map(Self::Ternary))
-            .or_else(|| ParenExpr::cast(node, cst).map(Self::Parenthesis))
-            .or_else(|| StringLiteral::cast(node, cst).map(Self::StringLiteral))
-            .or_else(|| NumericLiteral::cast(node, cst).map(Self::NumericLiteral))
-    }
-
-    pub fn syntax(&self) -> NodeRef {
-        match self {
-            Self::Binary(n) => n.syntax(),
-            Self::Unary(n) => n.syntax(),
-            Self::Ternary(n) => n.syntax(),
-            Self::Parenthesis(n) => n.syntax(),
-            Self::StringLiteral(n) => n.syntax(),
-            Self::NumericLiteral(n) => n.syntax(),
-        }
-    }
-
-    pub fn cst(&self) -> &'t Cst<'t> {
-        match self {
-            Self::Binary(n) => n.cst(),
-            Self::Unary(n) => n.cst(),
-            Self::Ternary(n) => n.cst(),
-            Self::Parenthesis(n) => n.cst(),
-            Self::StringLiteral(n) => n.cst(),
-            Self::NumericLiteral(n) => n.cst(),
-        }
-    }
-
-    pub fn span(&self) -> Span {
-        self.cst().span(self.syntax())
-    }
-
-    pub fn text(&self) -> &'t str {
-        &self.cst().source()[self.span()]
     }
 }
