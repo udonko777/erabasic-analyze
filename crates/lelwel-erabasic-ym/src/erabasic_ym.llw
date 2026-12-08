@@ -291,8 +291,13 @@ repeat_end: Rend line_termination;
 
 block_for_next: for_head structure_body for_end;
 
-// Positional: counter, start, end, [step]
-for_head: For identifier_expression ',' expression ',' expression [',' expression] line_termination;
+for_head: For for_counter ',' for_start ',' for_limit [',' for_step] line_termination;
+
+for_counter: identifier_expression;
+for_start: expression;
+for_limit: expression;
+for_step: expression;
+
 for_end: Next line_termination;
 
 block_while_wend: while_head structure_body while_end;
