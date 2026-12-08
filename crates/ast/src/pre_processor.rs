@@ -141,4 +141,3 @@ impl<'t> DefineAttribute<'t> {
         non_trivia_children(self.cst(), self.syntax()).find_map(|n| Expression::cast(n, self.cst()))
     }
 }
-

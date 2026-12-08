@@ -14,8 +14,8 @@ use lelwel_erabasic_ym::parser::{Cst, Node, NodeRef, Rule, Span};
 use ptree::{PrintConfig, TreeBuilder};
 
 use crate::{
-    AstNode, Definition, Expression, File, FunctionBody, InnerDefinitionKind, EmptyLine, LineTermination,
-    PreProcessor,
+    AstNode, Definition, EmptyLine, Expression, File, FunctionBody, InnerDefinitionKind,
+    LineTermination, PreProcessor,
 };
 
 /// A CST rule node that the AST did not reach.
@@ -200,11 +200,8 @@ impl Walker {
                 ));
             }
             PreProcessor::LocalSize(l) => {
-                self.tree.begin_child(format!(
-                    "LocalSize {:?} [{:?}]",
-                    l.keyword(),
-                    l.span()
-                ));
+                self.tree
+                    .begin_child(format!("LocalSize {:?} [{:?}]", l.keyword(), l.span()));
                 if let Some(size) = l.size() {
                     self.expression(&size);
                 }
