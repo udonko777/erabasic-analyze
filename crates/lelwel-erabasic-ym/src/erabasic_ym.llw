@@ -53,7 +53,6 @@ definition^:
 | inner_definition
 ;
 
-// Every alternative is renamed, so no `pre_processor_attribute` node appears
 pre_processor_attribute:
   HashDim StorageSpecifier* [pre_processor_arguments [',' dim_sizes] ['=' dim_initializers]]
   line_termination @dim_declaration
@@ -67,20 +66,15 @@ pre_processor_attribute:
 // which is left to the AST to check.
 dim_sizes: dim_size (',' dim_size)*;
 
-// One dimension; empty when omitted, so the n-th `dim_size` is always the n-th
-// dimension
+// One dimension; empty when omitted
 dim_size: [expression];
 
-// `#DIM NAME = 1, 2, 3`: the initial values
 dim_initializers: expression (',' expression)*;
 
 pre_processor_arguments: Identifier;
 
 // `;!;` / `;#;` at the start of a line make the rest of the line code
-// (`;#;`: only in debug mode). The marker belongs to the line, so it wraps the
-// line's own node, e.g. the statement that `SIF` applies to.
-// A block's middle and closing lines (`ELSE`, `ENDIF`, `LOOP`, ...) are not
-// `inner_definition`s, so they cannot take a marker.
+// (`;#;`: only in debug mode)
 marked_line: (';!;' | ';#;') inner_definition;
 
 statement^:
@@ -158,8 +152,7 @@ command_form: FormCommand form_text* LineTerminator;
 // TODO: the deprecated `CALLFORM name[subnames]` form
 command_call_form: CallFormCommand form_text* [call_form_arguments] line_termination;
 
-// `GOTO label` (also TRYGOTO, TRYCGOTO). The lexer reads the label as an
-// Identifier even if it is a keyword, e.g. `GOTO LOOP`.
+// The lexer reads the label as an Identifier even if it is a keyword, e.g. `GOTO LOOP`
 command_goto: GotoCommand [Identifier] line_termination;
 
 call_form_arguments^:
@@ -210,9 +203,7 @@ arguments^:
 | '(' [argument_declaration (',' argument_declaration)*] ')'
 ;
 
-// An argument is any variable (`ARG`, `ARGS:1`, a `#DIM`-ed local, ...),
-// optionally with a default value. The variable is a `variable_access` node, so
-// its indices never mix with the default value.
+// An argument is any variable (`ARG`, `ARGS:1`, a `#DIM`-ed local, ...)
 argument_declaration: <1 Identifier (':' index_term)* 1>variable_access ['=' expression];
 
 function_body: (?t inner_definition)*;
@@ -227,12 +218,11 @@ inner_definition^:
 
 return_statement: ('RETURN' | 'RETURNF') [expression_list] line_termination;
 
-// `RETURNFORM` takes FORM strings separated by `,`; each one's value is parsed
-// as an expression at run time, so `%` opens `%…%` instead of being modulo.
+// Each value is parsed as an expression at run time, so `%` opens `%…%`, not modulo.
 // FORM text consumes `;` literally, so no line comment here
 return_form_statement: 'RETURNFORM' form_argument (',' form_argument)* LineTerminator;
 
-// One FORM string among several separated by `,`; it may be empty
+// may be empty
 form_argument: form_text*;
 
 control_structure^:
@@ -245,12 +235,11 @@ control_structure^:
 | block_do_loop
 ;
 
-// Lines with nothing but an optional comment between `SIF` and its body are
-// skipped, so is a line with only `;!;` / `;#;`
-// markers and nothing after them (see `predicate_single_line_if_1`).
-// the grammar takes the debug-mode reading.
-// The skipped lines are `inner_definition`s too, so the body gets its own node.
-single_line_if: SIf expression line_termination (?1 (empty_line | marked_line))* single_line_if_body;
+// Empty lines and marker-only lines between `SIF` and its body are skipped
+// (see `predicate_single_line_if_1`); `;#;` is read as in debug mode.
+single_line_if:
+  SIf expression line_termination (?1 (empty_line | marked_line))* single_line_if_body
+;
 
 single_line_if_body: inner_definition;
 
