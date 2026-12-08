@@ -266,7 +266,8 @@ select_case_end: EndSelect line_termination;
 case_branch: case_head structure_body;
 case_else_branch: case_else_head structure_body;
 
-case_head: Case case_clause (',' [case_clause])* line_termination;
+// A clause cannot be omitted
+case_head: Case case_clause (?t ',' case_clause)* [','] line_termination;
 case_else_head: CaseElse line_termination;
 
 case_is_operator^:
