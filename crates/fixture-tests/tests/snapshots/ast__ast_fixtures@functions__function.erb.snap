@@ -6,29 +6,38 @@ input_file: crates/fixture-tests/fixtures/functions/function.erb
 File [0..189]
 ├─ Function Some("SYSTEM_TITLE") [0..52]
 │  └─ FunctionBody [28..52]
+│     └─ EmptyLine [51..52]
+│        └─ LineTermination [51..52]
 ├─ Function Some("my_func_with_parentheses") [52..111]
 │  ├─ Argument "ARG:0"
 │  ├─ Argument "ARGS:1"
 │  └─ FunctionBody [97..111]
+│     ├─ ReturnStatement Some(Return) [97..110]
+│     │  └─ LineTermination [109..110]
+│     └─ EmptyLine [110..111]
+│        └─ LineTermination [110..111]
 └─ Function Some("my_expression_func") [111..189]
    ├─ Argument "ARG:0"
    ├─ Argument "ARGS:0"
    ├─ Argument "ARG:2"
    │  └─ NumericLiteral "1" [152..153]
    └─ FunctionBody [154..189]
+      ├─ EventModifier Some("#FUNCTION") [154..164]
+      └─ ReturnStatement Some(ReturnF) [168..189]
+         ├─ Binary Some("*") [176..189]
+         └─ LineTermination [189..189]
 
 --- uncovered ---
 line_termination "; comment\n" [14..24]
 command_raw_string "PRINTL EraBasic ready.\n" [28..51]
-empty_line "\n" [51..52]
 numeric_literal "0" [83..84]
 numeric_literal "1" [90..91]
 line_termination "\n" [92..93]
-return_statement "RETURN ARG:0\n" [97..110]
-empty_line "\n" [110..111]
+variable_access "ARG:0" [104..109]
 numeric_literal "0" [135..136]
 numeric_literal "0" [142..143]
 numeric_literal "2" [148..149]
 line_termination "\n" [153..154]
-event_modifier_attribute "#FUNCTION\n" [154..164]
-return_statement "RETURNF ARG:0 * ARG:0" [168..189]
+line_termination "\n" [163..164]
+variable_access "ARG:0" [176..181]
+variable_access "ARG:0" [184..189]

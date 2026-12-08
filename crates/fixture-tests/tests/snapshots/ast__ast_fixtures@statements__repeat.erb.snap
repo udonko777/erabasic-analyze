@@ -6,8 +6,9 @@ input_file: crates/fixture-tests/fixtures/statements/repeat.erb
 File [0..94]
 └─ Function Some("TEST_REPEAT") [0..94]
    └─ FunctionBody [17..94]
+      └─ EmptyLine [84..94]
+         └─ LineTermination [84..94]
 
 --- uncovered ---
 line_termination "\n" [12..13]
 block_repeat "REPEAT 4\n…" [17..84]
-empty_line "; expect 2" [84..94]

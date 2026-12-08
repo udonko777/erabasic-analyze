@@ -6,9 +6,12 @@ input_file: crates/fixture-tests/fixtures/errors/wrong_block.erb
 File [0..106]
 └─ Function Some("TEST_DO_LOOP") [0..106]
    └─ FunctionBody [14..106]
+      ├─ DimDeclaration Some("num") [14..27]
+      │  ├─ NumericLiteral "0" [25..26]
+      │  └─ LineTermination [26..27]
+      └─ EmptyLine [31..50]
+         └─ LineTermination [31..50]
 
 --- uncovered ---
 line_termination "\n" [13..14]
-dim_declaration "#DIM num = 0\n" [14..27]
-empty_line "; forget linebreak\n" [31..50]
 block_do_loop "DO PRINTFORM {num}\n…" [54..106]

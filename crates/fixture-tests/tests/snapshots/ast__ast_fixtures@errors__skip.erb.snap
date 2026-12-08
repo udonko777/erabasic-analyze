@@ -10,8 +10,9 @@ File [0..131]
 │  └─ LineTermination [53..54]
 └─ Function Some("func") [54..131]
    └─ FunctionBody [68..131]
+      └─ EmptyLine [130..131]
+         └─ LineTermination [130..131]
 
 --- uncovered ---
 line_termination "\n" [59..60]
 command_raw_string "PRINTL\n…" [68..95]
-empty_line "\n" [130..131]

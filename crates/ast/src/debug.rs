@@ -15,7 +15,7 @@ use ptree::{PrintConfig, TreeBuilder};
 
 use crate::{
     AstNode, Definition, EmptyLine, Expression, File, FunctionBody, InnerDefinitionKind,
-    LineTermination, PreProcessor,
+    LineTermination, MarkedLine, PreProcessor,
 };
 
 /// A CST rule node that the AST did not reach.
@@ -131,17 +131,7 @@ impl Walker {
             Definition::Function(f) => self.function(f),
             Definition::Expression(e) => self.expression(e),
             Definition::EmptyLine(el) => self.empty_line(el),
-            Definition::MarkedLine(m) => {
-                self.tree.begin_child(format!(
-                    "MarkedLine debug={:?} [{:?}]",
-                    m.is_debug(),
-                    m.span()
-                ));
-                if let Some(line) = m.line() {
-                    self.definition(&line);
-                }
-                self.tree.end_child();
-            }
+            Definition::MarkedLine(m) => self.marked_line_inner(&m),
             Definition::Error(e) => {
                 self.tree
                     .add_empty_child(format!("Error {:?} [{:?}]", e.text(), e.span()));
@@ -253,11 +243,10 @@ impl Walker {
         self.visit(body.syntax());
         self.tree
             .begin_child(format!("FunctionBody [{:?}]", body.span()));
-        for inner in body.inner_definitions() {
-            self.visit(inner.syntax());
-            match inner.kind() {
-                Some(InnerDefinitionKind::PreProcessor(pp)) => self.pre_processor(&pp),
-                Some(InnerDefinitionKind::ReturnStatement(ret)) => {
+        for kind in body.inner_definitions() {
+            match kind {
+                InnerDefinitionKind::PreProcessor(pp) => self.pre_processor(&pp),
+                InnerDefinitionKind::ReturnStatement(ret) => {
                     self.visit(ret.syntax());
                     self.tree.begin_child(format!(
                         "ReturnStatement {:?} [{:?}]",
@@ -275,19 +264,27 @@ impl Walker {
                     }
                     self.tree.end_child();
                 }
-                Some(InnerDefinitionKind::EmptyLine(el)) => self.empty_line(&el),
-                None => {
-                    self.tree.add_empty_child(format!(
-                        "InnerDefinition(unrecognized) [{:?}]",
-                        inner.span()
-                    ));
-                }
+                InnerDefinitionKind::EmptyLine(el) => self.empty_line(&el),
+                InnerDefinitionKind::MarkedLine(m) => self.marked_line_inner(&m),
             }
         }
         for err in body.errors() {
             self.visit(err.syntax());
             self.tree
                 .add_empty_child(format!("Error {:?} [{:?}]", err.text(), err.span()));
+        }
+        self.tree.end_child();
+    }
+
+    fn marked_line_inner(&mut self, m: &MarkedLine<'_>) {
+        self.visit(m.syntax());
+        self.tree.begin_child(format!(
+            "MarkedLine debug={:?} [{:?}]",
+            m.is_debug(),
+            m.span()
+        ));
+        if let Some(line) = m.line() {
+            self.definition(&line);
         }
         self.tree.end_child();
     }

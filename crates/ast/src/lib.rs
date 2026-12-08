@@ -18,8 +18,8 @@ pub use expression::{
 };
 pub use file::{Definition, File};
 pub use function::{
-    Argument, EmptyLine, EndFunctionKeyword, Function, FunctionBody, InnerDefinition,
-    InnerDefinitionKind, LineTermination, MarkedLine, ReturnStatement,
+    Argument, EmptyLine, EndFunctionKeyword, Function, FunctionBody, InnerDefinitionKind,
+    LineTermination, MarkedLine, ReturnStatement,
 };
 pub use node::{AstNode, ErrorNode};
 pub use pre_processor::{

@@ -6,8 +6,9 @@ input_file: crates/fixture-tests/fixtures/errors/return_form_percent.erb
 File [0..77]
 └─ Function Some("RETURN_FORM_PERCENT") [0..77]
    └─ FunctionBody [21..77]
+      └─ EmptyLine [21..58]
+         └─ LineTermination [21..58]
 
 --- uncovered ---
 line_termination "\n" [20..21]
-empty_line "; `%` opens `%…%` here, not modulo\n" [21..58]
 return_form_statement "RETURNFORM A % 100\n" [58..77]

@@ -6,8 +6,12 @@ input_file: crates/fixture-tests/fixtures/errors/rename_ref_unterminated.erb
 File [0..56]
 └─ Function Some("test_rename_ref_unterminated") [0..56]
    └─ FunctionBody [30..56]
+      ├─ DimDeclaration Some("a") [30..45]
+      │  └─ LineTermination [44..45]
+      └─ DimDeclaration Some("b") [45..56]
+         ├─ NumericLiteral "1" [54..55]
+         └─ LineTermination [55..56]
 
 --- uncovered ---
 line_termination "\n" [29..30]
-dim_declaration "#DIM a = [[foo\n" [30..45]
-dim_declaration "#DIM b = 1\n" [45..56]
+variable_access "foo" [41..44]

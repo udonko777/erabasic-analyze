@@ -6,9 +6,12 @@ input_file: crates/fixture-tests/fixtures/statements/do_loop.erb
 File [0..104]
 └─ Function Some("TEST_DO_LOOP") [0..104]
    └─ FunctionBody [14..104]
+      ├─ DimDeclaration Some("num") [14..27]
+      │  ├─ NumericLiteral "0" [25..26]
+      │  └─ LineTermination [26..27]
+      └─ EmptyLine [92..104]
+         └─ LineTermination [92..104]
 
 --- uncovered ---
 line_termination "\n" [13..14]
-dim_declaration "#DIM num = 0\n" [14..27]
 block_do_loop "DO\n…" [31..92]
-empty_line "; expect 012" [92..104]

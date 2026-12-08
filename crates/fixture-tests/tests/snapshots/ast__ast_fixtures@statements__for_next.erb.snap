@@ -6,9 +6,13 @@ input_file: crates/fixture-tests/fixtures/statements/for_next.erb
 File [0..103]
 └─ Function Some("TEST_FOR_NEXT") [0..103]
    └─ FunctionBody [19..103]
+      ├─ DimDeclaration Some("num") [19..34]
+      │  ├─ NumericLiteral "1" [30..31]
+      │  ├─ NumericLiteral "0" [32..33]
+      │  └─ LineTermination [33..34]
+      └─ EmptyLine [89..103]
+         └─ LineTermination [89..103]
 
 --- uncovered ---
 line_termination "\n" [14..15]
-dim_declaration "#DIM num = 1,0\n" [19..34]
 block_for_next "FOR num:1,1,2*3,1\n…" [38..89]
-empty_line "; expect 12345" [89..103]

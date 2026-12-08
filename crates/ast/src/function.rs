@@ -9,7 +9,6 @@ use crate::pre_processor::PreProcessor;
 ast_node!(Function, Rule::Function);
 ast_node!(Argument, Rule::ArgumentDeclaration);
 ast_node!(FunctionBody, Rule::FunctionBody);
-ast_node!(InnerDefinition, Rule::InnerDefinition);
 ast_node!(ReturnStatement, Rule::ReturnStatement);
 ast_node!(LineTermination, Rule::LineTermination);
 ast_node!(EmptyLine, Rule::EmptyLine);
@@ -64,33 +63,30 @@ impl<'t> Argument<'t> {
 }
 
 impl<'t> FunctionBody<'t> {
-    pub fn inner_definitions(&self) -> impl Iterator<Item = InnerDefinition<'t>> + 't {
-        self.children()
+    /// All recognized items inside the body, in document order.
+    ///
+    /// `inner_definition` is transparent in the grammar, so its alternatives
+    /// appear as direct children of `function_body` in the CST. Unrecognized
+    /// children (control structures, plain statements) return `None` from
+    /// `InnerDefinitionKind::cast` and are skipped here; they will appear in
+    /// the `--- uncovered ---` section of the debug output.
+    pub fn inner_definitions(&self) -> impl Iterator<Item = InnerDefinitionKind<'t>> + 't {
+        let cst = self.cst();
+        non_trivia_children(cst, self.syntax())
+            .filter_map(move |n| InnerDefinitionKind::cast(n, cst))
     }
 
-    /// `Rule::Error` nodes recovered directly inside the body — e.g. an
-    /// unrecognized statement like `PRINTL ...`, since no statement grammar
-    /// exists yet. Exposed separately from `inner_definitions` so callers
-    /// can tell "understood" content apart from "recovered but opaque".
+    /// `Rule::Error` nodes recovered directly inside the body.
     pub fn errors(&self) -> impl Iterator<Item = ErrorNode<'t>> + 't {
         self.children()
     }
 
     /// The function's `RETURN`/`RETURNF` statement, if any.
-    /// Nested under an `inner_definition`, so this searches the body's
-    /// children rather than taking the first direct child.
     pub fn end_function(&self) -> Option<ReturnStatement<'t>> {
-        self.inner_definitions().find_map(|def| match def.kind()? {
+        self.inner_definitions().find_map(|kind| match kind {
             InnerDefinitionKind::ReturnStatement(ret) => Some(ret),
             _ => None,
         })
-    }
-}
-
-impl<'t> InnerDefinition<'t> {
-    pub fn kind(&self) -> Option<InnerDefinitionKind<'t>> {
-        non_trivia_children(self.cst(), self.syntax())
-            .find_map(|n| InnerDefinitionKind::cast(n, self.cst()))
     }
 }
 
@@ -99,14 +95,16 @@ pub enum InnerDefinitionKind<'t> {
     PreProcessor(PreProcessor<'t>),
     ReturnStatement(ReturnStatement<'t>),
     EmptyLine(EmptyLine<'t>),
+    MarkedLine(MarkedLine<'t>),
 }
 
 impl<'t> InnerDefinitionKind<'t> {
-    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+    pub(crate) fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
         PreProcessor::cast(node, cst)
             .map(Self::PreProcessor)
             .or_else(|| ReturnStatement::cast(node, cst).map(Self::ReturnStatement))
             .or_else(|| EmptyLine::cast(node, cst).map(Self::EmptyLine))
+            .or_else(|| MarkedLine::cast(node, cst).map(Self::MarkedLine))
     }
 }
 
