@@ -1,4 +1,5 @@
 use lelwel_erabasic_ym::lexer::Token;
+use lelwel_erabasic_ym::parser::Span;
 
 use crate::generated::{
     Argument, EmptyLine, ErrorNode, Expression, ExpressionList, Function, FunctionBody,
@@ -8,12 +9,19 @@ use crate::node::{AstNode, non_trivia_children};
 
 impl<'t> Function<'t> {
     pub fn name(&self) -> Option<&'t str> {
-        self.cst()
-            .match_token(
-                non_trivia_children(self.cst(), self.syntax()).nth(1)?,
-                Token::Identifier,
-            )
-            .map(|(text, _)| text)
+        self.name_token().map(|(text, _)| text)
+    }
+
+    /// The span of the name identifier, excluding the leading `@`.
+    pub fn name_span(&self) -> Option<Span> {
+        self.name_token().map(|(_, span)| span)
+    }
+
+    fn name_token(&self) -> Option<(&'t str, Span)> {
+        self.cst().match_token(
+            non_trivia_children(self.cst(), self.syntax()).nth(1)?,
+            Token::Identifier,
+        )
     }
 
     /// The function's declared arguments (`arguments` is elided in the

@@ -5,6 +5,7 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 
 [dependencies]
+ast = { path = "../ast" }
 encoding-resolve = { path = "../encoding-resolve" }
 lelwel-erabasic-ym = { path = "../lelwel-erabasic-ym" }
 

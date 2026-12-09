@@ -13,6 +13,7 @@ use std::path::Path;
 pub use lelwel_erabasic_ym::model::diagnostic::{self, Severity};
 use lelwel_erabasic_ym::parser::{Cst, Parser};
 
+pub use ast;
 pub use encoding_resolve::{Decoded, SourceEncoding, decode};
 
 pub type Diagnostic = diagnostic::Diagnostic<()>;

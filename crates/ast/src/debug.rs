@@ -67,7 +67,7 @@ fn first_line(text: &str) -> String {
 const TRANSPARENT: &[Rule] = &[];
 
 pub fn render<'t>(cst: &'t Cst<'t>) -> Rendered<'t> {
-    let file = File::cast(NodeRef::ROOT, cst).expect("root node is always `file`");
+    let file = File::root(cst);
     let mut w = Walker {
         tree: TreeBuilder::new(format!("File [{:?}]", file.span())),
         visited: HashSet::new(),

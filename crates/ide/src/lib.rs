@@ -1,20 +1,25 @@
 //! The erabasic language server.
 //!
-//! For now it only reports syntax errors: the client sends the full text of a
-//! document on every change (`TextDocumentSyncKind::FULL`), and the server
-//! re-parses it from scratch and publishes the resulting diagnostics. No
-//! document state is kept between requests.
+//! The client sends the full text of a document on every change
+//! (`TextDocumentSyncKind::FULL`). The server re-parses it from scratch and
+//! publishes the resulting syntax errors, and keeps the latest text of each
+//! open document so that requests such as `documentSymbol`, which carry only
+//! the URI, can parse it again. No parse results are cached.
 
+mod document_symbol;
 mod line_index;
 
+use std::collections::HashMap;
 use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::sync::Mutex;
 
 use erabasic_analyze::Diagnostic;
 use tower_lsp_server::jsonrpc::Result;
 use tower_lsp_server::ls_types::{
     self as lsp, DidChangeTextDocumentParams, DidCloseTextDocumentParams,
-    DidOpenTextDocumentParams, InitializeParams, InitializeResult, MessageType, ServerCapabilities,
-    ServerInfo, TextDocumentSyncCapability, TextDocumentSyncKind, Uri,
+    DidOpenTextDocumentParams, DocumentSymbolParams, DocumentSymbolResponse, InitializeParams,
+    InitializeResult, MessageType, OneOf, ServerCapabilities, ServerInfo,
+    TextDocumentSyncCapability, TextDocumentSyncKind, Uri,
 };
 use tower_lsp_server::{Client, LanguageServer, LspService, Server};
 
@@ -22,7 +27,10 @@ use crate::line_index::LineIndex;
 
 /// Runs the language server over stdin/stdout until the client exits.
 pub async fn run_stdio() {
-    let (service, socket) = LspService::new(|client| Backend { client });
+    let (service, socket) = LspService::new(|client| Backend {
+        client,
+        documents: Mutex::default(),
+    });
     Server::new(tokio::io::stdin(), tokio::io::stdout(), socket)
         .serve(service)
         .await;
@@ -30,9 +38,26 @@ pub async fn run_stdio() {
 
 struct Backend {
     client: Client,
+    /// The latest full text of each open document.
+    documents: Mutex<HashMap<Uri, String>>,
 }
 
 impl Backend {
+    fn store(&self, uri: Uri, text: String) {
+        self.documents
+            .lock()
+            .expect("documents lock poisoned")
+            .insert(uri, text);
+    }
+
+    fn text_of(&self, uri: &Uri) -> Option<String> {
+        self.documents
+            .lock()
+            .expect("documents lock poisoned")
+            .get(uri)
+            .cloned()
+    }
+
     async fn check(&self, uri: Uri, version: i32, text: &str) {
         let diags = match catch_unwind(AssertUnwindSafe(|| syntax_diagnostics(text))) {
             Ok(diags) => diags,
@@ -65,6 +90,7 @@ impl LanguageServer for Backend {
                 text_document_sync: Some(TextDocumentSyncCapability::Kind(
                     TextDocumentSyncKind::FULL,
                 )),
+                document_symbol_provider: Some(OneOf::Left(true)),
                 ..ServerCapabilities::default()
             },
             ..InitializeResult::default()
@@ -77,7 +103,8 @@ impl LanguageServer for Backend {
 
     async fn did_open(&self, params: DidOpenTextDocumentParams) {
         let doc = params.text_document;
-        self.check(doc.uri, doc.version, &doc.text).await;
+        self.check(doc.uri.clone(), doc.version, &doc.text).await;
+        self.store(doc.uri, doc.text);
     }
 
     async fn did_change(&self, params: DidChangeTextDocumentParams) {
@@ -86,14 +113,43 @@ impl LanguageServer for Backend {
             return;
         };
         let doc = params.text_document;
-        self.check(doc.uri, doc.version, &change.text).await;
+        self.check(doc.uri.clone(), doc.version, &change.text).await;
+        self.store(doc.uri, change.text);
     }
 
     async fn did_close(&self, params: DidCloseTextDocumentParams) {
+        self.documents
+            .lock()
+            .expect("documents lock poisoned")
+            .remove(&params.text_document.uri);
         // Diagnostics of a closed file would go stale, so clear them.
         self.client
             .publish_diagnostics(params.text_document.uri, Vec::new(), None)
             .await;
+    }
+
+    async fn document_symbol(
+        &self,
+        params: DocumentSymbolParams,
+    ) -> Result<Option<DocumentSymbolResponse>> {
+        let uri = params.text_document.uri;
+        let Some(text) = self.text_of(&uri) else {
+            return Ok(None);
+        };
+        match catch_unwind(AssertUnwindSafe(|| {
+            document_symbol::document_symbols(&text)
+        })) {
+            Ok(symbols) => Ok(Some(DocumentSymbolResponse::Nested(symbols))),
+            Err(_) => {
+                self.client
+                    .log_message(
+                        MessageType::ERROR,
+                        format!("documentSymbol panicked on {}", uri.as_str()),
+                    )
+                    .await;
+                Ok(None)
+            }
+        }
     }
 }
 
