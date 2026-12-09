@@ -15,10 +15,6 @@ function declToSymbolInformation(uri: Uri, decl: Declaration): SymbolInformation
     );
 }
 
-export function readSymbolInformations(uri: Uri, input: string): SymbolInformation[] {
-    return readDeclarations(input).map((d) => declToSymbolInformation(uri, d));
-}
-
 export class SymbolInformationRepository {
     private cache: Map<string, SymbolInformation[]> = new Map();
 

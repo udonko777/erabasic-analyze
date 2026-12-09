@@ -8,7 +8,6 @@ import type {
   Definition,
   DefinitionProvider,
   DocumentSelector,
-  DocumentSymbolProvider,
   ExtensionContext,
   Position,
   SymbolInformation,
@@ -25,7 +24,7 @@ import { DeclarationProvider, readDeclarations } from './declaration';
 import { DefinitionRepository } from './definition';
 import { EraHoverProvider } from './hover';
 import { EraBasicOption } from './options';
-import { readSymbolInformations, SymbolInformationRepository } from './symbol';
+import { SymbolInformationRepository } from './symbol';
 
 export function activateLegacy(context: ExtensionContext): void {
   const selector: DocumentSelector = { language: 'erabasic' };
@@ -37,7 +36,6 @@ export function activateLegacy(context: ExtensionContext): void {
       new EraBasicCompletionItemProvider(provider),
     ),
     vscode.languages.registerDefinitionProvider(selector, new EraBasicDefinitionProvider(provider)),
-    vscode.languages.registerDocumentSymbolProvider(selector, new EraBasicDocumentSymbolProvider()),
     vscode.languages.registerWorkspaceSymbolProvider(new EraBasicWorkspaceSymbolProvider(provider)),
     vscode.languages.registerHoverProvider(selector, new EraHoverProvider(provider)),
   );
@@ -85,15 +83,6 @@ class EraBasicDefinitionProvider implements DefinitionProvider {
     _token: CancellationToken,
   ): Promise<Definition> {
     return this.repo.sync().then(() => Array.from(this.repo.find(document, position)));
-  }
-}
-
-class EraBasicDocumentSymbolProvider implements DocumentSymbolProvider {
-  public provideDocumentSymbols(
-    document: TextDocument,
-    _token: CancellationToken,
-  ): SymbolInformation[] {
-    return readSymbolInformations(document.uri, document.getText());
   }
 }
 
