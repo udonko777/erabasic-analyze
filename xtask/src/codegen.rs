@@ -66,6 +66,53 @@ struct Field {
     many: bool,
 }
 
+/// A node whose rule is not an alternation: becomes a struct.
+struct StructNode {
+    name: String,
+    /// The `Rule` variant the node casts from.
+    rule: String,
+    fields: Vec<Field>,
+}
+
+/// A node whose rule is an alternation: becomes an enum.
+struct EnumNode {
+    name: String,
+    variants: Vec<EnumVariant>,
+}
+
+/// The grammar lowered into what the generators need, with nodes sorted
+/// by name so the output is deterministic.
+struct AstSrc {
+    structs: Vec<StructNode>,
+    enums: Vec<EnumNode>,
+}
+
+impl AstSrc {
+    fn lower(grammar: &Grammar) -> Self {
+        let mut nodes: Vec<_> = grammar.iter().collect();
+        nodes.sort_by_key(|n| &grammar[*n].name);
+
+        let mut structs = Vec::new();
+        let mut enums = Vec::new();
+        for n in nodes {
+            let data = &grammar[n];
+            if matches!(data.rule, Rule::Alt(_)) {
+                enums.push(EnumNode {
+                    name: data.name.clone(),
+                    variants: enum_variants(grammar, &data.rule),
+                });
+            } else {
+                structs.push(StructNode {
+                    name: data.name.clone(),
+                    rule: node_to_rule(&data.name).to_owned(),
+                    fields: struct_fields(grammar, &data.rule),
+                });
+            }
+        }
+        AstSrc { structs, enums }
+    }
+}
+
 fn snake_case(s: &str) -> String {
     let mut out = String::new();
     for (i, c) in s.chars().enumerate() {
@@ -159,9 +206,9 @@ fn gen_accessors(name: &str, fields: &[Field]) -> TokenStream {
     }
 }
 
-fn gen_struct_node(name: &str, rule: &str) -> TokenStream {
-    let name = format_ident!("{name}");
-    let rule = format_ident!("{rule}");
+fn gen_struct_node(node: &StructNode) -> TokenStream {
+    let name = format_ident!("{}", node.name);
+    let rule = format_ident!("{}", node.rule);
     quote! {
         #[derive(Debug, Clone, Copy)]
         pub struct #name<'t> {
@@ -186,8 +233,9 @@ fn gen_struct_node(name: &str, rule: &str) -> TokenStream {
     }
 }
 
-fn gen_enum_node(name: &str, variants: &[EnumVariant]) -> TokenStream {
-    let name = format_ident!("{name}");
+fn gen_enum_node(node: &EnumNode) -> TokenStream {
+    let name = format_ident!("{}", node.name);
+    let variants = &node.variants;
 
     let variant_idents: Vec<_> = variants
         .iter()
@@ -239,15 +287,17 @@ fn gen_enum_node(name: &str, variants: &[EnumVariant]) -> TokenStream {
 /// `child_nodes`, which calls each ungram field's accessor in grammar
 /// order. Hand-written accessors are called by the same name, so a field
 /// left out of the generated accessors must still be implemented by hand.
-fn gen_any_node(
-    structs: &[(String, Vec<Field>)],
-    enums: &[(String, Vec<EnumVariant>)],
-) -> TokenStream {
-    let names: Vec<_> = structs.iter().map(|(n, _)| format_ident!("{n}")).collect();
-    let name_strs: Vec<_> = structs.iter().map(|(n, _)| n.as_str()).collect();
+fn gen_any_node(src: &AstSrc) -> TokenStream {
+    let names: Vec<_> = src
+        .structs
+        .iter()
+        .map(|s| format_ident!("{}", s.name))
+        .collect();
+    let name_strs: Vec<_> = src.structs.iter().map(|s| s.name.as_str()).collect();
 
-    let child_arms = structs.iter().map(|(name, fields)| {
-        let name = format_ident!("{name}");
+    let child_arms = src.structs.iter().map(|s| {
+        let name = format_ident!("{}", s.name);
+        let fields = &s.fields;
         // `Option` and iterators both feed `extend`, so single and
         // repeated fields need no separate case.
         let pushes = fields.iter().map(|f| {
@@ -261,9 +311,9 @@ fn gen_any_node(
         }
     });
 
-    let enum_froms = enums.iter().map(|(name, variants)| {
-        let name = format_ident!("{name}");
-        let variant_idents = variants.iter().map(|v| format_ident!("{}", v.variant));
+    let enum_froms = src.enums.iter().map(|e| {
+        let name = format_ident!("{}", e.name);
+        let variant_idents = e.variants.iter().map(|v| format_ident!("{}", v.variant));
         quote! {
             impl<'t> From<#name<'t>> for AnyNode<'t> {
                 fn from(node: #name<'t>) -> Self {
@@ -342,53 +392,18 @@ pub fn run(_args: Args) -> Result<std::process::ExitCode> {
     let ungram_path = workspace_root.join("crates/ast/erabasic.ungram");
     let out_path = workspace_root.join("crates/ast/src/generated.rs");
 
-    let src = std::fs::read_to_string(&ungram_path)?;
-    let grammar: Grammar = src.parse()?;
+    let text = std::fs::read_to_string(&ungram_path)?;
+    let grammar: Grammar = text.parse()?;
 
-    // Stable ordering: sort by name so the file is deterministic.
-    let mut nodes: Vec<_> = grammar.iter().collect();
-    nodes.sort_by_key(|n| &grammar[*n].name);
+    let src = AstSrc::lower(&grammar);
 
-    let struct_items: TokenStream = nodes
+    let struct_items: TokenStream = src
+        .structs
         .iter()
-        .filter(|n| !matches!(grammar[**n].rule, Rule::Alt(_)))
-        .map(|n| {
-            let data = &grammar[*n];
-            let mut item = gen_struct_node(&data.name, node_to_rule(&data.name));
-            item.extend(gen_accessors(
-                &data.name,
-                &struct_fields(&grammar, &data.rule),
-            ));
-            item
-        })
+        .flat_map(|s| [gen_struct_node(s), gen_accessors(&s.name, &s.fields)])
         .collect();
-
-    let enum_items: TokenStream = nodes
-        .iter()
-        .filter(|n| matches!(grammar[**n].rule, Rule::Alt(_)))
-        .map(|n| {
-            let data = &grammar[*n];
-            gen_enum_node(&data.name, &enum_variants(&grammar, &data.rule))
-        })
-        .collect();
-
-    let structs: Vec<_> = nodes
-        .iter()
-        .filter(|n| !matches!(grammar[**n].rule, Rule::Alt(_)))
-        .map(|n| {
-            let data = &grammar[*n];
-            (data.name.clone(), struct_fields(&grammar, &data.rule))
-        })
-        .collect();
-    let enums: Vec<_> = nodes
-        .iter()
-        .filter(|n| matches!(grammar[**n].rule, Rule::Alt(_)))
-        .map(|n| {
-            let data = &grammar[*n];
-            (data.name.clone(), enum_variants(&grammar, &data.rule))
-        })
-        .collect();
-    let any_node = gen_any_node(&structs, &enums);
+    let enum_items: TokenStream = src.enums.iter().map(gen_enum_node).collect();
+    let any_node = gen_any_node(&src);
 
     let file: syn::File = syn::parse2(quote! {
         use lelwel_erabasic_ym::parser::{Cst, NodeRef, Rule, Span};
