@@ -9,7 +9,9 @@
 //! `cargo xtask codegen` → `src/generated.rs`. Accessor methods live in the
 //! sibling source files.
 
+#[cfg(feature = "debug")]
 pub mod debug;
+
 mod expression;
 mod file;
 mod function;

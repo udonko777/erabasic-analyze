@@ -7,7 +7,7 @@ publish = false
 
 [dev-dependencies]
 lelwel-erabasic-ym = { path = "../lelwel-erabasic-ym" }
-ast = { path = "../ast" }
+ast = { path = "../ast", features = ["debug"] }
 codespan-reporting = { workspace = true }
 insta = { workspace = true }
 
