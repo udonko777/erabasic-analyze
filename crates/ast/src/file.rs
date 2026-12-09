@@ -1,7 +1,7 @@
 use lelwel_erabasic_ym::parser::{Cst, NodeRef};
 
 use crate::generated::{Definition, File};
-use crate::node::{AstNode, non_trivia_children};
+use crate::node::AstNode;
 
 impl<'t> File<'t> {
     /// The typed root of `cst`.
@@ -16,7 +16,6 @@ impl<'t> File<'t> {
     /// `line_termination` as a nested child) — that asymmetry comes
     /// straight from the grammar, so it's preserved rather than hidden.
     pub fn definitions(&self) -> impl Iterator<Item = Definition<'t>> + 't {
-        let cst = self.cst();
-        non_trivia_children(cst, self.syntax()).filter_map(move |n| Definition::cast(n, cst))
+        self.children()
     }
 }

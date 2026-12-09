@@ -53,8 +53,7 @@ impl<'t> DimDeclaration<'t> {
 
 impl<'t> DimInitializers<'t> {
     pub fn expressions(&self) -> impl Iterator<Item = Expression<'t>> + 't {
-        let cst = self.cst();
-        non_trivia_children(cst, self.syntax()).filter_map(move |n| Expression::cast(n, cst))
+        self.children()
     }
 }
 
@@ -84,7 +83,7 @@ impl<'t> LocalSizeAttribute<'t> {
     }
 
     pub fn size(&self) -> Option<Expression<'t>> {
-        non_trivia_children(self.cst(), self.syntax()).find_map(|n| Expression::cast(n, self.cst()))
+        self.child()
     }
 }
 
@@ -94,6 +93,6 @@ impl<'t> DefineAttribute<'t> {
     }
 
     pub fn value(&self) -> Option<Expression<'t>> {
-        non_trivia_children(self.cst(), self.syntax()).find_map(|n| Expression::cast(n, self.cst()))
+        self.child()
     }
 }

@@ -21,8 +21,7 @@ impl<'t> VariableAccess<'t> {
 
 impl<'t> ExpressionList<'t> {
     pub fn expressions(&self) -> impl Iterator<Item = Expression<'t>> + 't {
-        let cst = self.cst();
-        non_trivia_children(cst, self.syntax()).filter_map(move |n| Expression::cast(n, cst))
+        self.children()
     }
 }
 
@@ -111,7 +110,7 @@ impl<'t> TernaryExpr<'t> {
 
 impl<'t> ParenExpr<'t> {
     pub fn inner(&self) -> Option<Expression<'t>> {
-        non_trivia_children(self.cst(), self.syntax()).find_map(|n| Expression::cast(n, self.cst()))
+        self.child()
     }
 }
 

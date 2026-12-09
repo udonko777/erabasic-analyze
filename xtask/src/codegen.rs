@@ -103,27 +103,24 @@ fn gen_enum_node(name: &str, variants: &[EnumVariant]) -> TokenStream {
             #( #variant_idents(#type_idents<'t>), )*
         }
 
-        impl<'t> #name<'t> {
-            pub fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        impl<'t> AstNode<'t> for #name<'t> {
+            fn can_cast(rule: Rule) -> bool {
+                #( #type_idents::can_cast(rule) )||*
+            }
+            fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
                 #first_ty::cast(node, cst)
                     .map(Self::#first_variant)
                     #( #rest_cast )*
             }
-            pub fn syntax(&self) -> NodeRef {
+            fn syntax(&self) -> NodeRef {
                 match self {
                     #( Self::#variant_idents(n) => n.syntax(), )*
                 }
             }
-            pub fn cst(&self) -> &'t Cst<'t> {
+            fn cst(&self) -> &'t Cst<'t> {
                 match self {
                     #( Self::#variant_idents(n) => n.cst(), )*
                 }
-            }
-            pub fn span(&self) -> Span {
-                self.cst().span(self.syntax())
-            }
-            pub fn text(&self) -> &'t str {
-                &self.cst().source()[self.span()]
             }
         }
     }

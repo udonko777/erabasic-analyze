@@ -533,8 +533,13 @@ pub enum Definition<'t> {
     Expression(Expression<'t>),
     Error(ErrorNode<'t>),
 }
-impl<'t> Definition<'t> {
-    pub fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+impl<'t> AstNode<'t> for Definition<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        PreProcessor::can_cast(rule) || Function::can_cast(rule)
+            || EmptyLine::can_cast(rule) || MarkedLine::can_cast(rule)
+            || Expression::can_cast(rule) || ErrorNode::can_cast(rule)
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
         PreProcessor::cast(node, cst)
             .map(Self::PreProcessor)
             .or_else(|| Function::cast(node, cst).map(Self::Function))
@@ -543,7 +548,7 @@ impl<'t> Definition<'t> {
             .or_else(|| Expression::cast(node, cst).map(Self::Expression))
             .or_else(|| ErrorNode::cast(node, cst).map(Self::Error))
     }
-    pub fn syntax(&self) -> NodeRef {
+    fn syntax(&self) -> NodeRef {
         match self {
             Self::PreProcessor(n) => n.syntax(),
             Self::Function(n) => n.syntax(),
@@ -553,7 +558,7 @@ impl<'t> Definition<'t> {
             Self::Error(n) => n.syntax(),
         }
     }
-    pub fn cst(&self) -> &'t Cst<'t> {
+    fn cst(&self) -> &'t Cst<'t> {
         match self {
             Self::PreProcessor(n) => n.cst(),
             Self::Function(n) => n.cst(),
@@ -562,12 +567,6 @@ impl<'t> Definition<'t> {
             Self::Expression(n) => n.cst(),
             Self::Error(n) => n.cst(),
         }
-    }
-    pub fn span(&self) -> Span {
-        self.cst().span(self.syntax())
-    }
-    pub fn text(&self) -> &'t str {
-        &self.cst().source()[self.span()]
     }
 }
 #[derive(Debug, Clone, Copy)]
@@ -579,8 +578,13 @@ pub enum Expression<'t> {
     StringLiteral(StringLiteral<'t>),
     NumericLiteral(NumericLiteral<'t>),
 }
-impl<'t> Expression<'t> {
-    pub fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+impl<'t> AstNode<'t> for Expression<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        BinaryExpr::can_cast(rule) || UnaryExpr::can_cast(rule)
+            || TernaryExpr::can_cast(rule) || ParenExpr::can_cast(rule)
+            || StringLiteral::can_cast(rule) || NumericLiteral::can_cast(rule)
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
         BinaryExpr::cast(node, cst)
             .map(Self::Binary)
             .or_else(|| UnaryExpr::cast(node, cst).map(Self::Unary))
@@ -589,7 +593,7 @@ impl<'t> Expression<'t> {
             .or_else(|| StringLiteral::cast(node, cst).map(Self::StringLiteral))
             .or_else(|| NumericLiteral::cast(node, cst).map(Self::NumericLiteral))
     }
-    pub fn syntax(&self) -> NodeRef {
+    fn syntax(&self) -> NodeRef {
         match self {
             Self::Binary(n) => n.syntax(),
             Self::Unary(n) => n.syntax(),
@@ -599,7 +603,7 @@ impl<'t> Expression<'t> {
             Self::NumericLiteral(n) => n.syntax(),
         }
     }
-    pub fn cst(&self) -> &'t Cst<'t> {
+    fn cst(&self) -> &'t Cst<'t> {
         match self {
             Self::Binary(n) => n.cst(),
             Self::Unary(n) => n.cst(),
@@ -609,12 +613,6 @@ impl<'t> Expression<'t> {
             Self::NumericLiteral(n) => n.cst(),
         }
     }
-    pub fn span(&self) -> Span {
-        self.cst().span(self.syntax())
-    }
-    pub fn text(&self) -> &'t str {
-        &self.cst().source()[self.span()]
-    }
 }
 #[derive(Debug, Clone, Copy)]
 pub enum InnerDefinitionKind<'t> {
@@ -623,15 +621,19 @@ pub enum InnerDefinitionKind<'t> {
     EmptyLine(EmptyLine<'t>),
     MarkedLine(MarkedLine<'t>),
 }
-impl<'t> InnerDefinitionKind<'t> {
-    pub fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+impl<'t> AstNode<'t> for InnerDefinitionKind<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        PreProcessor::can_cast(rule) || ReturnStatement::can_cast(rule)
+            || EmptyLine::can_cast(rule) || MarkedLine::can_cast(rule)
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
         PreProcessor::cast(node, cst)
             .map(Self::PreProcessor)
             .or_else(|| ReturnStatement::cast(node, cst).map(Self::ReturnStatement))
             .or_else(|| EmptyLine::cast(node, cst).map(Self::EmptyLine))
             .or_else(|| MarkedLine::cast(node, cst).map(Self::MarkedLine))
     }
-    pub fn syntax(&self) -> NodeRef {
+    fn syntax(&self) -> NodeRef {
         match self {
             Self::PreProcessor(n) => n.syntax(),
             Self::ReturnStatement(n) => n.syntax(),
@@ -639,19 +641,13 @@ impl<'t> InnerDefinitionKind<'t> {
             Self::MarkedLine(n) => n.syntax(),
         }
     }
-    pub fn cst(&self) -> &'t Cst<'t> {
+    fn cst(&self) -> &'t Cst<'t> {
         match self {
             Self::PreProcessor(n) => n.cst(),
             Self::ReturnStatement(n) => n.cst(),
             Self::EmptyLine(n) => n.cst(),
             Self::MarkedLine(n) => n.cst(),
         }
-    }
-    pub fn span(&self) -> Span {
-        self.cst().span(self.syntax())
-    }
-    pub fn text(&self) -> &'t str {
-        &self.cst().source()[self.span()]
     }
 }
 #[derive(Debug, Clone, Copy)]
@@ -661,15 +657,19 @@ pub enum PreProcessor<'t> {
     LocalSize(LocalSizeAttribute<'t>),
     Define(DefineAttribute<'t>),
 }
-impl<'t> PreProcessor<'t> {
-    pub fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+impl<'t> AstNode<'t> for PreProcessor<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        DimDeclaration::can_cast(rule) || EventModifierAttribute::can_cast(rule)
+            || LocalSizeAttribute::can_cast(rule) || DefineAttribute::can_cast(rule)
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
         DimDeclaration::cast(node, cst)
             .map(Self::DimDeclaration)
             .or_else(|| EventModifierAttribute::cast(node, cst).map(Self::EventModifier))
             .or_else(|| LocalSizeAttribute::cast(node, cst).map(Self::LocalSize))
             .or_else(|| DefineAttribute::cast(node, cst).map(Self::Define))
     }
-    pub fn syntax(&self) -> NodeRef {
+    fn syntax(&self) -> NodeRef {
         match self {
             Self::DimDeclaration(n) => n.syntax(),
             Self::EventModifier(n) => n.syntax(),
@@ -677,18 +677,12 @@ impl<'t> PreProcessor<'t> {
             Self::Define(n) => n.syntax(),
         }
     }
-    pub fn cst(&self) -> &'t Cst<'t> {
+    fn cst(&self) -> &'t Cst<'t> {
         match self {
             Self::DimDeclaration(n) => n.cst(),
             Self::EventModifier(n) => n.cst(),
             Self::LocalSize(n) => n.cst(),
             Self::Define(n) => n.cst(),
         }
-    }
-    pub fn span(&self) -> Span {
-        self.cst().span(self.syntax())
-    }
-    pub fn text(&self) -> &'t str {
-        &self.cst().source()[self.span()]
     }
 }

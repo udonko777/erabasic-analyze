@@ -67,9 +67,7 @@ impl<'t> FunctionBody<'t> {
     /// `InnerDefinitionKind::cast` and are skipped here; they will appear in
     /// the `--- uncovered ---` section of the debug output.
     pub fn inner_definitions(&self) -> impl Iterator<Item = InnerDefinitionKind<'t>> + 't {
-        let cst = self.cst();
-        non_trivia_children(cst, self.syntax())
-            .filter_map(move |n| InnerDefinitionKind::cast(n, cst))
+        self.children()
     }
 
     /// `Rule::Error` nodes recovered directly inside the body.
@@ -141,7 +139,6 @@ impl<'t> MarkedLine<'t> {
 
     /// The marked line's own node.
     pub fn line(&self) -> Option<crate::generated::Definition<'t>> {
-        non_trivia_children(self.cst(), self.syntax())
-            .find_map(|n| crate::generated::Definition::cast(n, self.cst()))
+        self.child()
     }
 }
