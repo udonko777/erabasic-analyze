@@ -26,6 +26,11 @@ impl<'t> AstNode<'t> for Argument<'t> {
         self.cst
     }
 }
+impl<'t> Argument<'t> {
+    pub fn variable(&self) -> Option<VariableAccess<'t>> {
+        self.child()
+    }
+}
 #[derive(Debug, Clone, Copy)]
 pub struct BinaryExpr<'t> {
     pub(crate) node: NodeRef,
@@ -72,6 +77,14 @@ impl<'t> AstNode<'t> for DefineAttribute<'t> {
         self.cst
     }
 }
+impl<'t> DefineAttribute<'t> {
+    pub fn name(&self) -> Option<PreProcessorArguments<'t>> {
+        self.child()
+    }
+    pub fn value(&self) -> Option<Expression<'t>> {
+        self.child()
+    }
+}
 #[derive(Debug, Clone, Copy)]
 pub struct DimDeclaration<'t> {
     pub(crate) node: NodeRef,
@@ -93,6 +106,17 @@ impl<'t> AstNode<'t> for DimDeclaration<'t> {
     }
     fn cst(&self) -> &'t Cst<'t> {
         self.cst
+    }
+}
+impl<'t> DimDeclaration<'t> {
+    pub fn name(&self) -> Option<PreProcessorArguments<'t>> {
+        self.child()
+    }
+    pub fn initializers(&self) -> Option<DimInitializers<'t>> {
+        self.child()
+    }
+    pub fn line_termination(&self) -> Option<LineTermination<'t>> {
+        self.child()
     }
 }
 #[derive(Debug, Clone, Copy)]
@@ -118,6 +142,11 @@ impl<'t> AstNode<'t> for DimInitializers<'t> {
         self.cst
     }
 }
+impl<'t> DimInitializers<'t> {
+    pub fn expressions(&self) -> impl Iterator<Item = Expression<'t>> + 't {
+        self.children()
+    }
+}
 #[derive(Debug, Clone, Copy)]
 pub struct EmptyLine<'t> {
     pub(crate) node: NodeRef,
@@ -139,6 +168,11 @@ impl<'t> AstNode<'t> for EmptyLine<'t> {
     }
     fn cst(&self) -> &'t Cst<'t> {
         self.cst
+    }
+}
+impl<'t> EmptyLine<'t> {
+    pub fn line_termination(&self) -> Option<LineTermination<'t>> {
+        self.child()
     }
 }
 #[derive(Debug, Clone, Copy)]
@@ -183,6 +217,11 @@ impl<'t> AstNode<'t> for EventModifierAttribute<'t> {
         self.cst
     }
 }
+impl<'t> EventModifierAttribute<'t> {
+    pub fn argument(&self) -> Option<PreProcessorArguments<'t>> {
+        self.child()
+    }
+}
 #[derive(Debug, Clone, Copy)]
 pub struct ExpressionList<'t> {
     pub(crate) node: NodeRef,
@@ -206,6 +245,11 @@ impl<'t> AstNode<'t> for ExpressionList<'t> {
         self.cst
     }
 }
+impl<'t> ExpressionList<'t> {
+    pub fn expressions(&self) -> impl Iterator<Item = Expression<'t>> + 't {
+        self.children()
+    }
+}
 #[derive(Debug, Clone, Copy)]
 pub struct File<'t> {
     pub(crate) node: NodeRef,
@@ -223,6 +267,11 @@ impl<'t> AstNode<'t> for File<'t> {
     }
     fn cst(&self) -> &'t Cst<'t> {
         self.cst
+    }
+}
+impl<'t> File<'t> {
+    pub fn definitions(&self) -> impl Iterator<Item = Definition<'t>> + 't {
+        self.children()
     }
 }
 #[derive(Debug, Clone, Copy)]
@@ -248,6 +297,14 @@ impl<'t> AstNode<'t> for Function<'t> {
         self.cst
     }
 }
+impl<'t> Function<'t> {
+    pub fn arguments(&self) -> impl Iterator<Item = Argument<'t>> + 't {
+        self.children()
+    }
+    pub fn body(&self) -> Option<FunctionBody<'t>> {
+        self.child()
+    }
+}
 #[derive(Debug, Clone, Copy)]
 pub struct FunctionBody<'t> {
     pub(crate) node: NodeRef,
@@ -269,6 +326,16 @@ impl<'t> AstNode<'t> for FunctionBody<'t> {
     }
     fn cst(&self) -> &'t Cst<'t> {
         self.cst
+    }
+}
+impl<'t> FunctionBody<'t> {
+    pub fn inner_definitions(
+        &self,
+    ) -> impl Iterator<Item = InnerDefinitionKind<'t>> + 't {
+        self.children()
+    }
+    pub fn errors(&self) -> impl Iterator<Item = ErrorNode<'t>> + 't {
+        self.children()
     }
 }
 #[derive(Debug, Clone, Copy)]
@@ -317,6 +384,11 @@ impl<'t> AstNode<'t> for LocalSizeAttribute<'t> {
         self.cst
     }
 }
+impl<'t> LocalSizeAttribute<'t> {
+    pub fn size(&self) -> Option<Expression<'t>> {
+        self.child()
+    }
+}
 #[derive(Debug, Clone, Copy)]
 pub struct MarkedLine<'t> {
     pub(crate) node: NodeRef,
@@ -338,6 +410,11 @@ impl<'t> AstNode<'t> for MarkedLine<'t> {
     }
     fn cst(&self) -> &'t Cst<'t> {
         self.cst
+    }
+}
+impl<'t> MarkedLine<'t> {
+    pub fn line(&self) -> Option<Definition<'t>> {
+        self.child()
     }
 }
 #[derive(Debug, Clone, Copy)]
@@ -386,6 +463,11 @@ impl<'t> AstNode<'t> for ParenExpr<'t> {
         self.cst
     }
 }
+impl<'t> ParenExpr<'t> {
+    pub fn inner(&self) -> Option<Expression<'t>> {
+        self.child()
+    }
+}
 #[derive(Debug, Clone, Copy)]
 pub struct PreProcessorArguments<'t> {
     pub(crate) node: NodeRef,
@@ -430,6 +512,14 @@ impl<'t> AstNode<'t> for ReturnStatement<'t> {
     }
     fn cst(&self) -> &'t Cst<'t> {
         self.cst
+    }
+}
+impl<'t> ReturnStatement<'t> {
+    pub fn values(&self) -> Option<ExpressionList<'t>> {
+        self.child()
+    }
+    pub fn line_termination(&self) -> Option<LineTermination<'t>> {
+        self.child()
     }
 }
 #[derive(Debug, Clone, Copy)]
@@ -499,6 +589,11 @@ impl<'t> AstNode<'t> for UnaryExpr<'t> {
     }
     fn cst(&self) -> &'t Cst<'t> {
         self.cst
+    }
+}
+impl<'t> UnaryExpr<'t> {
+    pub fn operand(&self) -> Option<Expression<'t>> {
+        self.child()
     }
 }
 #[derive(Debug, Clone, Copy)]

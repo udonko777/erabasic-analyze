@@ -3,21 +3,41 @@
 // Each entry is either a struct node (wraps a single CST Rule variant)
 // or an enum node (alternation over several node types).
 // Labeled alternations (Variant:NodeType) control the enum variant name.
-// Field labels (field:NodeType) are documentation; accessor methods are
-// written by hand in the sibling impl files.
+//
+// Fields of struct nodes become accessor methods in generated.rs:
+//   label:T  -> fn label(&self) -> Option<T>             (first child of type T)
+//   label:T* -> fn label(&self) -> impl Iterator<Item=T> (all children of type T)
+// An unlabeled field is named after its type (snake_case, plus `s` for `T*`).
+// A field whose type occurs more than once in the same node (lhs/rhs, the
+// ternary branches), or that is listed in codegen.rs::MANUAL_FIELDS, is
+// not generated: its accessor is written by hand in the sibling impl files
+// under the same name.
 //
 // Struct nodes whose name differs from the Rule variant are mapped in
 // codegen.rs::node_to_rule().
 // Token literals (e.g. 'newline') are documentation only; the codegen
 // ignores them when generating the AstNode impl.
 
+// `definition` is elided in the CST, so `file`'s children are directly the
+// matched alternative nodes. The `expression line_termination` alternative
+// is *two* siblings here (unlike `function`/`pre_processor`, which own their
+// trailing `line_termination` as a nested child).
 File = Definition*
 
 // function
 
+// `arguments` is elided in the CST, so each `argument_declaration` is a
+// direct child of `function`.
 Function = Argument* body:FunctionBody
+// variable: the variable with its indices but without the default value,
+// e.g. `ARG:1` for `ARG:1 = 0`. default: the expression after `=` (manual).
 Argument = variable:VariableAccess default:Expression
-FunctionBody = InnerDefinitionKind*
+// `inner_definition` is transparent in the CST, so its alternatives are
+// direct children of `function_body`. Unrecognized children (control
+// structures, plain statements) are skipped by `inner_definitions` and show
+// up under `--- uncovered ---` in the debug output. `errors` are the
+// `Rule::Error` nodes recovered directly inside the body.
+FunctionBody = inner_definitions:InnerDefinitionKind* errors:ErrorNode*
 ReturnStatement = values:ExpressionList line_termination:LineTermination
 EmptyLine = line_termination:LineTermination
 MarkedLine = line:Definition
@@ -26,7 +46,7 @@ LineTermination = 'newline'
 // expression
 
 BinaryExpr = lhs:Expression rhs:Expression
-UnaryExpr = Expression
+UnaryExpr = operand:Expression
 TernaryExpr = condition:Expression then_branch:Expression else_branch:Expression
 ParenExpr = inner:Expression
 StringLiteral = 'string_const'

@@ -2,9 +2,7 @@ use lelwel_erabasic_ym::lexer::Token;
 use lelwel_erabasic_ym::parser::{Cst, Node, NodeRef, Span};
 
 use crate::generated::Expression;
-use crate::generated::{
-    BinaryExpr, ExpressionList, ParenExpr, StringLiteral, TernaryExpr, UnaryExpr, VariableAccess,
-};
+use crate::generated::{BinaryExpr, StringLiteral, TernaryExpr, UnaryExpr, VariableAccess};
 use crate::node::{AstNode, non_trivia_children};
 
 impl<'t> VariableAccess<'t> {
@@ -16,12 +14,6 @@ impl<'t> VariableAccess<'t> {
                 Token::Identifier,
             )
             .map(|(text, _)| text)
-    }
-}
-
-impl<'t> ExpressionList<'t> {
-    pub fn expressions(&self) -> impl Iterator<Item = Expression<'t>> + 't {
-        self.children()
     }
 }
 
@@ -50,12 +42,6 @@ impl<'t> UnaryExpr<'t> {
         non_trivia_children(self.cst(), self.syntax())
             .next()
             .and_then(|n| OperatorToken::cast(n, self.cst()))
-    }
-
-    pub fn operand(&self) -> Option<Expression<'t>> {
-        non_trivia_children(self.cst(), self.syntax())
-            .nth(1)
-            .and_then(|n| Expression::cast(n, self.cst()))
     }
 }
 
@@ -105,12 +91,6 @@ impl<'t> TernaryExpr<'t> {
     /// expression follows the then branch (`1 ? 2 3`).
     pub fn else_branch(&self) -> Option<Expression<'t>> {
         self.part(TernaryPart::Else)
-    }
-}
-
-impl<'t> ParenExpr<'t> {
-    pub fn inner(&self) -> Option<Expression<'t>> {
-        self.child()
     }
 }
 

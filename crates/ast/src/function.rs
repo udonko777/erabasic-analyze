@@ -2,8 +2,8 @@ use lelwel_erabasic_ym::lexer::Token;
 use lelwel_erabasic_ym::parser::Span;
 
 use crate::generated::{
-    Argument, EmptyLine, ErrorNode, Expression, ExpressionList, Function, FunctionBody,
-    InnerDefinitionKind, LineTermination, MarkedLine, ReturnStatement, VariableAccess,
+    Argument, Expression, Function, FunctionBody, InnerDefinitionKind, LineTermination, MarkedLine,
+    ReturnStatement,
 };
 use crate::node::{AstNode, non_trivia_children};
 
@@ -23,29 +23,12 @@ impl<'t> Function<'t> {
             Token::Identifier,
         )
     }
-
-    /// The function's declared arguments (`arguments` is elided in the
-    /// grammar, so each `argument_declaration` is a direct child of
-    /// `function`).
-    pub fn arguments(&self) -> impl Iterator<Item = Argument<'t>> + 't {
-        self.children()
-    }
-
-    pub fn body(&self) -> Option<FunctionBody<'t>> {
-        self.child()
-    }
 }
 
 impl<'t> Argument<'t> {
     /// The variable name (`ARG`, `ARGS`, a `#DIM`-ed local, ...).
     pub fn name(&self) -> Option<&'t str> {
         self.variable()?.name()
-    }
-
-    /// The variable with its indices but without the default value, e.g.
-    /// `ARG:1` for `ARG:1 = 0`.
-    pub fn variable(&self) -> Option<VariableAccess<'t>> {
-        self.child()
     }
 
     /// The default value expression after `=`, if any.
@@ -59,22 +42,6 @@ impl<'t> Argument<'t> {
 }
 
 impl<'t> FunctionBody<'t> {
-    /// All recognized items inside the body, in document order.
-    ///
-    /// `inner_definition` is transparent in the grammar, so its alternatives
-    /// appear as direct children of `function_body` in the CST. Unrecognized
-    /// children (control structures, plain statements) return `None` from
-    /// `InnerDefinitionKind::cast` and are skipped here; they will appear in
-    /// the `--- uncovered ---` section of the debug output.
-    pub fn inner_definitions(&self) -> impl Iterator<Item = InnerDefinitionKind<'t>> + 't {
-        self.children()
-    }
-
-    /// `Rule::Error` nodes recovered directly inside the body.
-    pub fn errors(&self) -> impl Iterator<Item = ErrorNode<'t>> + 't {
-        self.children()
-    }
-
     /// The function's `RETURN`/`RETURNF` statement, if any.
     pub fn end_function(&self) -> Option<ReturnStatement<'t>> {
         self.inner_definitions().find_map(|kind| match kind {
@@ -101,20 +68,6 @@ impl<'t> ReturnStatement<'t> {
             None
         }
     }
-
-    pub fn values(&self) -> Option<ExpressionList<'t>> {
-        self.child()
-    }
-
-    pub fn line_termination(&self) -> Option<LineTermination<'t>> {
-        self.child()
-    }
-}
-
-impl<'t> EmptyLine<'t> {
-    pub fn line_termination(&self) -> Option<LineTermination<'t>> {
-        self.child()
-    }
 }
 
 impl<'t> LineTermination<'t> {
@@ -135,10 +88,5 @@ impl<'t> MarkedLine<'t> {
                     .match_token(n, Token::DebugCommentMarker)
                     .is_some()
             })
-    }
-
-    /// The marked line's own node.
-    pub fn line(&self) -> Option<crate::generated::Definition<'t>> {
-        self.child()
     }
 }

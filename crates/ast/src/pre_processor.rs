@@ -1,8 +1,7 @@
 use lelwel_erabasic_ym::lexer::Token;
 
 use crate::generated::{
-    DefineAttribute, DimDeclaration, DimInitializers, EventModifierAttribute, Expression,
-    LineTermination, LocalSizeAttribute, PreProcessorArguments,
+    DimDeclaration, EventModifierAttribute, LocalSizeAttribute, PreProcessorArguments,
 };
 use crate::node::{AstNode, non_trivia_children};
 
@@ -37,24 +36,6 @@ impl<'t> DimDeclaration<'t> {
             .filter_map(move |n| cst.match_token(n, Token::StorageSpecifier))
             .map(|(text, _)| text)
     }
-
-    pub fn name(&self) -> Option<PreProcessorArguments<'t>> {
-        self.child()
-    }
-
-    pub fn initializers(&self) -> Option<DimInitializers<'t>> {
-        self.child()
-    }
-
-    pub fn line_termination(&self) -> Option<LineTermination<'t>> {
-        self.child()
-    }
-}
-
-impl<'t> DimInitializers<'t> {
-    pub fn expressions(&self) -> impl Iterator<Item = Expression<'t>> + 't {
-        self.children()
-    }
 }
 
 impl<'t> PreProcessorArguments<'t> {
@@ -70,29 +51,11 @@ impl<'t> EventModifierAttribute<'t> {
     pub fn modifier(&self) -> Option<&'t str> {
         keyword(self)
     }
-
-    pub fn argument(&self) -> Option<PreProcessorArguments<'t>> {
-        self.child()
-    }
 }
 
 impl<'t> LocalSizeAttribute<'t> {
     /// `"#LOCALSIZE"` or `"#LOCALSSIZE"`.
     pub fn keyword(&self) -> Option<&'t str> {
         keyword(self)
-    }
-
-    pub fn size(&self) -> Option<Expression<'t>> {
-        self.child()
-    }
-}
-
-impl<'t> DefineAttribute<'t> {
-    pub fn name(&self) -> Option<PreProcessorArguments<'t>> {
-        self.child()
-    }
-
-    pub fn value(&self) -> Option<Expression<'t>> {
-        self.child()
     }
 }

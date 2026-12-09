@@ -51,6 +51,114 @@ fn enum_variants(grammar: &Grammar, rule: &Rule) -> Vec<EnumVariant> {
         .collect()
 }
 
+/// Fields whose accessor is hand-written even though the codegen could
+/// generate one, because the plain "first child of type T" lookup would be
+/// wrong for them.
+const MANUAL_FIELDS: &[(&str, &str)] = &[
+    // Only the expression after `=` counts as the default value.
+    ("Argument", "default"),
+];
+
+/// A node-typed field of a struct node.
+struct Field {
+    name: String,
+    ty: String,
+    many: bool,
+}
+
+fn snake_case(s: &str) -> String {
+    let mut out = String::new();
+    for (i, c) in s.chars().enumerate() {
+        if c.is_ascii_uppercase() {
+            if i > 0 {
+                out.push('_');
+            }
+            out.push(c.to_ascii_lowercase());
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
+/// The node-typed fields of a struct node's rule, in grammar order.
+/// Token literals are skipped.
+fn struct_fields(grammar: &Grammar, rule: &Rule) -> Vec<Field> {
+    fn collect(grammar: &Grammar, rule: &Rule, label: Option<&str>, out: &mut Vec<Field>) {
+        match rule {
+            Rule::Seq(rules) => {
+                for r in rules {
+                    collect(grammar, r, None, out);
+                }
+            }
+            Rule::Labeled { label, rule } => collect(grammar, rule, Some(label), out),
+            Rule::Opt(inner) => collect(grammar, inner, label, out),
+            Rule::Node(node) => {
+                let ty = grammar[*node].name.clone();
+                out.push(Field {
+                    name: label.map_or_else(|| snake_case(&ty), str::to_owned),
+                    ty,
+                    many: false,
+                });
+            }
+            Rule::Rep(inner) => {
+                let Rule::Node(node) = inner.as_ref() else {
+                    panic!("repetition of a non-node rule is not supported");
+                };
+                let ty = grammar[*node].name.clone();
+                out.push(Field {
+                    name: label.map_or_else(|| format!("{}s", snake_case(&ty)), str::to_owned),
+                    ty,
+                    many: true,
+                });
+            }
+            Rule::Token(_) => {}
+            Rule::Alt(_) => panic!("alternation inside a struct node is not supported"),
+        }
+    }
+    let mut out = Vec::new();
+    collect(grammar, rule, None, &mut out);
+    out
+}
+
+/// Accessors for the fields a plain child lookup can serve. A field whose
+/// type occurs more than once in the node (`lhs`/`rhs`, the ternary
+/// branches) needs positional logic, so it is left to a hand-written impl,
+/// as are the fields listed in [`MANUAL_FIELDS`].
+fn gen_accessors(name: &str, fields: &[Field]) -> TokenStream {
+    let accessors: Vec<_> = fields
+        .iter()
+        .filter(|f| fields.iter().filter(|g| g.ty == f.ty).count() == 1)
+        .filter(|f| !MANUAL_FIELDS.contains(&(name, f.name.as_str())))
+        .map(|f| {
+            let method = format_ident!("{}", f.name);
+            let ty = format_ident!("{}", f.ty);
+            if f.many {
+                quote! {
+                    pub fn #method(&self) -> impl Iterator<Item = #ty<'t>> + 't {
+                        self.children()
+                    }
+                }
+            } else {
+                quote! {
+                    pub fn #method(&self) -> Option<#ty<'t>> {
+                        self.child()
+                    }
+                }
+            }
+        })
+        .collect();
+    if accessors.is_empty() {
+        return TokenStream::new();
+    }
+    let name = format_ident!("{name}");
+    quote! {
+        impl<'t> #name<'t> {
+            #( #accessors )*
+        }
+    }
+}
+
 fn gen_struct_node(name: &str, rule: &str) -> TokenStream {
     let name = format_ident!("{name}");
     let rule = format_ident!("{rule}");
@@ -143,7 +251,12 @@ pub fn run(_args: Args) -> Result<std::process::ExitCode> {
         .filter(|n| !matches!(grammar[**n].rule, Rule::Alt(_)))
         .map(|n| {
             let data = &grammar[*n];
-            gen_struct_node(&data.name, node_to_rule(&data.name))
+            let mut item = gen_struct_node(&data.name, node_to_rule(&data.name));
+            item.extend(gen_accessors(
+                &data.name,
+                &struct_fields(&grammar, &data.rule),
+            ));
+            item
         })
         .collect();
 
