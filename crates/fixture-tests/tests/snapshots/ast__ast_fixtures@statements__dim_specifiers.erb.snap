@@ -4,10 +4,14 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/statements/dim_specifiers.erb
 ---
 File [0..75]
-├─ DimDeclaration Some("aaa") [0..16]
+├─ DimDeclaration Some("#DIM") [0..16]
+│  ├─ PreProcessorArguments Some("aaa") [12..15]
 │  └─ LineTermination [15..16]
-├─ DimDeclaration Some("bbb") [16..51]
+├─ DimDeclaration Some("#DIM") [16..51]
+│  ├─ PreProcessorArguments Some("bbb") [47..50]
 │  └─ LineTermination [50..51]
-└─ DimDeclaration Some("ccc") [51..75]
-   ├─ NumericLiteral "1" [73..74]
+└─ DimDeclaration Some("#DIMS") [51..75]
+   ├─ PreProcessorArguments Some("ccc") [67..70]
+   ├─ DimInitializers [73..74]
+   │  └─ NumericLiteral "1" [73..74]
    └─ LineTermination [74..75]

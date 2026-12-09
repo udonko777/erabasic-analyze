@@ -9,7 +9,8 @@ File [0..172]
       ├─ EmptyLine [120..121]
       │  └─ LineTermination [120..121]
       └─ ReturnStatement Some(Return) [123..172]
-         ├─ NumericLiteral "1" [130..131]
+         ├─ ExpressionList [130..131]
+         │  └─ NumericLiteral "1" [130..131]
          └─ LineTermination [132..172]
 
 --- uncovered ---

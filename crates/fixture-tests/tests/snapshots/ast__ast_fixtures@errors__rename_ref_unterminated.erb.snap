@@ -6,10 +6,14 @@ input_file: crates/fixture-tests/fixtures/errors/rename_ref_unterminated.erb
 File [0..56]
 └─ Function Some("test_rename_ref_unterminated") [0..56]
    └─ FunctionBody [30..56]
-      ├─ DimDeclaration Some("a") [30..45]
+      ├─ DimDeclaration Some("#DIM") [30..45]
+      │  ├─ PreProcessorArguments Some("a") [35..36]
+      │  ├─ DimInitializers [41..44]
       │  └─ LineTermination [44..45]
-      └─ DimDeclaration Some("b") [45..56]
-         ├─ NumericLiteral "1" [54..55]
+      └─ DimDeclaration Some("#DIM") [45..56]
+         ├─ PreProcessorArguments Some("b") [50..51]
+         ├─ DimInitializers [54..55]
+         │  └─ NumericLiteral "1" [54..55]
          └─ LineTermination [55..56]
 
 --- uncovered ---

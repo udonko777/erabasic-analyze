@@ -13,10 +13,7 @@ use std::fmt;
 use lelwel_erabasic_ym::parser::{Cst, Node, NodeRef, Rule, Span};
 use ptree::{PrintConfig, TreeBuilder};
 
-use crate::{
-    AstNode, Definition, EmptyLine, Expression, File, FunctionBody, InnerDefinitionKind,
-    LineTermination, MarkedLine, PreProcessor,
-};
+use crate::{AnyNode, AstNode, File};
 
 /// A CST rule node that the AST did not reach.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -67,14 +64,13 @@ fn first_line(text: &str) -> String {
 const TRANSPARENT: &[Rule] = &[];
 
 pub fn render<'t>(cst: &'t Cst<'t>) -> Rendered<'t> {
-    let file = File::root(cst);
+    let file = AnyNode::from(File::root(cst));
     let mut w = Walker {
-        tree: TreeBuilder::new(format!("File [{:?}]", file.span())),
-        visited: HashSet::new(),
+        tree: TreeBuilder::new(label(&file)),
+        visited: HashSet::from([file.syntax()]),
     };
-    w.visit(file.syntax());
-    for def in file.definitions() {
-        w.definition(&def);
+    for child in file.child_nodes() {
+        w.node(child);
     }
 
     let mut out = Vec::new();
@@ -120,238 +116,45 @@ struct Walker {
 }
 
 impl Walker {
-    fn visit(&mut self, node: NodeRef) {
-        self.visited.insert(node);
-    }
-
-    fn definition(&mut self, def: &Definition<'_>) {
-        self.visit(def.syntax());
-        match def {
-            Definition::PreProcessor(pp) => self.pre_processor(pp),
-            Definition::Function(f) => self.function(f),
-            Definition::Expression(e) => self.expression(e),
-            Definition::EmptyLine(el) => self.empty_line(el),
-            Definition::MarkedLine(m) => self.marked_line_inner(&m),
-            Definition::Error(e) => {
-                self.tree
-                    .add_empty_child(format!("Error {:?} [{:?}]", e.text(), e.span()));
-            }
-        }
-    }
-
-    fn empty_line(&mut self, el: &EmptyLine<'_>) {
-        self.visit(el.syntax());
-        self.tree
-            .begin_child(format!("EmptyLine [{:?}]", el.span()));
-        if let Some(lt) = el.line_termination() {
-            self.line_termination(&lt);
+    /// Records `node` as reached and adds it, with its AST children, to the
+    /// tree. The children come from the generated `child_nodes`, which goes
+    /// through the public accessors, so anything they miss stays uncovered.
+    fn node(&mut self, node: AnyNode<'_>) {
+        self.visited.insert(node.syntax());
+        self.tree.begin_child(label(&node));
+        for child in node.child_nodes() {
+            self.node(child);
         }
         self.tree.end_child();
     }
+}
 
-    fn line_termination(&mut self, lt: &LineTermination<'_>) {
-        self.visit(lt.syntax());
-        self.tree
-            .add_empty_child(format!("LineTermination [{:?}]", lt.span()));
+/// `Kind detail [span]`, or `Kind [span]` for nodes without details.
+fn label(node: &AnyNode<'_>) -> String {
+    match detail(node) {
+        Some(d) => format!("{} {d} [{:?}]", node.kind_name(), node.span()),
+        None => format!("{} [{:?}]", node.kind_name(), node.span()),
     }
+}
 
-    fn pre_processor(&mut self, pp: &PreProcessor<'_>) {
-        self.visit(pp.syntax());
-        match pp {
-            PreProcessor::DimDeclaration(d) => {
-                let name = d.name();
-                if let Some(n) = &name {
-                    self.visit(n.syntax());
-                }
-                self.tree.begin_child(format!(
-                    "DimDeclaration {:?} [{:?}]",
-                    name.and_then(|n| n.identifier()),
-                    d.span()
-                ));
-                if let Some(inits) = d.initializers() {
-                    self.visit(inits.syntax());
-                    for init in inits.expressions() {
-                        self.expression(&init);
-                    }
-                }
-                if let Some(lt) = d.line_termination() {
-                    self.line_termination(&lt);
-                }
-                self.tree.end_child();
-            }
-            PreProcessor::EventModifier(m) => {
-                if let Some(a) = m.argument() {
-                    self.visit(a.syntax());
-                }
-                self.tree.add_empty_child(format!(
-                    "EventModifier {:?} [{:?}]",
-                    m.modifier(),
-                    m.span()
-                ));
-            }
-            PreProcessor::LocalSize(l) => {
-                self.tree
-                    .begin_child(format!("LocalSize {:?} [{:?}]", l.keyword(), l.span()));
-                if let Some(size) = l.size() {
-                    self.expression(&size);
-                }
-                self.tree.end_child();
-            }
-            PreProcessor::Define(d) => {
-                let name = d.name();
-                if let Some(n) = &name {
-                    self.visit(n.syntax());
-                }
-                self.tree.begin_child(format!(
-                    "Define {:?} [{:?}]",
-                    name.and_then(|n| n.identifier()),
-                    d.span()
-                ));
-                if let Some(value) = d.value() {
-                    self.expression(&value);
-                }
-                self.tree.end_child();
-            }
+/// What a node carries besides its AST children: names, keywords,
+/// operators and literal texts, i.e. the token accessors.
+fn detail(node: &AnyNode<'_>) -> Option<String> {
+    let d = match node {
+        AnyNode::Function(f) => format!("{:?}", f.name()),
+        AnyNode::DimDeclaration(d) => format!("{:?}", d.keyword()),
+        AnyNode::EventModifierAttribute(m) => format!("{:?}", m.modifier()),
+        AnyNode::LocalSizeAttribute(l) => format!("{:?}", l.keyword()),
+        AnyNode::PreProcessorArguments(a) => format!("{:?}", a.identifier()),
+        AnyNode::ReturnStatement(r) => format!("{:?}", r.keyword()),
+        AnyNode::MarkedLine(m) => format!("debug={:?}", m.is_debug()),
+        AnyNode::BinaryExpr(b) => format!("{:?}", b.operator().map(|o| o.text())),
+        AnyNode::UnaryExpr(u) => format!("{:?}", u.operator().map(|o| o.text())),
+        AnyNode::StringLiteral(s) => format!("{:?}", s.value()),
+        AnyNode::NumericLiteral(_) | AnyNode::VariableAccess(_) | AnyNode::ErrorNode(_) => {
+            format!("{:?}", node.text())
         }
-    }
-
-    fn function(&mut self, f: &crate::Function<'_>) {
-        self.visit(f.syntax());
-        self.tree
-            .begin_child(format!("Function {:?} [{:?}]", f.name(), f.span()));
-        for arg in f.arguments() {
-            self.visit(arg.syntax());
-            let variable = arg.variable();
-            if let Some(v) = &variable {
-                self.visit(v.syntax());
-            }
-            let default = arg.default();
-            self.tree
-                .begin_child(format!("Argument {:?}", variable.map_or("", |v| v.text())));
-            if let Some(e) = default {
-                self.expression(&e);
-            }
-            self.tree.end_child();
-        }
-        if let Some(body) = f.body() {
-            self.function_body(&body);
-        }
-        self.tree.end_child();
-    }
-
-    fn function_body(&mut self, body: &FunctionBody<'_>) {
-        self.visit(body.syntax());
-        self.tree
-            .begin_child(format!("FunctionBody [{:?}]", body.span()));
-        for kind in body.inner_definitions() {
-            match kind {
-                InnerDefinitionKind::PreProcessor(pp) => self.pre_processor(&pp),
-                InnerDefinitionKind::ReturnStatement(ret) => {
-                    self.visit(ret.syntax());
-                    self.tree.begin_child(format!(
-                        "ReturnStatement {:?} [{:?}]",
-                        ret.keyword(),
-                        ret.span()
-                    ));
-                    if let Some(values) = ret.values() {
-                        self.visit(values.syntax());
-                        for e in values.expressions() {
-                            self.expression(&e);
-                        }
-                    }
-                    if let Some(lt) = ret.line_termination() {
-                        self.line_termination(&lt);
-                    }
-                    self.tree.end_child();
-                }
-                InnerDefinitionKind::EmptyLine(el) => self.empty_line(&el),
-                InnerDefinitionKind::MarkedLine(m) => self.marked_line_inner(&m),
-            }
-        }
-        for err in body.errors() {
-            self.visit(err.syntax());
-            self.tree
-                .add_empty_child(format!("Error {:?} [{:?}]", err.text(), err.span()));
-        }
-        self.tree.end_child();
-    }
-
-    fn marked_line_inner(&mut self, m: &MarkedLine<'_>) {
-        self.visit(m.syntax());
-        self.tree.begin_child(format!(
-            "MarkedLine debug={:?} [{:?}]",
-            m.is_debug(),
-            m.span()
-        ));
-        if let Some(line) = m.line() {
-            self.definition(&line);
-        }
-        self.tree.end_child();
-    }
-
-    fn expression(&mut self, e: &Expression<'_>) {
-        self.visit(e.syntax());
-        match e {
-            Expression::Binary(b) => {
-                self.tree.begin_child(format!(
-                    "Binary {:?} [{:?}]",
-                    b.operator().map(|o| o.text()),
-                    b.span()
-                ));
-                if let Some(lhs) = b.lhs() {
-                    self.expression(&lhs);
-                }
-                if let Some(rhs) = b.rhs() {
-                    self.expression(&rhs);
-                }
-                self.tree.end_child();
-            }
-            Expression::Unary(u) => {
-                self.tree.begin_child(format!(
-                    "Unary {:?} [{:?}]",
-                    u.operator().map(|o| o.text()),
-                    u.span()
-                ));
-                if let Some(operand) = u.operand() {
-                    self.expression(&operand);
-                }
-                self.tree.end_child();
-            }
-            Expression::Ternary(t) => {
-                self.tree.begin_child(format!("Ternary [{:?}]", t.span()));
-                if let Some(cond) = t.condition() {
-                    self.expression(&cond);
-                }
-                if let Some(then) = t.then_branch() {
-                    self.expression(&then);
-                }
-                if let Some(else_) = t.else_branch() {
-                    self.expression(&else_);
-                }
-                self.tree.end_child();
-            }
-            Expression::Parenthesis(p) => {
-                self.tree
-                    .begin_child(format!("Parenthesis [{:?}]", p.span()));
-                if let Some(inner) = p.inner() {
-                    self.expression(&inner);
-                }
-                self.tree.end_child();
-            }
-            Expression::StringLiteral(s) => {
-                self.tree.add_empty_child(format!(
-                    "StringLiteral {:?} [{:?}]",
-                    s.value(),
-                    s.span()
-                ));
-            }
-            Expression::NumericLiteral(n) => {
-                self.tree.add_empty_child(format!(
-                    "NumericLiteral {:?} [{:?}]",
-                    n.text(),
-                    n.span()
-                ));
-            }
-        }
-    }
+        _ => return None,
+    };
+    Some(d)
 }

@@ -4,10 +4,12 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/statements/specifier_names_as_variables.erb
 ---
 File [0..85]
-├─ DimDeclaration Some("GLOBAL_X") [44..75]
-│  ├─ NumericLiteral "1" [73..74]
+├─ DimDeclaration Some("#DIM") [44..75]
+│  ├─ PreProcessorArguments Some("GLOBAL_X") [62..70]
+│  ├─ DimInitializers [73..74]
+│  │  └─ NumericLiteral "1" [73..74]
 │  └─ LineTermination [74..75]
-└─ DimDeclaration None [75..85]
+└─ DimDeclaration Some("#DIMS") [75..85]
    └─ LineTermination [84..85]
 
 --- uncovered ---

@@ -4,13 +4,15 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/preprocessor/local_size.erb
 ---
 File [0..70]
-├─ LocalSize Some("#LOCALSIZE") [0..13]
+├─ LocalSizeAttribute Some("#LOCALSIZE") [0..13]
 │  └─ NumericLiteral "1" [11..12]
-├─ LocalSize Some("#LOCALSSIZE") [13..28]
+├─ LocalSizeAttribute Some("#LOCALSSIZE") [13..28]
 │  └─ NumericLiteral "10" [25..27]
-├─ Define Some("DT_ANUS") [28..46]
+├─ DefineAttribute [28..46]
+│  ├─ PreProcessorArguments Some("DT_ANUS") [36..43]
 │  └─ NumericLiteral "1" [44..45]
-└─ Define Some("TIMEZONE") [46..70]
+└─ DefineAttribute [46..70]
+   └─ PreProcessorArguments Some("TIMEZONE") [54..62]
 
 --- uncovered ---
 line_termination "\n" [12..13]

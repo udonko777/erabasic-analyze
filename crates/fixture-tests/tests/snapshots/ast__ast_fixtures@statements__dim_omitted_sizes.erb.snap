@@ -4,13 +4,17 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/statements/dim_omitted_sizes.erb
 ---
 File [0..56]
-├─ DimDeclaration Some("a") [0..13]
+├─ DimDeclaration Some("#DIMS") [0..13]
+│  ├─ PreProcessorArguments Some("a") [10..11]
 │  └─ LineTermination [12..13]
-├─ DimDeclaration Some("b") [13..27]
+├─ DimDeclaration Some("#DIM") [13..27]
+│  ├─ PreProcessorArguments Some("b") [22..23]
 │  └─ LineTermination [26..27]
-├─ DimDeclaration Some("c") [27..44]
+├─ DimDeclaration Some("#DIM") [27..44]
+│  ├─ PreProcessorArguments Some("c") [36..37]
 │  └─ LineTermination [43..44]
-└─ DimDeclaration Some("d") [44..56]
+└─ DimDeclaration Some("#DIM") [44..56]
+   ├─ PreProcessorArguments Some("d") [49..50]
    └─ LineTermination [55..56]
 
 --- uncovered ---

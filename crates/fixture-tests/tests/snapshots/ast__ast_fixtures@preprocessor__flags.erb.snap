@@ -4,15 +4,18 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/preprocessor/flags.erb
 ---
 File [0..107]
-├─ EventModifier Some("#SINGLE") [0..8]
-├─ EventModifier Some("#PRI") [8..13]
-├─ EventModifier Some("#LATER") [13..20]
-├─ EventModifier Some("#ONLY") [20..26]
-├─ EventModifier Some("#FUNCTION") [26..45]
-├─ EventModifier Some("#FUNCTIONS") [45..67]
-├─ LocalSize Some("#LOCALSIZE") [67..78]
-├─ LocalSize Some("#LOCALSSIZE") [78..90]
-└─ Define Some("someName") [90..107]
+├─ EventModifierAttribute Some("#SINGLE") [0..8]
+├─ EventModifierAttribute Some("#PRI") [8..13]
+├─ EventModifierAttribute Some("#LATER") [13..20]
+├─ EventModifierAttribute Some("#ONLY") [20..26]
+├─ EventModifierAttribute Some("#FUNCTION") [26..45]
+│  └─ PreProcessorArguments Some("funcName") [36..44]
+├─ EventModifierAttribute Some("#FUNCTIONS") [45..67]
+│  └─ PreProcessorArguments Some("otherFuncs") [56..66]
+├─ LocalSizeAttribute Some("#LOCALSIZE") [67..78]
+├─ LocalSizeAttribute Some("#LOCALSSIZE") [78..90]
+└─ DefineAttribute [90..107]
+   └─ PreProcessorArguments Some("someName") [98..106]
 
 --- uncovered ---
 line_termination "\n" [7..8]

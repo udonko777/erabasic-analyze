@@ -10,7 +10,7 @@ File [0..79]
       │  └─ LineTermination [7..8]
       ├─ EmptyLine [59..60]
       │  └─ LineTermination [59..60]
-      └─ Error "{" [31..32]
+      └─ ErrorNode "{" [31..32]
 
 --- uncovered ---
 line_termination "\n" [5..6]

@@ -22,11 +22,5 @@ mod pre_processor;
 
 pub use expression::OperatorToken;
 pub use function::EndFunctionKeyword;
-pub use generated::{
-    Argument, BinaryExpr, DefineAttribute, Definition, DimDeclaration, DimInitializers, EmptyLine,
-    ErrorNode, EventModifierAttribute, Expression, ExpressionList, File, Function, FunctionBody,
-    InnerDefinitionKind, LineTermination, LocalSizeAttribute, MarkedLine, NumericLiteral,
-    ParenExpr, PreProcessor, PreProcessorArguments, ReturnStatement, StringLiteral, TernaryExpr,
-    UnaryExpr, VariableAccess,
-};
+pub use generated::*;
 pub use node::AstNode;

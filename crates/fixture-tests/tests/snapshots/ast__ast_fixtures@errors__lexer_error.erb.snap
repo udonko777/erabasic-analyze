@@ -4,12 +4,12 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/errors/lexer_error.erb
 ---
 File [0..30]
-├─ Error "1" [0..1]
+├─ ErrorNode "1" [0..1]
 └─ Function None [2..30]
    └─ FunctionBody [6..30]
       ├─ EmptyLine [30..30]
       │  └─ LineTermination [30..30]
-      └─ Error "}" [29..30]
+      └─ ErrorNode "}" [29..30]
 
 --- uncovered ---
 error "2" [4..5]

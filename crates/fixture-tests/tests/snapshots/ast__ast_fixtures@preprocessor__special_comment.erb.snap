@@ -16,11 +16,13 @@ File [0..293]
 ├─ EmptyLine [165..166]
 │  └─ LineTermination [165..166]
 └─ Function Some("valid_function_definition") [166..293]
-   ├─ Argument "ARG:0"
+   ├─ Argument [194..199]
+   │  └─ VariableAccess "ARG:0" [194..199]
    └─ FunctionBody [203..293]
       ├─ EmptyLine [203..226]
       │  └─ LineTermination [203..226]
       └─ ReturnStatement Some(Return) [228..241]
+         ├─ ExpressionList [235..240]
          └─ LineTermination [240..241]
 
 --- uncovered ---

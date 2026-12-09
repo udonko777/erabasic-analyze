@@ -7,25 +7,34 @@ File [0..141]
 ├─ EmptyLine [0..56]
 │  └─ LineTermination [0..56]
 ├─ Function Some("f1") [56..65]
-│  ├─ Argument "ARG"
+│  ├─ Argument [60..63]
+│  │  └─ VariableAccess "ARG" [60..63]
 │  └─ FunctionBody [65..65]
 ├─ Function Some("f2") [65..80]
-│  ├─ Argument "ARGS"
-│  ├─ Argument "ARG"
+│  ├─ Argument [69..73]
+│  │  └─ VariableAccess "ARGS" [69..73]
+│  ├─ Argument [75..78]
+│  │  └─ VariableAccess "ARG" [75..78]
 │  └─ FunctionBody [80..80]
 ├─ Function Some("f3") [80..118]
-│  ├─ Argument "CHARA"
-│  ├─ Argument "ARG:1"
-│  ├─ Argument "S"
+│  ├─ Argument [84..89]
+│  │  └─ VariableAccess "CHARA" [84..89]
+│  ├─ Argument [91..96]
+│  │  └─ VariableAccess "ARG:1" [91..96]
+│  ├─ Argument [98..104]
+│  │  ├─ VariableAccess "S" [98..99]
 │  │  └─ StringLiteral Some("\"\"") [102..104]
-│  ├─ Argument "L_FEED"
+│  ├─ Argument [106..116]
+│  │  ├─ VariableAccess "L_FEED" [106..112]
 │  │  └─ NumericLiteral "3" [115..116]
 │  └─ FunctionBody [118..118]
 ├─ Function Some("f4") [118..124]
 │  └─ FunctionBody [124..124]
 └─ Function Some("f5") [124..141]
-   ├─ Argument "ARG"
-   ├─ Argument "ARGS:1"
+   ├─ Argument [129..132]
+   │  └─ VariableAccess "ARG" [129..132]
+   ├─ Argument [134..140]
+   │  └─ VariableAccess "ARGS:1" [134..140]
    └─ FunctionBody [141..141]
 
 --- uncovered ---

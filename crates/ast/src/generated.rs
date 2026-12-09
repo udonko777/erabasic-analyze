@@ -781,3 +781,398 @@ impl<'t> AstNode<'t> for PreProcessor<'t> {
         }
     }
 }
+/// Any struct node of the AST.
+#[derive(Debug, Clone, Copy)]
+pub enum AnyNode<'t> {
+    Argument(Argument<'t>),
+    BinaryExpr(BinaryExpr<'t>),
+    DefineAttribute(DefineAttribute<'t>),
+    DimDeclaration(DimDeclaration<'t>),
+    DimInitializers(DimInitializers<'t>),
+    EmptyLine(EmptyLine<'t>),
+    ErrorNode(ErrorNode<'t>),
+    EventModifierAttribute(EventModifierAttribute<'t>),
+    ExpressionList(ExpressionList<'t>),
+    File(File<'t>),
+    Function(Function<'t>),
+    FunctionBody(FunctionBody<'t>),
+    LineTermination(LineTermination<'t>),
+    LocalSizeAttribute(LocalSizeAttribute<'t>),
+    MarkedLine(MarkedLine<'t>),
+    NumericLiteral(NumericLiteral<'t>),
+    ParenExpr(ParenExpr<'t>),
+    PreProcessorArguments(PreProcessorArguments<'t>),
+    ReturnStatement(ReturnStatement<'t>),
+    StringLiteral(StringLiteral<'t>),
+    TernaryExpr(TernaryExpr<'t>),
+    UnaryExpr(UnaryExpr<'t>),
+    VariableAccess(VariableAccess<'t>),
+}
+impl<'t> From<Argument<'t>> for AnyNode<'t> {
+    fn from(node: Argument<'t>) -> Self {
+        AnyNode::Argument(node)
+    }
+}
+impl<'t> From<BinaryExpr<'t>> for AnyNode<'t> {
+    fn from(node: BinaryExpr<'t>) -> Self {
+        AnyNode::BinaryExpr(node)
+    }
+}
+impl<'t> From<DefineAttribute<'t>> for AnyNode<'t> {
+    fn from(node: DefineAttribute<'t>) -> Self {
+        AnyNode::DefineAttribute(node)
+    }
+}
+impl<'t> From<DimDeclaration<'t>> for AnyNode<'t> {
+    fn from(node: DimDeclaration<'t>) -> Self {
+        AnyNode::DimDeclaration(node)
+    }
+}
+impl<'t> From<DimInitializers<'t>> for AnyNode<'t> {
+    fn from(node: DimInitializers<'t>) -> Self {
+        AnyNode::DimInitializers(node)
+    }
+}
+impl<'t> From<EmptyLine<'t>> for AnyNode<'t> {
+    fn from(node: EmptyLine<'t>) -> Self {
+        AnyNode::EmptyLine(node)
+    }
+}
+impl<'t> From<ErrorNode<'t>> for AnyNode<'t> {
+    fn from(node: ErrorNode<'t>) -> Self {
+        AnyNode::ErrorNode(node)
+    }
+}
+impl<'t> From<EventModifierAttribute<'t>> for AnyNode<'t> {
+    fn from(node: EventModifierAttribute<'t>) -> Self {
+        AnyNode::EventModifierAttribute(node)
+    }
+}
+impl<'t> From<ExpressionList<'t>> for AnyNode<'t> {
+    fn from(node: ExpressionList<'t>) -> Self {
+        AnyNode::ExpressionList(node)
+    }
+}
+impl<'t> From<File<'t>> for AnyNode<'t> {
+    fn from(node: File<'t>) -> Self {
+        AnyNode::File(node)
+    }
+}
+impl<'t> From<Function<'t>> for AnyNode<'t> {
+    fn from(node: Function<'t>) -> Self {
+        AnyNode::Function(node)
+    }
+}
+impl<'t> From<FunctionBody<'t>> for AnyNode<'t> {
+    fn from(node: FunctionBody<'t>) -> Self {
+        AnyNode::FunctionBody(node)
+    }
+}
+impl<'t> From<LineTermination<'t>> for AnyNode<'t> {
+    fn from(node: LineTermination<'t>) -> Self {
+        AnyNode::LineTermination(node)
+    }
+}
+impl<'t> From<LocalSizeAttribute<'t>> for AnyNode<'t> {
+    fn from(node: LocalSizeAttribute<'t>) -> Self {
+        AnyNode::LocalSizeAttribute(node)
+    }
+}
+impl<'t> From<MarkedLine<'t>> for AnyNode<'t> {
+    fn from(node: MarkedLine<'t>) -> Self {
+        AnyNode::MarkedLine(node)
+    }
+}
+impl<'t> From<NumericLiteral<'t>> for AnyNode<'t> {
+    fn from(node: NumericLiteral<'t>) -> Self {
+        AnyNode::NumericLiteral(node)
+    }
+}
+impl<'t> From<ParenExpr<'t>> for AnyNode<'t> {
+    fn from(node: ParenExpr<'t>) -> Self {
+        AnyNode::ParenExpr(node)
+    }
+}
+impl<'t> From<PreProcessorArguments<'t>> for AnyNode<'t> {
+    fn from(node: PreProcessorArguments<'t>) -> Self {
+        AnyNode::PreProcessorArguments(node)
+    }
+}
+impl<'t> From<ReturnStatement<'t>> for AnyNode<'t> {
+    fn from(node: ReturnStatement<'t>) -> Self {
+        AnyNode::ReturnStatement(node)
+    }
+}
+impl<'t> From<StringLiteral<'t>> for AnyNode<'t> {
+    fn from(node: StringLiteral<'t>) -> Self {
+        AnyNode::StringLiteral(node)
+    }
+}
+impl<'t> From<TernaryExpr<'t>> for AnyNode<'t> {
+    fn from(node: TernaryExpr<'t>) -> Self {
+        AnyNode::TernaryExpr(node)
+    }
+}
+impl<'t> From<UnaryExpr<'t>> for AnyNode<'t> {
+    fn from(node: UnaryExpr<'t>) -> Self {
+        AnyNode::UnaryExpr(node)
+    }
+}
+impl<'t> From<VariableAccess<'t>> for AnyNode<'t> {
+    fn from(node: VariableAccess<'t>) -> Self {
+        AnyNode::VariableAccess(node)
+    }
+}
+impl<'t> From<Definition<'t>> for AnyNode<'t> {
+    fn from(node: Definition<'t>) -> Self {
+        match node {
+            Definition::PreProcessor(n) => AnyNode::from(n),
+            Definition::Function(n) => AnyNode::from(n),
+            Definition::EmptyLine(n) => AnyNode::from(n),
+            Definition::MarkedLine(n) => AnyNode::from(n),
+            Definition::Expression(n) => AnyNode::from(n),
+            Definition::Error(n) => AnyNode::from(n),
+        }
+    }
+}
+impl<'t> From<Expression<'t>> for AnyNode<'t> {
+    fn from(node: Expression<'t>) -> Self {
+        match node {
+            Expression::Binary(n) => AnyNode::from(n),
+            Expression::Unary(n) => AnyNode::from(n),
+            Expression::Ternary(n) => AnyNode::from(n),
+            Expression::Parenthesis(n) => AnyNode::from(n),
+            Expression::StringLiteral(n) => AnyNode::from(n),
+            Expression::NumericLiteral(n) => AnyNode::from(n),
+        }
+    }
+}
+impl<'t> From<InnerDefinitionKind<'t>> for AnyNode<'t> {
+    fn from(node: InnerDefinitionKind<'t>) -> Self {
+        match node {
+            InnerDefinitionKind::PreProcessor(n) => AnyNode::from(n),
+            InnerDefinitionKind::ReturnStatement(n) => AnyNode::from(n),
+            InnerDefinitionKind::EmptyLine(n) => AnyNode::from(n),
+            InnerDefinitionKind::MarkedLine(n) => AnyNode::from(n),
+        }
+    }
+}
+impl<'t> From<PreProcessor<'t>> for AnyNode<'t> {
+    fn from(node: PreProcessor<'t>) -> Self {
+        match node {
+            PreProcessor::DimDeclaration(n) => AnyNode::from(n),
+            PreProcessor::EventModifier(n) => AnyNode::from(n),
+            PreProcessor::LocalSize(n) => AnyNode::from(n),
+            PreProcessor::Define(n) => AnyNode::from(n),
+        }
+    }
+}
+impl<'t> AstNode<'t> for AnyNode<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        Argument::can_cast(rule) || BinaryExpr::can_cast(rule)
+            || DefineAttribute::can_cast(rule) || DimDeclaration::can_cast(rule)
+            || DimInitializers::can_cast(rule) || EmptyLine::can_cast(rule)
+            || ErrorNode::can_cast(rule) || EventModifierAttribute::can_cast(rule)
+            || ExpressionList::can_cast(rule) || File::can_cast(rule)
+            || Function::can_cast(rule) || FunctionBody::can_cast(rule)
+            || LineTermination::can_cast(rule) || LocalSizeAttribute::can_cast(rule)
+            || MarkedLine::can_cast(rule) || NumericLiteral::can_cast(rule)
+            || ParenExpr::can_cast(rule) || PreProcessorArguments::can_cast(rule)
+            || ReturnStatement::can_cast(rule) || StringLiteral::can_cast(rule)
+            || TernaryExpr::can_cast(rule) || UnaryExpr::can_cast(rule)
+            || VariableAccess::can_cast(rule)
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        Argument::cast(node, cst)
+            .map(AnyNode::Argument)
+            .or_else(|| BinaryExpr::cast(node, cst).map(AnyNode::BinaryExpr))
+            .or_else(|| DefineAttribute::cast(node, cst).map(AnyNode::DefineAttribute))
+            .or_else(|| DimDeclaration::cast(node, cst).map(AnyNode::DimDeclaration))
+            .or_else(|| DimInitializers::cast(node, cst).map(AnyNode::DimInitializers))
+            .or_else(|| EmptyLine::cast(node, cst).map(AnyNode::EmptyLine))
+            .or_else(|| ErrorNode::cast(node, cst).map(AnyNode::ErrorNode))
+            .or_else(|| {
+                EventModifierAttribute::cast(node, cst)
+                    .map(AnyNode::EventModifierAttribute)
+            })
+            .or_else(|| ExpressionList::cast(node, cst).map(AnyNode::ExpressionList))
+            .or_else(|| File::cast(node, cst).map(AnyNode::File))
+            .or_else(|| Function::cast(node, cst).map(AnyNode::Function))
+            .or_else(|| FunctionBody::cast(node, cst).map(AnyNode::FunctionBody))
+            .or_else(|| LineTermination::cast(node, cst).map(AnyNode::LineTermination))
+            .or_else(|| {
+                LocalSizeAttribute::cast(node, cst).map(AnyNode::LocalSizeAttribute)
+            })
+            .or_else(|| MarkedLine::cast(node, cst).map(AnyNode::MarkedLine))
+            .or_else(|| NumericLiteral::cast(node, cst).map(AnyNode::NumericLiteral))
+            .or_else(|| ParenExpr::cast(node, cst).map(AnyNode::ParenExpr))
+            .or_else(|| {
+                PreProcessorArguments::cast(node, cst)
+                    .map(AnyNode::PreProcessorArguments)
+            })
+            .or_else(|| ReturnStatement::cast(node, cst).map(AnyNode::ReturnStatement))
+            .or_else(|| StringLiteral::cast(node, cst).map(AnyNode::StringLiteral))
+            .or_else(|| TernaryExpr::cast(node, cst).map(AnyNode::TernaryExpr))
+            .or_else(|| UnaryExpr::cast(node, cst).map(AnyNode::UnaryExpr))
+            .or_else(|| VariableAccess::cast(node, cst).map(AnyNode::VariableAccess))
+    }
+    fn syntax(&self) -> NodeRef {
+        match self {
+            AnyNode::Argument(n) => n.syntax(),
+            AnyNode::BinaryExpr(n) => n.syntax(),
+            AnyNode::DefineAttribute(n) => n.syntax(),
+            AnyNode::DimDeclaration(n) => n.syntax(),
+            AnyNode::DimInitializers(n) => n.syntax(),
+            AnyNode::EmptyLine(n) => n.syntax(),
+            AnyNode::ErrorNode(n) => n.syntax(),
+            AnyNode::EventModifierAttribute(n) => n.syntax(),
+            AnyNode::ExpressionList(n) => n.syntax(),
+            AnyNode::File(n) => n.syntax(),
+            AnyNode::Function(n) => n.syntax(),
+            AnyNode::FunctionBody(n) => n.syntax(),
+            AnyNode::LineTermination(n) => n.syntax(),
+            AnyNode::LocalSizeAttribute(n) => n.syntax(),
+            AnyNode::MarkedLine(n) => n.syntax(),
+            AnyNode::NumericLiteral(n) => n.syntax(),
+            AnyNode::ParenExpr(n) => n.syntax(),
+            AnyNode::PreProcessorArguments(n) => n.syntax(),
+            AnyNode::ReturnStatement(n) => n.syntax(),
+            AnyNode::StringLiteral(n) => n.syntax(),
+            AnyNode::TernaryExpr(n) => n.syntax(),
+            AnyNode::UnaryExpr(n) => n.syntax(),
+            AnyNode::VariableAccess(n) => n.syntax(),
+        }
+    }
+    fn cst(&self) -> &'t Cst<'t> {
+        match self {
+            AnyNode::Argument(n) => n.cst(),
+            AnyNode::BinaryExpr(n) => n.cst(),
+            AnyNode::DefineAttribute(n) => n.cst(),
+            AnyNode::DimDeclaration(n) => n.cst(),
+            AnyNode::DimInitializers(n) => n.cst(),
+            AnyNode::EmptyLine(n) => n.cst(),
+            AnyNode::ErrorNode(n) => n.cst(),
+            AnyNode::EventModifierAttribute(n) => n.cst(),
+            AnyNode::ExpressionList(n) => n.cst(),
+            AnyNode::File(n) => n.cst(),
+            AnyNode::Function(n) => n.cst(),
+            AnyNode::FunctionBody(n) => n.cst(),
+            AnyNode::LineTermination(n) => n.cst(),
+            AnyNode::LocalSizeAttribute(n) => n.cst(),
+            AnyNode::MarkedLine(n) => n.cst(),
+            AnyNode::NumericLiteral(n) => n.cst(),
+            AnyNode::ParenExpr(n) => n.cst(),
+            AnyNode::PreProcessorArguments(n) => n.cst(),
+            AnyNode::ReturnStatement(n) => n.cst(),
+            AnyNode::StringLiteral(n) => n.cst(),
+            AnyNode::TernaryExpr(n) => n.cst(),
+            AnyNode::UnaryExpr(n) => n.cst(),
+            AnyNode::VariableAccess(n) => n.cst(),
+        }
+    }
+}
+impl<'t> AnyNode<'t> {
+    /// The node's type name, e.g. `"BinaryExpr"`.
+    pub fn kind_name(&self) -> &'static str {
+        match self {
+            AnyNode::Argument(_) => "Argument",
+            AnyNode::BinaryExpr(_) => "BinaryExpr",
+            AnyNode::DefineAttribute(_) => "DefineAttribute",
+            AnyNode::DimDeclaration(_) => "DimDeclaration",
+            AnyNode::DimInitializers(_) => "DimInitializers",
+            AnyNode::EmptyLine(_) => "EmptyLine",
+            AnyNode::ErrorNode(_) => "ErrorNode",
+            AnyNode::EventModifierAttribute(_) => "EventModifierAttribute",
+            AnyNode::ExpressionList(_) => "ExpressionList",
+            AnyNode::File(_) => "File",
+            AnyNode::Function(_) => "Function",
+            AnyNode::FunctionBody(_) => "FunctionBody",
+            AnyNode::LineTermination(_) => "LineTermination",
+            AnyNode::LocalSizeAttribute(_) => "LocalSizeAttribute",
+            AnyNode::MarkedLine(_) => "MarkedLine",
+            AnyNode::NumericLiteral(_) => "NumericLiteral",
+            AnyNode::ParenExpr(_) => "ParenExpr",
+            AnyNode::PreProcessorArguments(_) => "PreProcessorArguments",
+            AnyNode::ReturnStatement(_) => "ReturnStatement",
+            AnyNode::StringLiteral(_) => "StringLiteral",
+            AnyNode::TernaryExpr(_) => "TernaryExpr",
+            AnyNode::UnaryExpr(_) => "UnaryExpr",
+            AnyNode::VariableAccess(_) => "VariableAccess",
+        }
+    }
+    /// The node's AST children: every ungram field's accessor, in
+    /// grammar order (not necessarily document order).
+    pub fn child_nodes(&self) -> Vec<AnyNode<'t>> {
+        let mut out = Vec::new();
+        match self {
+            AnyNode::Argument(n) => {
+                out.extend(n.variable().map(AnyNode::from));
+                out.extend(n.default().map(AnyNode::from));
+            }
+            AnyNode::BinaryExpr(n) => {
+                out.extend(n.lhs().map(AnyNode::from));
+                out.extend(n.rhs().map(AnyNode::from));
+            }
+            AnyNode::DefineAttribute(n) => {
+                out.extend(n.name().map(AnyNode::from));
+                out.extend(n.value().map(AnyNode::from));
+            }
+            AnyNode::DimDeclaration(n) => {
+                out.extend(n.name().map(AnyNode::from));
+                out.extend(n.initializers().map(AnyNode::from));
+                out.extend(n.line_termination().map(AnyNode::from));
+            }
+            AnyNode::DimInitializers(n) => {
+                out.extend(n.expressions().map(AnyNode::from));
+            }
+            AnyNode::EmptyLine(n) => {
+                out.extend(n.line_termination().map(AnyNode::from));
+            }
+            AnyNode::ErrorNode(_) => {}
+            AnyNode::EventModifierAttribute(n) => {
+                out.extend(n.argument().map(AnyNode::from));
+            }
+            AnyNode::ExpressionList(n) => {
+                out.extend(n.expressions().map(AnyNode::from));
+            }
+            AnyNode::File(n) => {
+                out.extend(n.definitions().map(AnyNode::from));
+            }
+            AnyNode::Function(n) => {
+                out.extend(n.arguments().map(AnyNode::from));
+                out.extend(n.body().map(AnyNode::from));
+            }
+            AnyNode::FunctionBody(n) => {
+                out.extend(n.inner_definitions().map(AnyNode::from));
+                out.extend(n.errors().map(AnyNode::from));
+            }
+            AnyNode::LineTermination(_) => {}
+            AnyNode::LocalSizeAttribute(n) => {
+                out.extend(n.size().map(AnyNode::from));
+            }
+            AnyNode::MarkedLine(n) => {
+                out.extend(n.line().map(AnyNode::from));
+            }
+            AnyNode::NumericLiteral(_) => {}
+            AnyNode::ParenExpr(n) => {
+                out.extend(n.inner().map(AnyNode::from));
+            }
+            AnyNode::PreProcessorArguments(_) => {}
+            AnyNode::ReturnStatement(n) => {
+                out.extend(n.values().map(AnyNode::from));
+                out.extend(n.line_termination().map(AnyNode::from));
+            }
+            AnyNode::StringLiteral(_) => {}
+            AnyNode::TernaryExpr(n) => {
+                out.extend(n.condition().map(AnyNode::from));
+                out.extend(n.then_branch().map(AnyNode::from));
+                out.extend(n.else_branch().map(AnyNode::from));
+            }
+            AnyNode::UnaryExpr(n) => {
+                out.extend(n.operand().map(AnyNode::from));
+            }
+            AnyNode::VariableAccess(_) => {}
+        }
+        out
+    }
+}
