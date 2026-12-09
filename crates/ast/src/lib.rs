@@ -15,6 +15,7 @@ pub mod debug;
 mod expression;
 mod file;
 mod function;
+#[rustfmt::skip]
 pub mod generated;
 mod node;
 mod pre_processor;
