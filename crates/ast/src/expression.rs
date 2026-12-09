@@ -60,23 +60,52 @@ impl<'t> UnaryExpr<'t> {
     }
 }
 
+/// Which part of `cond ? then # else` a child of a ternary node belongs to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum TernaryPart {
+    Condition,
+    Then,
+    Else,
+}
+
 impl<'t> TernaryExpr<'t> {
+    /// error recovery leaves a missing operand or separator out of
+    /// the CST, so `1 ? # 3` and `1 ? 2 3` would shift every later child.
+    fn part(&self, part: TernaryPart) -> Option<Expression<'t>> {
+        let cst = self.cst();
+        let mut current = TernaryPart::Condition;
+        for child in non_trivia_children(cst, self.syntax()) {
+            match cst.get(child) {
+                Node::Token(Token::Quest, _) if current == TernaryPart::Condition => {
+                    current = TernaryPart::Then;
+                }
+                Node::Token(Token::Hash, _) if current == TernaryPart::Then => {
+                    current = TernaryPart::Else;
+                }
+                _ if current == part => {
+                    if let Some(expr) = Expression::cast(child, cst) {
+                        return Some(expr);
+                    }
+                }
+                _ => {}
+            }
+        }
+        None
+    }
+
     pub fn condition(&self) -> Option<Expression<'t>> {
-        non_trivia_children(self.cst(), self.syntax())
-            .next()
-            .and_then(|n| Expression::cast(n, self.cst()))
+        self.part(TernaryPart::Condition)
     }
 
+    /// The expression between `?` and `#`.
     pub fn then_branch(&self) -> Option<Expression<'t>> {
-        non_trivia_children(self.cst(), self.syntax())
-            .nth(2)
-            .and_then(|n| Expression::cast(n, self.cst()))
+        self.part(TernaryPart::Then)
     }
 
+    /// The expression after `#`; `None` when `#` is missing, even if an
+    /// expression follows the then branch (`1 ? 2 3`).
     pub fn else_branch(&self) -> Option<Expression<'t>> {
-        non_trivia_children(self.cst(), self.syntax())
-            .nth(4)
-            .and_then(|n| Expression::cast(n, self.cst()))
+        self.part(TernaryPart::Else)
     }
 }
 
