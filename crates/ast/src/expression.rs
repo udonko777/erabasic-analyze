@@ -1,5 +1,5 @@
 use lelwel_erabasic_ym::lexer::Token;
-use lelwel_erabasic_ym::parser::{Cst, Node, NodeRef, Span};
+use lelwel_erabasic_ym::parser::{Cst, Node, NodeRef};
 
 use crate::generated::Expression;
 use crate::generated::{BinaryExpr, StringLiteral, TernaryExpr, UnaryExpr, VariableAccess};
@@ -24,24 +24,33 @@ impl<'t> BinaryExpr<'t> {
             .and_then(|n| Expression::cast(n, self.cst()))
     }
 
-    pub fn operator(&self) -> Option<OperatorToken<'t>> {
-        non_trivia_children(self.cst(), self.syntax())
-            .nth(1)
-            .and_then(|n| OperatorToken::cast(n, self.cst()))
+    pub fn op_kind(&self) -> Option<BinaryOp> {
+        find_operator(self.cst(), self.syntax(), BinaryOp::from_token).map(|(_, kind)| kind)
     }
 
+    /// The operator token, for its span or text.
+    pub fn op_token(&self) -> Option<NodeRef> {
+        find_operator(self.cst(), self.syntax(), BinaryOp::from_token).map(|(node, _)| node)
+    }
+
+    /// The child right after the operator; `None` when the operator is missing.
     pub fn rhs(&self) -> Option<Expression<'t>> {
+        let op = self.op_token()?;
         non_trivia_children(self.cst(), self.syntax())
-            .nth(2)
+            .skip_while(|&n| n != op)
+            .nth(1)
             .and_then(|n| Expression::cast(n, self.cst()))
     }
 }
 
 impl<'t> UnaryExpr<'t> {
-    pub fn operator(&self) -> Option<OperatorToken<'t>> {
-        non_trivia_children(self.cst(), self.syntax())
-            .next()
-            .and_then(|n| OperatorToken::cast(n, self.cst()))
+    pub fn op_kind(&self) -> Option<UnaryOp> {
+        find_operator(self.cst(), self.syntax(), UnaryOp::from_token).map(|(_, kind)| kind)
+    }
+
+    /// The operator token, for its span or text.
+    pub fn op_token(&self) -> Option<NodeRef> {
+        find_operator(self.cst(), self.syntax(), UnaryOp::from_token).map(|(node, _)| node)
     }
 }
 
@@ -105,33 +114,128 @@ impl<'t> StringLiteral<'t> {
     }
 }
 
-/// A single operator token (e.g. `+`, `&&`, `~`) inside a unary/binary expression.
-#[derive(Debug, Clone, Copy)]
-pub struct OperatorToken<'t> {
+/// The first direct child that is an operator token.
+///
+/// Searched rather than taken by position: error recovery leaves a missing
+/// operand out of the CST, which would shift the operator's index.
+fn find_operator<K>(
+    cst: &Cst<'_>,
     node: NodeRef,
-    cst: &'t Cst<'t>,
+    from_token: fn(Token) -> Option<K>,
+) -> Option<(NodeRef, K)> {
+    non_trivia_children(cst, node).find_map(|child| match cst.get(child) {
+        Node::Token(token, _) => from_token(token).map(|kind| (child, kind)),
+        Node::Rule(..) => None,
+    })
 }
 
-impl<'t> OperatorToken<'t> {
-    pub(crate) fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
-        match cst.get(node) {
-            Node::Token(..) => Some(Self { node, cst }),
-            Node::Rule(..) => None,
-        }
-    }
+/// The operator of an `expression_binary` node.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum BinaryOp {
+    /// `*`
+    Mul,
+    /// `/`
+    Div,
+    /// `%`
+    Mod,
+    /// `+`
+    Add,
+    /// `-`
+    Sub,
+    /// `<<`
+    Shl,
+    /// `>>`
+    Shr,
+    /// `<`
+    Lt,
+    /// `>`
+    Gt,
+    /// `<=`
+    Le,
+    /// `>=`
+    Ge,
+    /// `==`
+    Eq,
+    /// `!=`
+    Ne,
+    /// `&`
+    BitAnd,
+    /// `|`
+    BitOr,
+    /// `^`
+    BitXor,
+    /// `&&`
+    And,
+    /// `||`
+    Or,
+    /// `^^`
+    Xor,
+    /// `!&`
+    Nand,
+    /// `!|`
+    Nor,
+}
 
-    pub fn token(&self) -> Token {
-        match self.cst.get(self.node) {
-            Node::Token(token, _) => token,
-            Node::Rule(..) => unreachable!("OperatorToken always wraps a token"),
-        }
+impl BinaryOp {
+    /// Must stay in sync with the `@expression_binary` alternatives in
+    /// `erabasic_ym.llw`.
+    pub fn from_token(token: Token) -> Option<Self> {
+        Some(match token {
+            Token::Star => Self::Mul,
+            Token::Slash => Self::Div,
+            Token::Percent => Self::Mod,
+            Token::Plus => Self::Add,
+            Token::Minus => Self::Sub,
+            Token::LtLt => Self::Shl,
+            Token::GtGt => Self::Shr,
+            Token::Lt => Self::Lt,
+            Token::Gt => Self::Gt,
+            Token::Leq => Self::Le,
+            Token::Geq => Self::Ge,
+            Token::EqEq => Self::Eq,
+            Token::Neq => Self::Ne,
+            Token::And => Self::BitAnd,
+            Token::Pipe => Self::BitOr,
+            Token::Hat => Self::BitXor,
+            Token::AndAnd => Self::And,
+            Token::PipePipe => Self::Or,
+            Token::HatHat => Self::Xor,
+            Token::ExclAnd => Self::Nand,
+            Token::ExclPipe => Self::Nor,
+            _ => return None,
+        })
     }
+}
 
-    pub fn text(&self) -> &'t str {
-        &self.cst.source()[self.cst.span(self.node)]
-    }
+/// The operator of an `expression_unary` node.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum UnaryOp {
+    /// `+`
+    Plus,
+    /// `-`
+    Neg,
+    /// `!`
+    Not,
+    /// `~`
+    BitNot,
+    /// prefix `++`
+    PreInc,
+    /// prefix `--`
+    PreDec,
+}
 
-    pub fn span(&self) -> Span {
-        self.cst.span(self.node)
+impl UnaryOp {
+    /// Must stay in sync with the `@expression_unary` alternative in
+    /// `erabasic_ym.llw`.
+    pub fn from_token(token: Token) -> Option<Self> {
+        Some(match token {
+            Token::Plus => Self::Plus,
+            Token::Minus => Self::Neg,
+            Token::Excl => Self::Not,
+            Token::Tilde => Self::BitNot,
+            Token::PlusPlus => Self::PreInc,
+            Token::MinusMinus => Self::PreDec,
+            _ => return None,
+        })
     }
 }

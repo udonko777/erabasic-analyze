@@ -152,8 +152,14 @@ fn detail(node: &AnyNode<'_>) -> Option<String> {
         AnyNode::PreProcessorArguments(a) => format!("{:?}", a.identifier()),
         AnyNode::ReturnStatement(r) => format!("{:?}", r.keyword()),
         AnyNode::MarkedLine(m) => format!("debug={:?}", m.is_debug()),
-        AnyNode::BinaryExpr(b) => format!("{:?}", b.operator().map(|o| o.text())),
-        AnyNode::UnaryExpr(u) => format!("{:?}", u.operator().map(|o| o.text())),
+        AnyNode::BinaryExpr(b) => format!(
+            "{:?}",
+            b.op_token().map(|t| &b.cst().source()[b.cst().span(t)])
+        ),
+        AnyNode::UnaryExpr(u) => format!(
+            "{:?}",
+            u.op_token().map(|t| &u.cst().source()[u.cst().span(t)])
+        ),
         AnyNode::StringLiteral(s) => format!("{:?}", s.value()),
         AnyNode::NumericLiteral(_) | AnyNode::VariableAccess(_) | AnyNode::ErrorNode(_) => {
             format!("{:?}", node.text())

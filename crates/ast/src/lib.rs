@@ -20,7 +20,7 @@ pub mod generated;
 mod node;
 mod pre_processor;
 
-pub use expression::OperatorToken;
+pub use expression::{BinaryOp, UnaryOp};
 pub use function::EndFunctionKeyword;
 pub use generated::*;
 pub use node::AstNode;
