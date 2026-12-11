@@ -4,6 +4,8 @@
 //! body as children. File-level `#DIM`/`#DEFINE`s (as found in `.erh`
 //! headers) are top-level symbols of their own.
 
+use std::ops::Range;
+
 use erabasic_analyze::ast::{
     AstNode, DefineAttribute, Definition, DimDeclaration, File, Function, InnerDefinitionKind,
     PreProcessor,
@@ -17,65 +19,58 @@ pub(crate) fn document_symbols(text: &str) -> Vec<DocumentSymbol> {
     let mut diags = Vec::new();
     let cst = erabasic_analyze::parse_text(text, &mut diags);
     let index = LineIndex::new(text);
-    let file = File::root(&cst);
-    let mut out = Vec::new();
-    for def in file.definitions() {
-        definition(&index, &def, &mut out);
-    }
-    out
+    File::root(&cst)
+        .definitions()
+        .filter_map(|def| definition(&index, &def))
+        .collect()
 }
 
-fn definition(index: &LineIndex<'_>, def: &Definition<'_>, out: &mut Vec<DocumentSymbol>) {
+fn definition(index: &LineIndex<'_>, def: &Definition<'_>) -> Option<DocumentSymbol> {
     match def {
-        Definition::Function(f) => out.extend(function(index, f)),
-        Definition::PreProcessor(p) => out.extend(pre_processor(index, p)),
-        Definition::MarkedLine(m) => {
-            if let Some(line) = m.line() {
-                definition(index, &line, out);
-            }
-        }
-        Definition::EmptyLine(_) | Definition::Expression(_) | Definition::Error(_) => {}
+        Definition::Function(f) => function(index, f),
+        Definition::PreProcessor(p) => pre_processor(index, p),
+        Definition::MarkedLine(m) => definition(index, &m.line()?),
+        Definition::EmptyLine(_) | Definition::Expression(_) | Definition::Error(_) => None,
     }
 }
 
 fn function(index: &LineIndex<'_>, f: &Function<'_>) -> Option<DocumentSymbol> {
-    let name = f.name()?;
     let arguments: Vec<&str> = f.arguments().map(|a| a.text()).collect();
-    let detail = (!arguments.is_empty()).then(|| arguments.join(", "));
+    let children: Vec<DocumentSymbol> = f
+        .body()
+        .map(|body| {
+            body.inner_definitions()
+                .filter_map(|item| inner_definition(index, &item))
+                .collect()
+        })
+        .unwrap_or_default();
 
-    let mut children = Vec::new();
-    if let Some(body) = f.body() {
-        for item in body.inner_definitions() {
-            inner_definition(index, &item, &mut children);
-        }
-    }
-
-    Some(symbol(
-        index,
-        name,
-        detail,
-        SymbolKind::FUNCTION,
-        f.span(),
-        f.name_span()?,
-        children,
-    ))
+    Some(DocumentSymbol {
+        detail: (!arguments.is_empty()).then(|| arguments.join(", ")),
+        children: (!children.is_empty()).then_some(children),
+        ..symbol(
+            index,
+            f.name()?,
+            SymbolKind::FUNCTION,
+            f.span(),
+            f.name_span()?,
+        )
+    })
 }
 
 fn inner_definition(
     index: &LineIndex<'_>,
     item: &InnerDefinitionKind<'_>,
-    out: &mut Vec<DocumentSymbol>,
-) {
+) -> Option<DocumentSymbol> {
     match item {
-        InnerDefinitionKind::PreProcessor(p) => out.extend(pre_processor(index, p)),
-        InnerDefinitionKind::MarkedLine(m) => {
-            // A marked line inside a body holds a body item, which casts as
-            // a `Definition` only when it is a pre-processor line.
-            if let Some(Definition::PreProcessor(p)) = m.line() {
-                out.extend(pre_processor(index, &p));
-            }
-        }
-        InnerDefinitionKind::ReturnStatement(_) | InnerDefinitionKind::EmptyLine(_) => {}
+        InnerDefinitionKind::PreProcessor(p) => pre_processor(index, p),
+        // A marked line inside a body holds a body item, which casts as
+        // a `Definition` only when it is a pre-processor line.
+        InnerDefinitionKind::MarkedLine(m) => match m.line()? {
+            Definition::PreProcessor(p) => pre_processor(index, &p),
+            _ => None,
+        },
+        InnerDefinitionKind::ReturnStatement(_) | InnerDefinitionKind::EmptyLine(_) => None,
     }
 }
 
@@ -89,62 +84,57 @@ fn pre_processor(index: &LineIndex<'_>, p: &PreProcessor<'_>) -> Option<Document
 
 fn dim_declaration(index: &LineIndex<'_>, dim: &DimDeclaration<'_>) -> Option<DocumentSymbol> {
     let name = dim.name()?;
-    let mut detail = dim.keyword()?.to_owned();
-    for specifier in dim.storage_specifiers() {
-        detail.push(' ');
-        detail.push_str(specifier);
-    }
-    let kind = if dim
-        .storage_specifiers()
-        .any(|s| s.eq_ignore_ascii_case("CONST"))
-    {
+    let specifiers: Vec<&str> = dim.storage_specifiers().collect();
+    let kind = if specifiers.iter().any(|s| s.eq_ignore_ascii_case("CONST")) {
         SymbolKind::CONSTANT
     } else {
         SymbolKind::VARIABLE
     };
-    Some(symbol(
-        index,
-        name.identifier()?,
-        Some(detail),
-        kind,
-        dim.span(),
-        name.span(),
-        Vec::new(),
-    ))
+    // e.g. `#DIM CONST`
+    let detail = std::iter::once(dim.keyword()?)
+        .chain(specifiers)
+        .collect::<Vec<_>>()
+        .join(" ");
+
+    Some(DocumentSymbol {
+        detail: Some(detail),
+        ..symbol(index, name.identifier()?, kind, dim.span(), name.span())
+    })
 }
 
 fn define_attribute(index: &LineIndex<'_>, define: &DefineAttribute<'_>) -> Option<DocumentSymbol> {
     let name = define.name()?;
-    Some(symbol(
-        index,
-        name.identifier()?,
-        define.value().map(|v| v.text().to_owned()),
-        SymbolKind::CONSTANT,
-        define.span(),
-        name.span(),
-        Vec::new(),
-    ))
+    Some(DocumentSymbol {
+        detail: define.value().map(|v| v.text().to_owned()),
+        ..symbol(
+            index,
+            name.identifier()?,
+            SymbolKind::CONSTANT,
+            define.span(),
+            name.span(),
+        )
+    })
 }
 
+/// A symbol without `detail` or `children`; callers fill those in with
+/// struct update syntax.
 fn symbol(
     index: &LineIndex<'_>,
     name: &str,
-    detail: Option<String>,
     kind: SymbolKind,
-    span: std::ops::Range<usize>,
-    name_span: std::ops::Range<usize>,
-    children: Vec<DocumentSymbol>,
+    span: Range<usize>,
+    name_span: Range<usize>,
 ) -> DocumentSymbol {
     #[expect(deprecated, reason = "`deprecated` is a required field of the struct")]
     DocumentSymbol {
         name: name.to_owned(),
-        detail,
+        detail: None,
         kind,
         tags: None,
         deprecated: None,
         range: index.range(span),
         selection_range: index.range(name_span),
-        children: (!children.is_empty()).then_some(children),
+        children: None,
     }
 }
 
