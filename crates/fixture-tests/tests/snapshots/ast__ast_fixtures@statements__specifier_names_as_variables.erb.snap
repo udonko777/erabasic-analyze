@@ -6,11 +6,9 @@ input_file: crates/fixture-tests/fixtures/statements/specifier_names_as_variable
 File [0..85]
 ├─ DimDeclaration Some("#DIM") [44..75]
 │  ├─ PreProcessorArguments Some("GLOBAL_X") [62..70]
-│  ├─ DimInitializers [73..74]
-│  │  └─ NumericLiteral "1" [73..74]
-│  └─ LineTermination [74..75]
+│  └─ DimInitializers [73..74]
+│     └─ NumericLiteral "1" [73..74]
 └─ DimDeclaration Some("#DIMS") [75..85]
-   └─ LineTermination [84..85]
 
 --- uncovered ---
 assignment_statement "GLOBAL:999 = 0\n" [0..15]

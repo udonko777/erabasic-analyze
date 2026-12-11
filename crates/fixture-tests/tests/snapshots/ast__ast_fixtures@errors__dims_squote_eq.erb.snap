@@ -5,8 +5,7 @@ input_file: crates/fixture-tests/fixtures/errors/dims_squote_eq.erb
 ---
 File [0..19]
 └─ DimDeclaration Some("#DIMS") [0..19]
-   ├─ PreProcessorArguments Some("a") [6..7]
-   └─ LineTermination [18..19]
+   └─ PreProcessorArguments Some("a") [6..7]
 
 --- uncovered ---
 error "'= \"hello\"" [8..18]

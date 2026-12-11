@@ -4,10 +4,6 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/lexer/form.erb
 ---
 File [0..152]
-├─ EmptyLine [0..94]
-│  └─ LineTermination [0..94]
-└─ EmptyLine [109..110]
-   └─ LineTermination [109..110]
 
 --- uncovered ---
 command_form "PRINTFORML +++\n" [94..109]

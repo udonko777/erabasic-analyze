@@ -8,7 +8,6 @@ File [0..293]
    └─ FunctionBody [10..293]
 
 --- uncovered ---
-line_termination "\n" [9..10]
 single_line_if "SIF 1\n…" [10..51]
 single_line_if "SIF 1\n…" [51..134]
 single_line_if "SIF 1\n…" [134..216]

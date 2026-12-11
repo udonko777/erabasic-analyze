@@ -4,16 +4,6 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/expressions/index_term.erb
 ---
 File [0..370]
-├─ EmptyLine [0..38]
-│  └─ LineTermination [0..38]
-├─ EmptyLine [198..199]
-│  └─ LineTermination [198..199]
-├─ EmptyLine [199..221]
-│  └─ LineTermination [199..221]
-├─ EmptyLine [263..264]
-│  └─ LineTermination [263..264]
-└─ EmptyLine [264..328]
-   └─ LineTermination [264..328]
 
 --- uncovered ---
 assignment_statement "TALENT:[[foo]]:bar = 1\n" [38..61]

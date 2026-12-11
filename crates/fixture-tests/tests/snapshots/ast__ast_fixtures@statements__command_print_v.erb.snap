@@ -8,7 +8,6 @@ File [0..137]
    └─ FunctionBody [3..137]
 
 --- uncovered ---
-line_termination "\n" [2..3]
 command_squote_literal "PRINTV 'LV,ABL:PLAYER:欲望,'(,ABL:PLAYER:欲望 * 1,')\n" [3..60]
 command_squote_literal "PRINTVL 'a\\,b ;c,X\n" [60..79]
 command_squote_literal "PRINTVW (A + 1), 'x' ; comment\n" [79..110]

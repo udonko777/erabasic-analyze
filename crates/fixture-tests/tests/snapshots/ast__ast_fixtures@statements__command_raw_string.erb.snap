@@ -4,24 +4,6 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/statements/command_raw_string.erb
 ---
 File [0..171]
-├─ EmptyLine [0..9]
-│  └─ LineTermination [0..9]
-├─ EmptyLine [20..21]
-│  └─ LineTermination [20..21]
-├─ EmptyLine [21..31]
-│  └─ LineTermination [21..31]
-├─ EmptyLine [56..57]
-│  └─ LineTermination [56..57]
-├─ EmptyLine [57..84]
-│  └─ LineTermination [57..84]
-├─ EmptyLine [113..114]
-│  └─ LineTermination [113..114]
-├─ EmptyLine [114..126]
-│  └─ LineTermination [114..126]
-├─ EmptyLine [141..142]
-│  └─ LineTermination [141..142]
-└─ EmptyLine [142..165]
-   └─ LineTermination [142..165]
 
 --- uncovered ---
 command_raw_string "PRINT text\n" [9..20]

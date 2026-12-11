@@ -39,7 +39,15 @@ fn is_trivia_token(token: Token) -> bool {
     )
 }
 
-/// Direct children of `node`, with skipped trivia tokens filtered out.
+/// Rule nodes the AST treats as trivia: the parser needs them to find the
+/// end of a line, but they carry nothing the AST models (a line break, an
+/// optional trailing comment, or a line with nothing else on it).
+pub(crate) fn is_trivia_rule(rule: Rule) -> bool {
+    matches!(rule, Rule::LineTermination | Rule::EmptyLine)
+}
+
+/// Direct children of `node`, with trivia tokens and trivia rule nodes
+/// filtered out.
 pub(crate) fn non_trivia_children<'t>(
     cst: &'t Cst<'t>,
     node: NodeRef,
@@ -47,6 +55,6 @@ pub(crate) fn non_trivia_children<'t>(
     cst.children(node)
         .filter(move |child| match cst.get(*child) {
             Node::Token(token, _) => !is_trivia_token(token),
-            Node::Rule(..) => true,
+            Node::Rule(rule, _) => !is_trivia_rule(rule),
         })
 }

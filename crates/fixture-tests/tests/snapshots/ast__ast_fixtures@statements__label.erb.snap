@@ -4,8 +4,6 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/statements/label.erb
 ---
 File [0..47]
-└─ EmptyLine [19..20]
-   └─ LineTermination [19..20]
 
 --- uncovered ---
 labeled_statement "$common_goto_label\n" [0..19]

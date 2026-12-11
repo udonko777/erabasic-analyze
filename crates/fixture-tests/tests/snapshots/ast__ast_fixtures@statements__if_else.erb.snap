@@ -4,8 +4,6 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/statements/if_else.erb
 ---
 File [0..131]
-└─ EmptyLine [106..107]
-   └─ LineTermination [106..107]
 
 --- uncovered ---
 block_if "IF 1 < hoge\n…" [0..106]

@@ -8,5 +8,4 @@ File [0..56]
    └─ FunctionBody [38..56]
 
 --- uncovered ---
-line_termination "\n" [37..38]
 command_form "PRINTFORM %[[foo%\n" [38..56]

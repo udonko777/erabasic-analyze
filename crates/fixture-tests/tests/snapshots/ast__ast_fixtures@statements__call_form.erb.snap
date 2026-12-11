@@ -8,7 +8,6 @@ File [0..219]
    └─ FunctionBody [6..219]
 
 --- uncovered ---
-line_termination "\n" [5..6]
 command_call_form "CALLFORM FOO_{X}\n" [6..23]
 command_call_form "CALLFORM FOO_%S%(A, B)\n" [23..46]
 command_call_form "CALLFORM FOO_{X}, A, , B\n" [46..71]

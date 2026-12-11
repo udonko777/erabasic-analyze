@@ -6,14 +6,10 @@ input_file: crates/fixture-tests/fixtures/statements/do_loop.erb
 File [0..104]
 └─ Function Some("TEST_DO_LOOP") [0..104]
    └─ FunctionBody [14..104]
-      ├─ DimDeclaration Some("#DIM") [14..27]
-      │  ├─ PreProcessorArguments Some("num") [19..22]
-      │  ├─ DimInitializers [25..26]
-      │  │  └─ NumericLiteral "0" [25..26]
-      │  └─ LineTermination [26..27]
-      └─ EmptyLine [92..104]
-         └─ LineTermination [92..104]
+      └─ DimDeclaration Some("#DIM") [14..27]
+         ├─ PreProcessorArguments Some("num") [19..22]
+         └─ DimInitializers [25..26]
+            └─ NumericLiteral "0" [25..26]
 
 --- uncovered ---
-line_termination "\n" [13..14]
 block_do_loop "DO\n…" [31..92]

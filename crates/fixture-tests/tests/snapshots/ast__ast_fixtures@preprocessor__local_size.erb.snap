@@ -15,8 +15,4 @@ File [0..70]
    └─ PreProcessorArguments Some("TIMEZONE") [54..62]
 
 --- uncovered ---
-line_termination "\n" [12..13]
-line_termination "\n" [27..28]
-line_termination "\n" [45..46]
 variable_access "TIME:2" [63..69]
-line_termination "\n" [69..70]

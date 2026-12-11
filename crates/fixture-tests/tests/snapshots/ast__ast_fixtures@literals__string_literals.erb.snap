@@ -6,9 +6,8 @@ input_file: crates/fixture-tests/fixtures/literals/string_literals.erb
 File [0..47]
 └─ DimDeclaration Some("#DIMS") [0..32]
    ├─ PreProcessorArguments Some("a") [6..7]
-   ├─ DimInitializers [10..31]
-   │  └─ StringLiteral Some("\"hello \\r era basic!\"") [10..31]
-   └─ LineTermination [31..32]
+   └─ DimInitializers [10..31]
+      └─ StringLiteral Some("\"hello \\r era basic!\"") [10..31]
 
 --- uncovered ---
 assignment_statement "a '= \"\n" [32..39]

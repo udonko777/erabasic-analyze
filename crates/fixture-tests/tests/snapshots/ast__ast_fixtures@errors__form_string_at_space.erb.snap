@@ -9,4 +9,3 @@ File [0..15]
 
 --- uncovered ---
 error "\"abc\"" [9..14]
-line_termination "\n" [14..15]

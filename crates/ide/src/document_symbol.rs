@@ -30,7 +30,7 @@ fn definition(index: &LineIndex<'_>, def: &Definition<'_>) -> Option<DocumentSym
         Definition::Function(f) => function(index, f),
         Definition::PreProcessor(p) => pre_processor(index, p),
         Definition::MarkedLine(m) => definition(index, &m.line()?),
-        Definition::EmptyLine(_) | Definition::Expression(_) | Definition::Error(_) => None,
+        Definition::Expression(_) | Definition::Error(_) => None,
     }
 }
 
@@ -70,7 +70,7 @@ fn inner_definition(
             Definition::PreProcessor(p) => pre_processor(index, &p),
             _ => None,
         },
-        InnerDefinitionKind::ReturnStatement(_) | InnerDefinitionKind::EmptyLine(_) => None,
+        InnerDefinitionKind::ReturnStatement(_) => None,
     }
 }
 

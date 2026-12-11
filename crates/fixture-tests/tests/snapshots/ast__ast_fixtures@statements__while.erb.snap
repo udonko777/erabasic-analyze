@@ -6,14 +6,10 @@ input_file: crates/fixture-tests/fixtures/statements/while.erb
 File [0..104]
 └─ Function Some("TEST_WHILE") [0..104]
    └─ FunctionBody [12..104]
-      ├─ DimDeclaration Some("#DIM") [12..25]
-      │  ├─ PreProcessorArguments Some("num") [17..20]
-      │  ├─ DimInitializers [23..24]
-      │  │  └─ NumericLiteral "1" [23..24]
-      │  └─ LineTermination [24..25]
-      └─ EmptyLine [93..104]
-         └─ LineTermination [93..104]
+      └─ DimDeclaration Some("#DIM") [12..25]
+         ├─ PreProcessorArguments Some("num") [17..20]
+         └─ DimInitializers [23..24]
+            └─ NumericLiteral "1" [23..24]
 
 --- uncovered ---
-line_termination "\n" [11..12]
 block_while_wend "WHILE num + 1\n…" [29..93]

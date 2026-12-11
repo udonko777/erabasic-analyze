@@ -4,20 +4,11 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/preprocessor/skip.erb
 ---
 File [0..366]
-├─ EmptyLine [87..88]
-│  └─ LineTermination [87..88]
-├─ EmptyLine [88..89]
-│  └─ LineTermination [88..89]
 └─ Function Some("func") [89..366]
    └─ FunctionBody [97..366]
-      ├─ EmptyLine [179..180]
-      │  └─ LineTermination [179..180]
       └─ MarkedLine debug=false [267..302]
-         └─ EmptyLine [301..302]
-            └─ LineTermination [301..302]
 
 --- uncovered ---
-line_termination "\n" [94..95]
 command_raw_string "PRINTL before\n" [97..111]
 command_raw_string "PRINTL after\n" [182..195]
 block_if "IF 1\n…" [197..265]

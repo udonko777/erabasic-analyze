@@ -8,7 +8,6 @@ File [0..44]
    └─ FunctionBody [6..44]
 
 --- uncovered ---
-line_termination "\n" [5..6]
 command_form "PRINTFORML\n" [6..17]
 command_raw_string "PRINTL next\n" [17..29]
 command_form "PRINTFORML\n…" [31..44]

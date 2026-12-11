@@ -13,6 +13,7 @@ use std::fmt;
 use lelwel_erabasic_ym::parser::{Cst, Node, NodeRef, Rule, Span};
 use ptree::{PrintConfig, TreeBuilder};
 
+use crate::node::is_trivia_rule;
 use crate::{AnyNode, AstNode, File};
 
 /// A CST rule node that the AST did not reach.
@@ -99,6 +100,9 @@ fn collect_uncovered(
         let Node::Rule(rule, _) = cst.get(child) else {
             continue;
         };
+        if is_trivia_rule(rule) {
+            continue;
+        }
         if visited.contains(&child) || TRANSPARENT.contains(&rule) {
             collect_uncovered(cst, child, visited, out);
         } else {

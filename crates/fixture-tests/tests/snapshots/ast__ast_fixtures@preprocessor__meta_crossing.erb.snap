@@ -8,6 +8,5 @@ File [0..173]
    └─ FunctionBody [6..173]
 
 --- uncovered ---
-line_termination "\n" [5..6]
 block_select_case "SELECTCASE RESULT\n…" [6..134]
 block_if "IF A\n…" [134..173]

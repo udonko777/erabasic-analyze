@@ -6,14 +6,9 @@ input_file: crates/fixture-tests/fixtures/errors/continuation.erb
 File [0..79]
 └─ Function Some("FUNC") [0..79]
    └─ FunctionBody [7..79]
-      ├─ EmptyLine [7..8]
-      │  └─ LineTermination [7..8]
-      ├─ EmptyLine [59..60]
-      │  └─ LineTermination [59..60]
       └─ ErrorNode "{" [31..32]
 
 --- uncovered ---
-line_termination "\n" [5..6]
 command_raw_string "PRINT a\n…" [19..29]
 command_others "PRINT b\n…" [33..45]
 command_raw_string "PRINT c\n…" [48..58]

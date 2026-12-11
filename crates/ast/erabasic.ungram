@@ -15,13 +15,14 @@
 //
 // Struct nodes whose name differs from the Rule variant are mapped in
 // codegen.rs::node_to_rule().
-// Token literals (e.g. 'newline') are documentation only; the codegen
+// Token literals (e.g. 'string_const') are documentation only; the codegen
 // ignores them when generating the AstNode impl.
+//
+// `line_termination` and `empty_line` CST nodes are trivia (see
+// `node.rs::is_trivia_rule`)
 
 // `definition` is elided in the CST, so `file`'s children are directly the
-// matched alternative nodes. The `expression line_termination` alternative
-// is *two* siblings here (unlike `function`/`pre_processor`, which own their
-// trailing `line_termination` as a nested child).
+// matched alternative nodes.
 File = Definition*
 
 // function
@@ -38,10 +39,8 @@ Argument = variable:VariableAccess default:Expression
 // up under `--- uncovered ---` in the debug output. `errors` are the
 // `Rule::Error` nodes recovered directly inside the body.
 FunctionBody = inner_definitions:InnerDefinitionKind* errors:ErrorNode*
-ReturnStatement = values:ExpressionList line_termination:LineTermination
-EmptyLine = line_termination:LineTermination
+ReturnStatement = values:ExpressionList
 MarkedLine = line:Definition
-LineTermination = 'newline'
 
 // expression
 
@@ -59,7 +58,6 @@ VariableAccess = 'identifier'
 DimDeclaration =
   name:PreProcessorArguments
   initializers:DimInitializers
-  line_termination:LineTermination
 DimInitializers = Expression*
 EventModifierAttribute = argument:PreProcessorArguments
 LocalSizeAttribute = size:Expression
@@ -92,7 +90,6 @@ PreProcessor =
 Definition =
   PreProcessor
 | Function
-| EmptyLine
 | MarkedLine
 | Expression
 | Error:ErrorNode
@@ -100,5 +97,4 @@ Definition =
 InnerDefinitionKind =
   PreProcessor
 | ReturnStatement
-| EmptyLine
 | MarkedLine

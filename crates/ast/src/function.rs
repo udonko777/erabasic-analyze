@@ -2,8 +2,7 @@ use lelwel_erabasic_ym::lexer::Token;
 use lelwel_erabasic_ym::parser::Span;
 
 use crate::generated::{
-    Argument, Expression, Function, FunctionBody, InnerDefinitionKind, LineTermination, MarkedLine,
-    ReturnStatement,
+    Argument, Expression, Function, FunctionBody, InnerDefinitionKind, MarkedLine, ReturnStatement,
 };
 use crate::node::{AstNode, non_trivia_children};
 
@@ -67,14 +66,6 @@ impl<'t> ReturnStatement<'t> {
         } else {
             None
         }
-    }
-}
-
-impl<'t> LineTermination<'t> {
-    pub fn comment(&self) -> Option<&'t str> {
-        non_trivia_children(self.cst(), self.syntax())
-            .find_map(|n| self.cst().match_token(n, Token::Comment))
-            .map(|(text, _)| text)
     }
 }
 

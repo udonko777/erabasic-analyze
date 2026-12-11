@@ -8,7 +8,6 @@ File [0..86]
    └─ FunctionBody [8..86]
 
 --- uncovered ---
-line_termination "\n" [5..6]
 assignment_statement "S = \"abc\n…" [8..24]
 command_form "PRINTFORM @\"x\n…" [26..61]
 labeled_statement "$LABEL\n…" [63..72]

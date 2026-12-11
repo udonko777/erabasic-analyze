@@ -4,16 +4,6 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/preprocessor/meta_debug.erb
 ---
 File [0..99]
-├─ EmptyLine [10..11]
-│  └─ LineTermination [10..11]
-├─ EmptyLine [35..36]
-│  └─ LineTermination [35..36]
-├─ EmptyLine [47..48]
-│  └─ LineTermination [47..48]
-├─ EmptyLine [73..74]
-│  └─ LineTermination [73..74]
-└─ EmptyLine [98..99]
-   └─ LineTermination [98..99]
 
 --- uncovered ---
 command_raw_string "PRINTL debug\n" [15..28]

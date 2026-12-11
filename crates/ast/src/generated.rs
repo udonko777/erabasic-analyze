@@ -115,9 +115,6 @@ impl<'t> DimDeclaration<'t> {
     pub fn initializers(&self) -> Option<DimInitializers<'t>> {
         self.child()
     }
-    pub fn line_termination(&self) -> Option<LineTermination<'t>> {
-        self.child()
-    }
 }
 #[derive(Debug, Clone, Copy)]
 pub struct DimInitializers<'t> {
@@ -145,34 +142,6 @@ impl<'t> AstNode<'t> for DimInitializers<'t> {
 impl<'t> DimInitializers<'t> {
     pub fn expressions(&self) -> impl Iterator<Item = Expression<'t>> + 't {
         self.children()
-    }
-}
-#[derive(Debug, Clone, Copy)]
-pub struct EmptyLine<'t> {
-    pub(crate) node: NodeRef,
-    pub(crate) cst: &'t Cst<'t>,
-}
-impl<'t> AstNode<'t> for EmptyLine<'t> {
-    fn can_cast(rule: Rule) -> bool {
-        rule == Rule::EmptyLine
-    }
-    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
-        if cst.match_rule(node, Rule::EmptyLine) {
-            Some(Self { node, cst })
-        } else {
-            None
-        }
-    }
-    fn syntax(&self) -> NodeRef {
-        self.node
-    }
-    fn cst(&self) -> &'t Cst<'t> {
-        self.cst
-    }
-}
-impl<'t> EmptyLine<'t> {
-    pub fn line_termination(&self) -> Option<LineTermination<'t>> {
-        self.child()
     }
 }
 #[derive(Debug, Clone, Copy)]
@@ -339,29 +308,6 @@ impl<'t> FunctionBody<'t> {
     }
 }
 #[derive(Debug, Clone, Copy)]
-pub struct LineTermination<'t> {
-    pub(crate) node: NodeRef,
-    pub(crate) cst: &'t Cst<'t>,
-}
-impl<'t> AstNode<'t> for LineTermination<'t> {
-    fn can_cast(rule: Rule) -> bool {
-        rule == Rule::LineTermination
-    }
-    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
-        if cst.match_rule(node, Rule::LineTermination) {
-            Some(Self { node, cst })
-        } else {
-            None
-        }
-    }
-    fn syntax(&self) -> NodeRef {
-        self.node
-    }
-    fn cst(&self) -> &'t Cst<'t> {
-        self.cst
-    }
-}
-#[derive(Debug, Clone, Copy)]
 pub struct LocalSizeAttribute<'t> {
     pub(crate) node: NodeRef,
     pub(crate) cst: &'t Cst<'t>,
@@ -518,9 +464,6 @@ impl<'t> ReturnStatement<'t> {
     pub fn values(&self) -> Option<ExpressionList<'t>> {
         self.child()
     }
-    pub fn line_termination(&self) -> Option<LineTermination<'t>> {
-        self.child()
-    }
 }
 #[derive(Debug, Clone, Copy)]
 pub struct StringLiteral<'t> {
@@ -623,7 +566,6 @@ impl<'t> AstNode<'t> for VariableAccess<'t> {
 pub enum Definition<'t> {
     PreProcessor(PreProcessor<'t>),
     Function(Function<'t>),
-    EmptyLine(EmptyLine<'t>),
     MarkedLine(MarkedLine<'t>),
     Expression(Expression<'t>),
     Error(ErrorNode<'t>),
@@ -631,14 +573,13 @@ pub enum Definition<'t> {
 impl<'t> AstNode<'t> for Definition<'t> {
     fn can_cast(rule: Rule) -> bool {
         PreProcessor::can_cast(rule) || Function::can_cast(rule)
-            || EmptyLine::can_cast(rule) || MarkedLine::can_cast(rule)
-            || Expression::can_cast(rule) || ErrorNode::can_cast(rule)
+            || MarkedLine::can_cast(rule) || Expression::can_cast(rule)
+            || ErrorNode::can_cast(rule)
     }
     fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
         PreProcessor::cast(node, cst)
             .map(Self::PreProcessor)
             .or_else(|| Function::cast(node, cst).map(Self::Function))
-            .or_else(|| EmptyLine::cast(node, cst).map(Self::EmptyLine))
             .or_else(|| MarkedLine::cast(node, cst).map(Self::MarkedLine))
             .or_else(|| Expression::cast(node, cst).map(Self::Expression))
             .or_else(|| ErrorNode::cast(node, cst).map(Self::Error))
@@ -647,7 +588,6 @@ impl<'t> AstNode<'t> for Definition<'t> {
         match self {
             Self::PreProcessor(n) => n.syntax(),
             Self::Function(n) => n.syntax(),
-            Self::EmptyLine(n) => n.syntax(),
             Self::MarkedLine(n) => n.syntax(),
             Self::Expression(n) => n.syntax(),
             Self::Error(n) => n.syntax(),
@@ -657,7 +597,6 @@ impl<'t> AstNode<'t> for Definition<'t> {
         match self {
             Self::PreProcessor(n) => n.cst(),
             Self::Function(n) => n.cst(),
-            Self::EmptyLine(n) => n.cst(),
             Self::MarkedLine(n) => n.cst(),
             Self::Expression(n) => n.cst(),
             Self::Error(n) => n.cst(),
@@ -713,26 +652,23 @@ impl<'t> AstNode<'t> for Expression<'t> {
 pub enum InnerDefinitionKind<'t> {
     PreProcessor(PreProcessor<'t>),
     ReturnStatement(ReturnStatement<'t>),
-    EmptyLine(EmptyLine<'t>),
     MarkedLine(MarkedLine<'t>),
 }
 impl<'t> AstNode<'t> for InnerDefinitionKind<'t> {
     fn can_cast(rule: Rule) -> bool {
         PreProcessor::can_cast(rule) || ReturnStatement::can_cast(rule)
-            || EmptyLine::can_cast(rule) || MarkedLine::can_cast(rule)
+            || MarkedLine::can_cast(rule)
     }
     fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
         PreProcessor::cast(node, cst)
             .map(Self::PreProcessor)
             .or_else(|| ReturnStatement::cast(node, cst).map(Self::ReturnStatement))
-            .or_else(|| EmptyLine::cast(node, cst).map(Self::EmptyLine))
             .or_else(|| MarkedLine::cast(node, cst).map(Self::MarkedLine))
     }
     fn syntax(&self) -> NodeRef {
         match self {
             Self::PreProcessor(n) => n.syntax(),
             Self::ReturnStatement(n) => n.syntax(),
-            Self::EmptyLine(n) => n.syntax(),
             Self::MarkedLine(n) => n.syntax(),
         }
     }
@@ -740,7 +676,6 @@ impl<'t> AstNode<'t> for InnerDefinitionKind<'t> {
         match self {
             Self::PreProcessor(n) => n.cst(),
             Self::ReturnStatement(n) => n.cst(),
-            Self::EmptyLine(n) => n.cst(),
             Self::MarkedLine(n) => n.cst(),
         }
     }
@@ -789,14 +724,12 @@ pub enum AnyNode<'t> {
     DefineAttribute(DefineAttribute<'t>),
     DimDeclaration(DimDeclaration<'t>),
     DimInitializers(DimInitializers<'t>),
-    EmptyLine(EmptyLine<'t>),
     ErrorNode(ErrorNode<'t>),
     EventModifierAttribute(EventModifierAttribute<'t>),
     ExpressionList(ExpressionList<'t>),
     File(File<'t>),
     Function(Function<'t>),
     FunctionBody(FunctionBody<'t>),
-    LineTermination(LineTermination<'t>),
     LocalSizeAttribute(LocalSizeAttribute<'t>),
     MarkedLine(MarkedLine<'t>),
     NumericLiteral(NumericLiteral<'t>),
@@ -833,11 +766,6 @@ impl<'t> From<DimInitializers<'t>> for AnyNode<'t> {
         AnyNode::DimInitializers(node)
     }
 }
-impl<'t> From<EmptyLine<'t>> for AnyNode<'t> {
-    fn from(node: EmptyLine<'t>) -> Self {
-        AnyNode::EmptyLine(node)
-    }
-}
 impl<'t> From<ErrorNode<'t>> for AnyNode<'t> {
     fn from(node: ErrorNode<'t>) -> Self {
         AnyNode::ErrorNode(node)
@@ -866,11 +794,6 @@ impl<'t> From<Function<'t>> for AnyNode<'t> {
 impl<'t> From<FunctionBody<'t>> for AnyNode<'t> {
     fn from(node: FunctionBody<'t>) -> Self {
         AnyNode::FunctionBody(node)
-    }
-}
-impl<'t> From<LineTermination<'t>> for AnyNode<'t> {
-    fn from(node: LineTermination<'t>) -> Self {
-        AnyNode::LineTermination(node)
     }
 }
 impl<'t> From<LocalSizeAttribute<'t>> for AnyNode<'t> {
@@ -928,7 +851,6 @@ impl<'t> From<Definition<'t>> for AnyNode<'t> {
         match node {
             Definition::PreProcessor(n) => AnyNode::from(n),
             Definition::Function(n) => AnyNode::from(n),
-            Definition::EmptyLine(n) => AnyNode::from(n),
             Definition::MarkedLine(n) => AnyNode::from(n),
             Definition::Expression(n) => AnyNode::from(n),
             Definition::Error(n) => AnyNode::from(n),
@@ -952,7 +874,6 @@ impl<'t> From<InnerDefinitionKind<'t>> for AnyNode<'t> {
         match node {
             InnerDefinitionKind::PreProcessor(n) => AnyNode::from(n),
             InnerDefinitionKind::ReturnStatement(n) => AnyNode::from(n),
-            InnerDefinitionKind::EmptyLine(n) => AnyNode::from(n),
             InnerDefinitionKind::MarkedLine(n) => AnyNode::from(n),
         }
     }
@@ -971,11 +892,10 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
     fn can_cast(rule: Rule) -> bool {
         Argument::can_cast(rule) || BinaryExpr::can_cast(rule)
             || DefineAttribute::can_cast(rule) || DimDeclaration::can_cast(rule)
-            || DimInitializers::can_cast(rule) || EmptyLine::can_cast(rule)
-            || ErrorNode::can_cast(rule) || EventModifierAttribute::can_cast(rule)
-            || ExpressionList::can_cast(rule) || File::can_cast(rule)
-            || Function::can_cast(rule) || FunctionBody::can_cast(rule)
-            || LineTermination::can_cast(rule) || LocalSizeAttribute::can_cast(rule)
+            || DimInitializers::can_cast(rule) || ErrorNode::can_cast(rule)
+            || EventModifierAttribute::can_cast(rule) || ExpressionList::can_cast(rule)
+            || File::can_cast(rule) || Function::can_cast(rule)
+            || FunctionBody::can_cast(rule) || LocalSizeAttribute::can_cast(rule)
             || MarkedLine::can_cast(rule) || NumericLiteral::can_cast(rule)
             || ParenExpr::can_cast(rule) || PreProcessorArguments::can_cast(rule)
             || ReturnStatement::can_cast(rule) || StringLiteral::can_cast(rule)
@@ -989,7 +909,6 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
             .or_else(|| DefineAttribute::cast(node, cst).map(AnyNode::DefineAttribute))
             .or_else(|| DimDeclaration::cast(node, cst).map(AnyNode::DimDeclaration))
             .or_else(|| DimInitializers::cast(node, cst).map(AnyNode::DimInitializers))
-            .or_else(|| EmptyLine::cast(node, cst).map(AnyNode::EmptyLine))
             .or_else(|| ErrorNode::cast(node, cst).map(AnyNode::ErrorNode))
             .or_else(|| {
                 EventModifierAttribute::cast(node, cst)
@@ -999,7 +918,6 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
             .or_else(|| File::cast(node, cst).map(AnyNode::File))
             .or_else(|| Function::cast(node, cst).map(AnyNode::Function))
             .or_else(|| FunctionBody::cast(node, cst).map(AnyNode::FunctionBody))
-            .or_else(|| LineTermination::cast(node, cst).map(AnyNode::LineTermination))
             .or_else(|| {
                 LocalSizeAttribute::cast(node, cst).map(AnyNode::LocalSizeAttribute)
             })
@@ -1023,14 +941,12 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
             AnyNode::DefineAttribute(n) => n.syntax(),
             AnyNode::DimDeclaration(n) => n.syntax(),
             AnyNode::DimInitializers(n) => n.syntax(),
-            AnyNode::EmptyLine(n) => n.syntax(),
             AnyNode::ErrorNode(n) => n.syntax(),
             AnyNode::EventModifierAttribute(n) => n.syntax(),
             AnyNode::ExpressionList(n) => n.syntax(),
             AnyNode::File(n) => n.syntax(),
             AnyNode::Function(n) => n.syntax(),
             AnyNode::FunctionBody(n) => n.syntax(),
-            AnyNode::LineTermination(n) => n.syntax(),
             AnyNode::LocalSizeAttribute(n) => n.syntax(),
             AnyNode::MarkedLine(n) => n.syntax(),
             AnyNode::NumericLiteral(n) => n.syntax(),
@@ -1050,14 +966,12 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
             AnyNode::DefineAttribute(n) => n.cst(),
             AnyNode::DimDeclaration(n) => n.cst(),
             AnyNode::DimInitializers(n) => n.cst(),
-            AnyNode::EmptyLine(n) => n.cst(),
             AnyNode::ErrorNode(n) => n.cst(),
             AnyNode::EventModifierAttribute(n) => n.cst(),
             AnyNode::ExpressionList(n) => n.cst(),
             AnyNode::File(n) => n.cst(),
             AnyNode::Function(n) => n.cst(),
             AnyNode::FunctionBody(n) => n.cst(),
-            AnyNode::LineTermination(n) => n.cst(),
             AnyNode::LocalSizeAttribute(n) => n.cst(),
             AnyNode::MarkedLine(n) => n.cst(),
             AnyNode::NumericLiteral(n) => n.cst(),
@@ -1080,14 +994,12 @@ impl<'t> AnyNode<'t> {
             AnyNode::DefineAttribute(_) => "DefineAttribute",
             AnyNode::DimDeclaration(_) => "DimDeclaration",
             AnyNode::DimInitializers(_) => "DimInitializers",
-            AnyNode::EmptyLine(_) => "EmptyLine",
             AnyNode::ErrorNode(_) => "ErrorNode",
             AnyNode::EventModifierAttribute(_) => "EventModifierAttribute",
             AnyNode::ExpressionList(_) => "ExpressionList",
             AnyNode::File(_) => "File",
             AnyNode::Function(_) => "Function",
             AnyNode::FunctionBody(_) => "FunctionBody",
-            AnyNode::LineTermination(_) => "LineTermination",
             AnyNode::LocalSizeAttribute(_) => "LocalSizeAttribute",
             AnyNode::MarkedLine(_) => "MarkedLine",
             AnyNode::NumericLiteral(_) => "NumericLiteral",
@@ -1120,13 +1032,9 @@ impl<'t> AnyNode<'t> {
             AnyNode::DimDeclaration(n) => {
                 out.extend(n.name().map(AnyNode::from));
                 out.extend(n.initializers().map(AnyNode::from));
-                out.extend(n.line_termination().map(AnyNode::from));
             }
             AnyNode::DimInitializers(n) => {
                 out.extend(n.expressions().map(AnyNode::from));
-            }
-            AnyNode::EmptyLine(n) => {
-                out.extend(n.line_termination().map(AnyNode::from));
             }
             AnyNode::ErrorNode(_) => {}
             AnyNode::EventModifierAttribute(n) => {
@@ -1146,7 +1054,6 @@ impl<'t> AnyNode<'t> {
                 out.extend(n.inner_definitions().map(AnyNode::from));
                 out.extend(n.errors().map(AnyNode::from));
             }
-            AnyNode::LineTermination(_) => {}
             AnyNode::LocalSizeAttribute(n) => {
                 out.extend(n.size().map(AnyNode::from));
             }
@@ -1160,7 +1067,6 @@ impl<'t> AnyNode<'t> {
             AnyNode::PreProcessorArguments(_) => {}
             AnyNode::ReturnStatement(n) => {
                 out.extend(n.values().map(AnyNode::from));
-                out.extend(n.line_termination().map(AnyNode::from));
             }
             AnyNode::StringLiteral(_) => {}
             AnyNode::TernaryExpr(n) => {

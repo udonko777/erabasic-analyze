@@ -6,15 +6,11 @@ input_file: crates/fixture-tests/fixtures/continuation/basic.erb
 File [0..172]
 └─ Function Some("FUNC") [0..172]
    └─ FunctionBody [10..172]
-      ├─ EmptyLine [120..121]
-      │  └─ LineTermination [120..121]
       └─ ReturnStatement Some(Return) [123..172]
-         ├─ ExpressionList [130..131]
-         │  └─ NumericLiteral "1" [130..131]
-         └─ LineTermination [132..172]
+         └─ ExpressionList [130..131]
+            └─ NumericLiteral "1" [130..131]
 
 --- uncovered ---
-line_termination "\n" [5..6]
 command_raw_string "PRINT\n…" [10..48]
 assignment_statement "X\n…" [51..67]
 command_form "PRINTFORM %X\n…" [69..98]
