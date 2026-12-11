@@ -1,5 +1,5 @@
-use lelwel_erabasic_ym::lexer::Token;
-use lelwel_erabasic_ym::parser::{Cst, Node, NodeRef, Rule, Span};
+use syntax::lexer::Token;
+use syntax::parser::{Cst, Node, NodeRef, Rule, Span};
 
 /// A typed wrapper around a single lelwel CST rule node.
 ///

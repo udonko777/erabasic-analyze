@@ -5,8 +5,8 @@ use std::path::Path;
 
 use codespan_reporting::diagnostic::Diagnostic;
 use codespan_reporting::files::{Files as _, SimpleFile};
-use lelwel_erabasic_ym::lexer::tokenize;
-use lelwel_erabasic_ym::parser::Parser;
+use syntax::lexer::tokenize;
+use syntax::parser::Parser;
 
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, clap::ValueEnum, serde::Serialize,

@@ -106,8 +106,8 @@ name = "ast"
 version = "0.1.0"
 dependencies = [
  "codespan-reporting",
- "lelwel-erabasic-ym",
  "ptree",
+ "syntax",
 ]
 
 [[package]]
@@ -371,7 +371,7 @@ dependencies = [
  "clap",
  "codespan-reporting",
  "erabasic-analyze",
- "lelwel-erabasic-ym",
+ "syntax",
 ]
 
 [[package]]
@@ -419,7 +419,7 @@ version = "0.1.0"
 dependencies = [
  "ast",
  "encoding-resolve",
- "lelwel-erabasic-ym",
+ "syntax",
 ]
 
 [[package]]
@@ -457,7 +457,7 @@ dependencies = [
  "ast",
  "codespan-reporting",
  "insta",
- "lelwel-erabasic-ym",
+ "syntax",
 ]
 
 [[package]]
@@ -717,15 +717,6 @@ dependencies = [
  "codespan-reporting",
  "logos",
  "rustc-hash",
-]
-
-[[package]]
-name = "lelwel-erabasic-ym"
-version = "0.1.0"
-dependencies = [
- "codespan-reporting",
- "lelwel",
- "logos",
 ]
 
 [[package]]
@@ -1304,6 +1295,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "38e2e59f9899319b8392d162b49e5c1aa92bea310f46378de43eba6e47f5aebb"
 
 [[package]]
+name = "syntax"
+version = "0.1.0"
+dependencies = [
+ "codespan-reporting",
+ "lelwel",
+ "logos",
+]
+
+[[package]]
 name = "tempfile"
 version = "3.27.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1756,13 +1756,13 @@ dependencies = [
  "codespan-reporting",
  "erabasic-analyze",
  "itertools",
- "lelwel-erabasic-ym",
  "prettyplease",
  "proc-macro2",
  "quote",
  "serde",
  "serde_json",
  "syn 2.0.119",
+ "syntax",
  "ungrammar",
  "walkdir",
  "xshell",

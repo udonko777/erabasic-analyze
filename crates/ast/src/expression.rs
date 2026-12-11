@@ -1,5 +1,5 @@
-use lelwel_erabasic_ym::lexer::Token;
-use lelwel_erabasic_ym::parser::{Cst, Node, NodeRef};
+use syntax::lexer::Token;
+use syntax::parser::{Cst, Node, NodeRef};
 
 use crate::generated::Expression;
 use crate::generated::{BinaryExpr, StringLiteral, TernaryExpr, UnaryExpr, VariableAccess};

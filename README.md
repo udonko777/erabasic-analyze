@@ -32,7 +32,7 @@ LSP で必要になった機能を起点に、AST と意味解析を拡充して
 
 | パス | 内容 |
 | --- | --- |
-| `crates/lelwel-erabasic-ym` | 字句解析器・構文解析器（CST） |
+| `crates/syntax` | 字句解析器・構文解析器（CST） |
 | `crates/ast` | CST 上の型付き AST |
 | `crates/encoding-resolve` | 文字コード判定（UTF-8 / Shift_JIS / UTF-16）とデコード |
 | `crates/erabasic-analyze` | 各 crate を束ねるアプリケーション向けの入口 |

@@ -9,7 +9,7 @@ name = "dump"
 path = "src/main.rs"
 
 [dependencies]
-lelwel-erabasic-ym = { path = "../lelwel-erabasic-ym" }
+syntax = { path = "../syntax" }
 ast = { path = "../ast", features = ["debug"] }
 erabasic-analyze = { path = "../erabasic-analyze" }
 codespan-reporting = { workspace = true }

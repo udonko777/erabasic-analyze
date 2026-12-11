@@ -10,8 +10,8 @@
 use std::io;
 use std::path::Path;
 
-pub use lelwel_erabasic_ym::model::diagnostic::{self, Severity};
-use lelwel_erabasic_ym::parser::{Cst, Parser};
+pub use syntax::model::diagnostic::{self, Severity};
+use syntax::parser::{Cst, Parser};
 
 pub use ast;
 pub use encoding_resolve::{Decoded, SourceEncoding, decode};

@@ -1,5 +1,5 @@
-use lelwel_erabasic_ym::lexer::Token;
-use lelwel_erabasic_ym::parser::Span;
+use syntax::lexer::Token;
+use syntax::parser::Span;
 
 use crate::generated::{
     Argument, Expression, Function, FunctionBody, InnerDefinitionKind, MarkedLine, ReturnStatement,

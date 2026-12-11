@@ -33,7 +33,7 @@ pub fn run(_args: Args) -> Result<std::process::ExitCode> {
     let any_node = gen_any_node(&src);
 
     let file: syn::File = syn::parse2(quote! {
-        use lelwel_erabasic_ym::parser::{Cst, NodeRef, Rule, Span};
+        use syntax::parser::{Cst, NodeRef, Rule, Span};
         use crate::node::AstNode;
 
         #struct_items

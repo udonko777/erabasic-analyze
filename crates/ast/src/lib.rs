@@ -1,4 +1,4 @@
-//! A typed AST layer over the `lelwel-erabasic-ym` CST, in the spirit of
+//! A typed AST layer over the `syntax` CST, in the spirit of
 //! rust-analyzer's `ast` module: every typed node is a thin, `Copy` wrapper
 //! around a `NodeRef` plus a borrow of the underlying `Cst`, and every
 //! accessor returns `Option` so callers degrade gracefully wherever the

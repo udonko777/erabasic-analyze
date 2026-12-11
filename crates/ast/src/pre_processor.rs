@@ -1,4 +1,4 @@
-use lelwel_erabasic_ym::lexer::Token;
+use syntax::lexer::Token;
 
 use crate::generated::{
     DimDeclaration, EventModifierAttribute, LocalSizeAttribute, PreProcessorArguments,

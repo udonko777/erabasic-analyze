@@ -1,6 +1,6 @@
 use erabasic_analyze::Diagnostic;
-use lelwel_erabasic_ym::lexer::Token;
-use lelwel_erabasic_ym::parser::*;
+use syntax::lexer::Token;
+use syntax::parser::*;
 
 use std::io::{self, BufWriter, IsTerminal as _, Read as _, Write};
 

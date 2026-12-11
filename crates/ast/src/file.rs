@@ -1,4 +1,4 @@
-use lelwel_erabasic_ym::parser::{Cst, NodeRef};
+use syntax::parser::{Cst, NodeRef};
 
 use crate::generated::File;
 use crate::node::AstNode;

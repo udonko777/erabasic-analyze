@@ -10,8 +10,8 @@
 use std::collections::HashSet;
 use std::fmt;
 
-use lelwel_erabasic_ym::parser::{Cst, Node, NodeRef, Rule, Span};
 use ptree::{PrintConfig, TreeBuilder};
+use syntax::parser::{Cst, Node, NodeRef, Rule, Span};
 
 use crate::node::is_trivia_rule;
 use crate::{AnyNode, AstNode, File};

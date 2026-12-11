@@ -3,7 +3,7 @@
 //! Each snapshot ends with an `--- uncovered ---` section listing the CST
 //! rule nodes the AST never reached, i.e. content it silently drops.
 
-use lelwel_erabasic_ym::parser::Parser;
+use syntax::parser::Parser;
 
 fn render(source: &str) -> String {
     let mut diags = vec![];
