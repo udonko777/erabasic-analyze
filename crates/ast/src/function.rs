@@ -1,6 +1,7 @@
 use syntax::lexer::Token;
+use syntax::parser::Span;
 
-use crate::generated::{Argument, Expression, MarkedLine, ReturnStatement};
+use crate::generated::{Argument, Expression, FunctionBody, MarkedLine, ReturnStatement};
 use crate::node::{AstNode, non_trivia_children};
 
 impl<'t> Argument<'t> {
@@ -16,6 +17,24 @@ impl<'t> Argument<'t> {
             .skip_while(|n| cst.match_token(*n, Token::Eq).is_none())
             .skip(1)
             .find_map(|n| Expression::cast(n, cst))
+    }
+}
+
+impl FunctionBody<'_> {
+    /// The span from the first to the last line that carries code, or `None`
+    /// for a body without any.
+    ///
+    /// Blank and comment-only lines (and `[SKIPSTART]` regions) at either end
+    /// are left out. The parser attaches the lines between two functions to
+    /// the body of the first, but they usually belong to the second: a
+    /// comment there typically documents the function that follows it.
+    pub fn content_span(&self) -> Option<Span> {
+        let mut children = non_trivia_children(self.cst(), self.syntax());
+        let first = self.cst().span(children.next()?);
+        let last = children
+            .last()
+            .map_or(first.clone(), |n| self.cst().span(n));
+        Some(first.start..last.end)
     }
 }
 

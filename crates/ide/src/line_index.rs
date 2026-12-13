@@ -49,6 +49,16 @@ impl<'a> LineIndex<'a> {
     pub(crate) fn range(&self, span: std::ops::Range<usize>) -> Range {
         Range::new(self.position(span.start), self.position(span.end))
     }
+
+    /// The text of each line, without its terminator. A trailing terminator
+    /// yields a final empty line, as editors count it.
+    pub(crate) fn lines(&self) -> impl Iterator<Item = &'a str> + '_ {
+        let text = self.text;
+        self.line_starts.iter().enumerate().map(move |(i, &start)| {
+            let end = self.line_starts.get(i + 1).map_or(text.len(), |&next| next);
+            text[start..end].trim_end_matches(['\r', '\n'])
+        })
+    }
 }
 
 fn to_u32(n: usize) -> u32 {

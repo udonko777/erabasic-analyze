@@ -7,6 +7,7 @@
 //! the URI, can parse it again. No parse results are cached.
 
 mod document_symbol;
+mod folding_range;
 mod line_index;
 
 use std::collections::HashMap;
@@ -17,9 +18,10 @@ use erabasic_analyze::Diagnostic;
 use tower_lsp_server::jsonrpc::Result;
 use tower_lsp_server::ls_types::{
     self as lsp, DidChangeTextDocumentParams, DidCloseTextDocumentParams,
-    DidOpenTextDocumentParams, DocumentSymbolParams, DocumentSymbolResponse, InitializeParams,
-    InitializeResult, MessageType, OneOf, ServerCapabilities, ServerInfo,
-    TextDocumentSyncCapability, TextDocumentSyncKind, Uri,
+    DidOpenTextDocumentParams, DocumentSymbolParams, DocumentSymbolResponse, FoldingRange,
+    FoldingRangeParams, FoldingRangeProviderCapability, InitializeParams, InitializeResult,
+    MessageType, OneOf, ServerCapabilities, ServerInfo, TextDocumentSyncCapability,
+    TextDocumentSyncKind, Uri,
 };
 use tower_lsp_server::{Client, LanguageServer, LspService, Server};
 
@@ -91,6 +93,7 @@ impl LanguageServer for Backend {
                     TextDocumentSyncKind::FULL,
                 )),
                 document_symbol_provider: Some(OneOf::Left(true)),
+                folding_range_provider: Some(FoldingRangeProviderCapability::Simple(true)),
                 ..ServerCapabilities::default()
             },
             ..InitializeResult::default()
@@ -145,6 +148,27 @@ impl LanguageServer for Backend {
                     .log_message(
                         MessageType::ERROR,
                         format!("documentSymbol panicked on {}", uri.as_str()),
+                    )
+                    .await;
+                Ok(None)
+            }
+        }
+    }
+
+    async fn folding_range(&self, params: FoldingRangeParams) -> Result<Option<Vec<FoldingRange>>> {
+        let uri = params.text_document.uri;
+        let Some(text) = self.text_of(&uri) else {
+            return Ok(None);
+        };
+        match catch_unwind(AssertUnwindSafe(|| folding_range::folding_ranges(&text))) {
+            Ok(ranges) => Ok(Some(ranges)),
+            Err(_) => {
+                // `None` makes the client fall back to its own
+                // indentation-based folding.
+                self.client
+                    .log_message(
+                        MessageType::ERROR,
+                        format!("foldingRange panicked on {}", uri.as_str()),
                     )
                     .await;
                 Ok(None)
