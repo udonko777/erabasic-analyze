@@ -9,6 +9,8 @@
 !snippets/**
 !emuera/**
 !package.nls*.json
+!README.md
+!icon.png
 !server/**
 !LICENSE-MIT.txt
 !LICENSE-APACHE.txt

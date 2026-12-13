@@ -4,7 +4,8 @@
 //! 2. Stage the binary into `clients/vscode/server/` and the license files next to the manifest
 //!    (all gitignored; `.vscodeignore` is an allowlist that picks them up), and generate the
 //!    license texts of the linked crates into `server/THIRD-PARTY-LICENSES.txt` with
-//!    `cargo about` (config and template: `xtask/about/`).
+//!    `cargo about` (config and template: `xtask/about/`). The icon is downloaded from the
+//!    `resources` GitHub release (checked against a pinned SHA-256, cached in `target/resources/`).
 //! 3. `pnpm install --frozen-lockfile` + `pnpm build` in `clients/`. The build also writes the
 //!    license texts of the bundled npm packages to `dist/THIRD-PARTY-LICENSES.txt`.
 //! 4. `vsce package --target <platform>` into `target/dist/erabasic-analyze-<platform>.vsix`.
@@ -12,10 +13,11 @@
 //! Cross-compiling needs the Rust target and a suitable linker installed; the intended way to
 //! get other platforms is to run this on a native CI runner for each.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use anyhow::{Context as _, bail};
+use anyhow::{Context as _, bail, ensure};
+use sha2::{Digest as _, Sha256};
 use xshell::{Shell, cmd};
 
 #[derive(clap::Args)]
@@ -88,6 +90,20 @@ const LICENSE_FILES: &[&str] = &[
     "THIRD-PARTY-NOTICES.txt",
 ];
 
+/// The extension icon (`icon` in `clients/vscode/package.json`), kept out of git as a release asset.
+const ICON: ReleaseAsset = ReleaseAsset {
+    url: "https://github.com/udonko777/erabasic-analyze/releases/download/resources/ERBA.png",
+    sha256: "945e27fda12d8d49c94e3bcf1df0a41bf1a4a18ce4ed3792a5de68f99fb4fe19",
+    staged_as: "icon.png",
+};
+
+struct ReleaseAsset {
+    url: &'static str,
+    sha256: &'static str,
+    /// Path relative to the extension directory.
+    staged_as: &'static str,
+}
+
 pub fn run(args: Args) -> anyhow::Result<ExitCode> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
@@ -129,6 +145,8 @@ pub fn run(args: Args) -> anyhow::Result<ExitCode> {
     for name in LICENSE_FILES {
         sh.copy_file(root.join(name), &extension)?;
     }
+    let icon = fetch_asset(&sh, &root.join("target").join("resources"), &ICON)?;
+    sh.copy_file(&icon, extension.join(ICON.staged_as))?;
     // License texts of the crates linked into the server (the npm side is written by tsdown's
     // license plugin during `pnpm build`).
     let licenses = server_dir.join("THIRD-PARTY-LICENSES.txt");
@@ -167,6 +185,42 @@ pub fn run(args: Args) -> anyhow::Result<ExitCode> {
 
     println!("wrote {}", vsix.display());
     Ok(ExitCode::SUCCESS)
+}
+
+/// Returns the cached copy of `asset`, downloading it (with `curl`) when missing or stale.
+fn fetch_asset(sh: &Shell, cache_dir: &Path, asset: &ReleaseAsset) -> anyhow::Result<PathBuf> {
+    let name = asset
+        .url
+        .rsplit('/')
+        .next()
+        .context("asset URL has no file name")?;
+    let cached = cache_dir.join(name);
+    if sha256_hex(&cached).ok().as_deref() == Some(asset.sha256) {
+        return Ok(cached);
+    }
+    sh.create_dir(cache_dir)?;
+    let url = asset.url;
+    cmd!(
+        sh,
+        "curl --fail --silent --show-error --location --output {cached} {url}"
+    )
+    .run()
+    .with_context(|| format!("downloading {url}"))?;
+    let actual = sha256_hex(&cached)?;
+    ensure!(
+        actual == asset.sha256,
+        "{url}: SHA-256 mismatch (expected {}, got {actual}); update the pinned hash in xtask/src/dist.rs if the asset was replaced on purpose",
+        asset.sha256
+    );
+    Ok(cached)
+}
+
+fn sha256_hex(path: &Path) -> anyhow::Result<String> {
+    let bytes = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
+    Ok(Sha256::digest(&bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect())
 }
 
 fn pnpm_program() -> &'static str {
