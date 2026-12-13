@@ -145,7 +145,6 @@ fn label(node: &AnyNode<'_>) -> String {
 /// operators and literal texts, i.e. the token accessors.
 fn detail(node: &AnyNode<'_>) -> Option<String> {
     let d = match node {
-        AnyNode::Function(f) => format!("{:?}", f.name()),
         AnyNode::DimDeclaration(d) => format!("{:?}", d.kind().map(DimKind::as_str)),
         AnyNode::EventModifierAttribute(m) => {
             format!("{:?}", m.modifier().map(EventModifier::as_str))
@@ -167,7 +166,9 @@ fn detail(node: &AnyNode<'_>) -> Option<String> {
             p.op_token().map(|t| &p.cst().source()[p.cst().span(t)])
         ),
         AnyNode::StringLiteral(s) => format!("{:?}", s.value()),
-        AnyNode::NumericLiteral(_)
+        AnyNode::Name(_)
+        | AnyNode::NameRef(_)
+        | AnyNode::NumericLiteral(_)
         | AnyNode::VariableAccess(_)
         | AnyNode::FunctionCall(_)
         | AnyNode::FormString(_)

@@ -4,7 +4,8 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/preprocessor/skip.erb
 ---
 File [0..366]
-└─ Function Some("func") [89..366]
+└─ Function [89..366]
+   ├─ Name "func" [90..94]
    └─ FunctionBody [97..366]
       └─ MarkedLine debug=false [267..302]
 

@@ -4,7 +4,8 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/continuation/spanning.erb
 ---
 File [0..86]
-└─ Function Some("FUNC") [0..86]
+└─ Function [0..86]
+   ├─ Name "FUNC" [1..5]
    └─ FunctionBody [8..86]
 
 --- uncovered ---

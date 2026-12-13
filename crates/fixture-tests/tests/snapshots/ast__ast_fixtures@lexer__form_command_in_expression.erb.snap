@@ -4,7 +4,8 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/lexer/form_command_in_expression.erb
 ---
 File [0..194]
-└─ Function Some("F") [0..194]
+└─ Function [0..194]
+   ├─ Name "F" [1..2]
    └─ FunctionBody [5..194]
       ├─ EventModifierAttribute Some("#FUNCTION") [5..15]
       ├─ ReturnStatement Some(ReturnF) [15..48]
@@ -12,6 +13,7 @@ File [0..194]
       │     └─ ParenExpr [23..47]
       │        └─ BinaryExpr Some("%") [24..46]
       │           ├─ FunctionCall "ENCODETOUNI(X, 0)" [24..41]
+      │           │  └─ NameRef "ENCODETOUNI" [24..35]
       │           └─ NumericLiteral "13" [44..46]
       ├─ MarkedLine debug=true [115..138]
       └─ MarkedLine debug=false [138..150]

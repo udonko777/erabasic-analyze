@@ -4,10 +4,11 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/statements/for_next.erb
 ---
 File [0..103]
-└─ Function Some("TEST_FOR_NEXT") [0..103]
+└─ Function [0..103]
+   ├─ Name "TEST_FOR_NEXT" [1..14]
    └─ FunctionBody [19..103]
       └─ DimDeclaration Some("#DIM") [19..34]
-         ├─ PreProcessorArguments Some("num") [24..27]
+         ├─ Name "num" [24..27]
          └─ DimInitializers [30..33]
             ├─ NumericLiteral "1" [30..31]
             └─ NumericLiteral "0" [32..33]

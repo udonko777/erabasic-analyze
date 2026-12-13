@@ -4,7 +4,8 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/form_string/rename_ref.erb
 ---
 File [0..140]
-└─ Function Some("test_form_rename_ref") [0..140]
+└─ Function [0..140]
+   ├─ Name "test_form_rename_ref" [1..21]
    └─ FunctionBody [22..140]
 
 --- uncovered ---

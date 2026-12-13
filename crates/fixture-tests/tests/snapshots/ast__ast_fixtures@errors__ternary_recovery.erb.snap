@@ -4,7 +4,8 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/errors/ternary_recovery.erb
 ---
 File [0..139]
-└─ Function Some("F") [0..139]
+└─ Function [0..139]
+   ├─ Name "F" [1..2]
    └─ FunctionBody [3..139]
       ├─ ReturnStatement Some(Return) [3..16]
       │  └─ ExpressionList [10..15]

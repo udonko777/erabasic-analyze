@@ -5,7 +5,8 @@ input_file: crates/fixture-tests/fixtures/errors/lexer_error.erb
 ---
 File [0..30]
 ├─ ErrorNode "1" [0..1]
-└─ Function None [2..30]
+└─ Function [2..30]
+   ├─ Name "" [4..4]
    └─ FunctionBody [6..30]
       └─ ErrorNode "}" [29..30]
 

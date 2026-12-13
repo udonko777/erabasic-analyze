@@ -4,7 +4,8 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/preprocessor/meta_crossing.erb
 ---
 File [0..173]
-└─ Function Some("FUNC") [0..173]
+└─ Function [0..173]
+   ├─ Name "FUNC" [1..5]
    └─ FunctionBody [6..173]
 
 --- uncovered ---

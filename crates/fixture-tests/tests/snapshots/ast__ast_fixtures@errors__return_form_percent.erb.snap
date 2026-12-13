@@ -4,7 +4,8 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/errors/return_form_percent.erb
 ---
 File [0..77]
-└─ Function Some("RETURN_FORM_PERCENT") [0..77]
+└─ Function [0..77]
+   ├─ Name "RETURN_FORM_PERCENT" [1..20]
    └─ FunctionBody [21..77]
 
 --- uncovered ---

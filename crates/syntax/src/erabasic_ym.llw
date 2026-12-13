@@ -54,11 +54,11 @@ definition^:
 ;
 
 pre_processor_attribute:
-  HashDim StorageSpecifier* [pre_processor_arguments [',' dim_sizes] ['=' dim_initializers]]
+  HashDim StorageSpecifier* [name [',' dim_sizes] ['=' dim_initializers]]
   line_termination @dim_declaration
 | HashEventModifier [pre_processor_arguments] line_termination @event_modifier_attribute
 | HashLocalSize [expression] line_termination @local_size_attribute
-| '#DEFINE' [pre_processor_arguments [expression]] line_termination @define_attribute
+| '#DEFINE' [name [expression]] line_termination @define_attribute
 ;
 
 // `#DIM NAME, 10` / `#DIM NAME, 5, 5`: the array dimensions.
@@ -72,6 +72,14 @@ dim_size: [expression];
 dim_initializers: expression (',' expression)*;
 
 pre_processor_arguments: Identifier;
+
+// An identifier that introduces a name: a function, a `#DIM` / `#DEFINE`
+// name, a `$` label.
+name: Identifier;
+
+// An identifier that refers to a name defined elsewhere: a variable, a
+// called function, a `GOTO` target.
+name_ref: Identifier;
 
 // `;!;` / `;#;` at the start of a line make the rest of the line code
 // (`;#;`: only in debug mode)
@@ -99,14 +107,14 @@ statement^:
 //     command_args
 //     line_termination
 identifier_statement^:
-  <1 Identifier (
-    ?t (':' index_term)* 1>variable_access assignment_tail line_termination 1>assignment_statement
+  <1 <2 Identifier (
+    ?t 2>name_ref (':' index_term)* 1>variable_access assignment_tail line_termination 1>assignment_statement
   | command_args line_termination 1>command_others
   )
 ;
 
 // TODO: Warn about non-ignorable, non-comment trailing content in the AST
-labeled_statement: '$' Identifier [LabelTrailing] line_termination;
+labeled_statement: '$' name [LabelTrailing] line_termination;
 
 // Array access is a flat, colon-separated list: `ID(:INDEX)*`.
 // INDEX is a primary term and never an array access itself, so
@@ -114,7 +122,7 @@ labeled_statement: '$' Identifier [LabelTrailing] line_termination;
 // `variable_access` without indices.
 index_term:
   numeric_literal ^
-| Identifier ('(' call_args ')' @function_call | @variable_access)
+| name_ref ('(' call_args ')' @function_call | @variable_access)
 | '(' expression ')' @expression_parenthesis
 | rename_ref ^
 ;
@@ -153,7 +161,7 @@ command_form: FormCommand form_text* LineTerminator;
 command_call_form: CallFormCommand form_text* [call_form_arguments] line_termination;
 
 // The lexer reads the label as an Identifier even if it is a keyword, e.g. `GOTO LOOP`
-command_goto: GotoCommand [Identifier] line_termination;
+command_goto: GotoCommand [name_ref] line_termination;
 
 call_form_arguments^:
   '(' call_args ')'
@@ -193,7 +201,7 @@ string_form_literal: FormPercentOpen expression [form_layout] FormPercentClose;
 form_layout: ',' expression [',' Identifier];
 
 
-function: '@' Identifier [arguments] line_termination function_body;
+function: '@' name [arguments] line_termination function_body;
 
 // The first argument must be preceded by a comma (or wrapped in parentheses):
 //   OK: `@func, ARG:1`, `@func(ARG:1)`, `@func()`
@@ -204,7 +212,7 @@ arguments^:
 ;
 
 // An argument is any variable (`ARG`, `ARGS:1`, a `#DIM`-ed local, ...)
-argument_declaration: <1 Identifier (':' index_term)* 1>variable_access ['=' expression];
+argument_declaration: <1 name_ref (':' index_term)* 1>variable_access ['=' expression];
 
 function_body: (?t inner_definition)*;
 
@@ -353,7 +361,7 @@ numeric_literal:
 string_literal: StringConst;
 
 identifier_expression:
-  Identifier (
+  name_ref (
     '(' call_args ')' @function_call
   | (':' index_term)* @variable_access
   )

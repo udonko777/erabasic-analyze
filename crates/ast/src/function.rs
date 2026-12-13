@@ -1,31 +1,12 @@
 use syntax::lexer::Token;
-use syntax::parser::Span;
 
-use crate::generated::{Argument, Expression, Function, MarkedLine, ReturnStatement};
+use crate::generated::{Argument, Expression, MarkedLine, ReturnStatement};
 use crate::node::{AstNode, non_trivia_children};
-
-impl<'t> Function<'t> {
-    pub fn name(&self) -> Option<&'t str> {
-        self.name_token().map(|(text, _)| text)
-    }
-
-    /// The span of the name identifier, excluding the leading `@`.
-    pub fn name_span(&self) -> Option<Span> {
-        self.name_token().map(|(_, span)| span)
-    }
-
-    fn name_token(&self) -> Option<(&'t str, Span)> {
-        self.cst().match_token(
-            non_trivia_children(self.cst(), self.syntax()).nth(1)?,
-            Token::Identifier,
-        )
-    }
-}
 
 impl<'t> Argument<'t> {
     /// The variable name (`ARG`, `ARGS`, a `#DIM`-ed local, ...).
     pub fn name(&self) -> Option<&'t str> {
-        self.variable()?.name()
+        Some(self.variable()?.name_ref()?.text())
     }
 
     /// The default value expression after `=`, if any.

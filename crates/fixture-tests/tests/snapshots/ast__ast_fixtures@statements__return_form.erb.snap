@@ -4,7 +4,8 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/statements/return_form.erb
 ---
 File [0..84]
-└─ Function Some("RETURN_FORM") [0..84]
+└─ Function [0..84]
+   ├─ Name "RETURN_FORM" [1..12]
    └─ FunctionBody [13..84]
 
 --- uncovered ---

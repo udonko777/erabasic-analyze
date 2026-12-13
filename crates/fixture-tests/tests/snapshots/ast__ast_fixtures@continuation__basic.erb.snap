@@ -4,7 +4,8 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/continuation/basic.erb
 ---
 File [0..172]
-└─ Function Some("FUNC") [0..172]
+└─ Function [0..172]
+   ├─ Name "FUNC" [1..5]
    └─ FunctionBody [10..172]
       └─ ReturnStatement Some(Return) [123..172]
          └─ ExpressionList [130..131]

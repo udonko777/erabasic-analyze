@@ -5,13 +5,13 @@ input_file: crates/fixture-tests/fixtures/statements/dim_omitted_sizes.erb
 ---
 File [0..56]
 ├─ DimDeclaration Some("#DIMS") [0..13]
-│  └─ PreProcessorArguments Some("a") [10..11]
+│  └─ Name "a" [10..11]
 ├─ DimDeclaration Some("#DIM") [13..27]
-│  └─ PreProcessorArguments Some("b") [22..23]
+│  └─ Name "b" [22..23]
 ├─ DimDeclaration Some("#DIM") [27..44]
-│  └─ PreProcessorArguments Some("c") [36..37]
+│  └─ Name "c" [36..37]
 └─ DimDeclaration Some("#DIM") [44..56]
-   └─ PreProcessorArguments Some("d") [49..50]
+   └─ Name "d" [49..50]
 
 --- uncovered ---
 dim_sizes "" [12..12]

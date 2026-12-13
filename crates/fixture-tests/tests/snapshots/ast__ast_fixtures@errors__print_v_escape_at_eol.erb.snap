@@ -4,7 +4,8 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/errors/print_v_escape_at_eol.erb
 ---
 File [0..16]
-└─ Function Some("F") [0..16]
+└─ Function [0..16]
+   ├─ Name "F" [1..2]
    └─ FunctionBody [3..16]
 
 --- uncovered ---

@@ -4,10 +4,11 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/statements/while.erb
 ---
 File [0..104]
-└─ Function Some("TEST_WHILE") [0..104]
+└─ Function [0..104]
+   ├─ Name "TEST_WHILE" [1..11]
    └─ FunctionBody [12..104]
       └─ DimDeclaration Some("#DIM") [12..25]
-         ├─ PreProcessorArguments Some("num") [17..20]
+         ├─ Name "num" [17..20]
          └─ DimInitializers [23..24]
             └─ NumericLiteral "1" [23..24]
 

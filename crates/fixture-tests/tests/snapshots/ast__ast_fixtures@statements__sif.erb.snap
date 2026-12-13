@@ -4,7 +4,8 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/statements/sif.erb
 ---
 File [0..293]
-└─ Function Some("SIF_BODY") [0..293]
+└─ Function [0..293]
+   ├─ Name "SIF_BODY" [1..9]
    └─ FunctionBody [10..293]
 
 --- uncovered ---

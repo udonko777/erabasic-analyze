@@ -29,7 +29,7 @@ File = Definition*
 
 // `arguments` is elided in the CST, so each `argument_declaration` is a
 // direct child of `function`.
-Function = Argument* body:FunctionBody
+Function = name:Name Argument* body:FunctionBody
 // variable: the variable with its indices but without the default value,
 // e.g. `ARG:1` for `ARG:1 = 0`. default: the expression after `=` (manual).
 Argument = variable:VariableAccess default:Expression
@@ -53,10 +53,11 @@ ParenExpr = inner:Expression
 StringLiteral = 'string_const'
 NumericLiteral = 'integer_or_real_const'
 ExpressionList = Expression*
-VariableAccess = 'identifier'
+// The indices are not modeled yet.
+VariableAccess = NameRef
 // Children (the arguments, the FORM text, the rename key) are not modeled
 // yet; these nodes only make the expression positions they occupy castable.
-FunctionCall = 'identifier'
+FunctionCall = NameRef
 FormString = 'form_string'
 YenAtTernary = 'yen_at_ternary'
 RenameRef = 'rename_ref'
@@ -64,15 +65,24 @@ RenameRef = 'rename_ref'
 // pre-processor attributes
 
 DimDeclaration =
-  name:PreProcessorArguments
+  name:Name
   initializers:DimInitializers
 DimInitializers = Expression*
 EventModifierAttribute = argument:PreProcessorArguments
 LocalSizeAttribute = size:Expression
 DefineAttribute =
-  name:PreProcessorArguments
+  name:Name
   value:Expression
 PreProcessorArguments = 'identifier'
+
+// identifiers
+
+// An identifier that introduces a name: a function, a `#DIM` / `#DEFINE`
+// name, a `$` label.
+Name = 'identifier'
+// An identifier that refers to a name defined elsewhere: a variable, a
+// called function, a `GOTO` target.
+NameRef = 'identifier'
 
 // error recovery
 

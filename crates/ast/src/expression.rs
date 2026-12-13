@@ -3,21 +3,9 @@ use syntax::parser::{Cst, Node, NodeRef};
 
 use crate::generated::Expression;
 use crate::generated::{
-    BinaryExpr, PostfixExpr, StringLiteral, TernaryExpr, UnaryExpr, VariableAccess,
+    BinaryExpr, PostfixExpr, StringLiteral, TernaryExpr, UnaryExpr,
 };
 use crate::node::{AstNode, non_trivia_children};
-
-impl<'t> VariableAccess<'t> {
-    /// The variable name, without indices.
-    pub fn name(&self) -> Option<&'t str> {
-        self.cst()
-            .match_token(
-                non_trivia_children(self.cst(), self.syntax()).next()?,
-                Token::Identifier,
-            )
-            .map(|(text, _)| text)
-    }
-}
 
 impl<'t> BinaryExpr<'t> {
     pub fn lhs(&self) -> Option<Expression<'t>> {

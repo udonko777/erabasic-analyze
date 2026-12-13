@@ -4,7 +4,8 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/errors/continuation.erb
 ---
 File [0..79]
-└─ Function Some("FUNC") [0..79]
+└─ Function [0..79]
+   ├─ Name "FUNC" [1..5]
    └─ FunctionBody [7..79]
       └─ ErrorNode "{" [31..32]
 

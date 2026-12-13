@@ -48,10 +48,10 @@ fn function(index: &LineIndex<'_>, f: &Function<'_>) -> Option<DocumentSymbol> {
         children: (!children.is_empty()).then_some(children),
         ..symbol(
             index,
-            f.name()?,
+            f.name()?.text(),
             SymbolKind::FUNCTION,
             f.span(),
-            f.name_span()?,
+            f.name()?.span(),
         )
     })
 }
@@ -91,7 +91,7 @@ fn dim_declaration(index: &LineIndex<'_>, dim: &DimDeclaration<'_>) -> Option<Do
 
     Some(DocumentSymbol {
         detail: Some(detail),
-        ..symbol(index, name.identifier()?, kind, dim.span(), name.span())
+        ..symbol(index, name.text(), kind, dim.span(), name.span())
     })
 }
 
@@ -101,7 +101,7 @@ fn define_attribute(index: &LineIndex<'_>, define: &DefineAttribute<'_>) -> Opti
         detail: define.value().map(|v| v.text().to_owned()),
         ..symbol(
             index,
-            name.identifier()?,
+            name.text(),
             SymbolKind::CONSTANT,
             define.span(),
             name.span(),

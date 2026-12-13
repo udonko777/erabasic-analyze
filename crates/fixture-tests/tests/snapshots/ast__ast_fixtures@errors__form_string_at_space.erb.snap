@@ -4,7 +4,8 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/errors/form_string_at_space.erb
 ---
 File [0..15]
-└─ Function None [7..15]
+└─ Function [7..15]
+   ├─ Name "" [9..9]
    └─ FunctionBody [15..15]
 
 --- uncovered ---
