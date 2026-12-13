@@ -24,3 +24,4 @@ pub use expression::{BinaryOp, UnaryOp};
 pub use function::EndFunctionKeyword;
 pub use generated::*;
 pub use node::AstNode;
+pub use pre_processor::{DimKind, EventModifier, LocalSizeKind};

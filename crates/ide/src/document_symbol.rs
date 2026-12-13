@@ -91,7 +91,7 @@ fn dim_declaration(index: &LineIndex<'_>, dim: &DimDeclaration<'_>) -> Option<Do
         SymbolKind::VARIABLE
     };
     // e.g. `#DIM CONST`
-    let detail = std::iter::once(dim.keyword()?)
+    let detail = std::iter::once(dim.kind()?.as_str())
         .chain(specifiers)
         .collect::<Vec<_>>()
         .join(" ");

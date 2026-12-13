@@ -14,7 +14,7 @@ use ptree::{PrintConfig, TreeBuilder};
 use syntax::parser::{Cst, Node, NodeRef, Rule, Span};
 
 use crate::node::is_trivia_rule;
-use crate::{AnyNode, AstNode, File};
+use crate::{AnyNode, AstNode, DimKind, EventModifier, File, LocalSizeKind};
 
 /// A CST rule node that the AST did not reach.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -146,9 +146,9 @@ fn label(node: &AnyNode<'_>) -> String {
 fn detail(node: &AnyNode<'_>) -> Option<String> {
     let d = match node {
         AnyNode::Function(f) => format!("{:?}", f.name()),
-        AnyNode::DimDeclaration(d) => format!("{:?}", d.keyword()),
-        AnyNode::EventModifierAttribute(m) => format!("{:?}", m.modifier()),
-        AnyNode::LocalSizeAttribute(l) => format!("{:?}", l.keyword()),
+        AnyNode::DimDeclaration(d) => format!("{:?}", d.kind().map(DimKind::as_str)),
+        AnyNode::EventModifierAttribute(m) => format!("{:?}", m.modifier().map(EventModifier::as_str)),
+        AnyNode::LocalSizeAttribute(l) => format!("{:?}", l.kind().map(LocalSizeKind::as_str)),
         AnyNode::PreProcessorArguments(a) => format!("{:?}", a.identifier()),
         AnyNode::ReturnStatement(r) => format!("{:?}", r.keyword()),
         AnyNode::MarkedLine(m) => format!("debug={:?}", m.is_debug()),
