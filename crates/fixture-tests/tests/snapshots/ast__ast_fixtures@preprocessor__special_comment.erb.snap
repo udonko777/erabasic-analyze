@@ -13,10 +13,11 @@ File [0..293]
    └─ FunctionBody [203..293]
       └─ ReturnStatement Some(Return) [228..241]
          └─ ExpressionList [235..240]
+            └─ VariableAccess "ARG:0" [235..240]
 
 --- uncovered ---
 command_raw_string "PRINTL This line is treated as a comment in systems that do not support it.\n" [4..80]
 command_raw_string "PRINTL This line is executed only in debug mode.\n" [85..134]
 numeric_literal "0" [198..199]
-variable_access "ARG:0" [235..240]
+numeric_literal "0" [239..240]
 single_line_if "SIF 1\n…" [241..293]

@@ -147,7 +147,9 @@ fn detail(node: &AnyNode<'_>) -> Option<String> {
     let d = match node {
         AnyNode::Function(f) => format!("{:?}", f.name()),
         AnyNode::DimDeclaration(d) => format!("{:?}", d.kind().map(DimKind::as_str)),
-        AnyNode::EventModifierAttribute(m) => format!("{:?}", m.modifier().map(EventModifier::as_str)),
+        AnyNode::EventModifierAttribute(m) => {
+            format!("{:?}", m.modifier().map(EventModifier::as_str))
+        }
         AnyNode::LocalSizeAttribute(l) => format!("{:?}", l.kind().map(LocalSizeKind::as_str)),
         AnyNode::PreProcessorArguments(a) => format!("{:?}", a.identifier()),
         AnyNode::ReturnStatement(r) => format!("{:?}", r.keyword()),
@@ -160,10 +162,18 @@ fn detail(node: &AnyNode<'_>) -> Option<String> {
             "{:?}",
             u.op_token().map(|t| &u.cst().source()[u.cst().span(t)])
         ),
+        AnyNode::PostfixExpr(p) => format!(
+            "{:?}",
+            p.op_token().map(|t| &p.cst().source()[p.cst().span(t)])
+        ),
         AnyNode::StringLiteral(s) => format!("{:?}", s.value()),
-        AnyNode::NumericLiteral(_) | AnyNode::VariableAccess(_) | AnyNode::ErrorNode(_) => {
-            format!("{:?}", node.text())
-        }
+        AnyNode::NumericLiteral(_)
+        | AnyNode::VariableAccess(_)
+        | AnyNode::FunctionCall(_)
+        | AnyNode::FormString(_)
+        | AnyNode::YenAtTernary(_)
+        | AnyNode::RenameRef(_)
+        | AnyNode::ErrorNode(_) => format!("{:?}", node.text()),
         _ => return None,
     };
     Some(d)

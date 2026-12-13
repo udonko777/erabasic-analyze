@@ -28,9 +28,7 @@ pub(crate) fn document_symbols(text: &str) -> Vec<DocumentSymbol> {
 fn definition(index: &LineIndex<'_>, def: &Definition<'_>) -> Option<DocumentSymbol> {
     match def {
         Definition::Function(f) => function(index, f),
-        Definition::PreProcessor(p) => pre_processor(index, p),
-        Definition::MarkedLine(m) => definition(index, &m.line()?),
-        Definition::Expression(_) | Definition::Error(_) => None,
+        Definition::Inner(item) => inner_definition(index, item),
     }
 }
 
@@ -64,13 +62,8 @@ fn inner_definition(
 ) -> Option<DocumentSymbol> {
     match item {
         InnerDefinitionKind::PreProcessor(p) => pre_processor(index, p),
-        // A marked line inside a body holds a body item, which casts as
-        // a `Definition` only when it is a pre-processor line.
-        InnerDefinitionKind::MarkedLine(m) => match m.line()? {
-            Definition::PreProcessor(p) => pre_processor(index, &p),
-            _ => None,
-        },
-        InnerDefinitionKind::ReturnStatement(_) => None,
+        InnerDefinitionKind::MarkedLine(m) => inner_definition(index, &m.line()?),
+        InnerDefinitionKind::ReturnStatement(_) | InnerDefinitionKind::Error(_) => None,
     }
 }
 

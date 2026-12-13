@@ -36,22 +36,30 @@ Argument = variable:VariableAccess default:Expression
 // `inner_definition` is transparent in the CST, so its alternatives are
 // direct children of `function_body`. Unrecognized children (control
 // structures, plain statements) are skipped by `inner_definitions` and show
-// up under `--- uncovered ---` in the debug output. `errors` are the
-// `Rule::Error` nodes recovered directly inside the body.
-FunctionBody = inner_definitions:InnerDefinitionKind* errors:ErrorNode*
+// up under `--- uncovered ---` in the debug output. `Rule::Error` nodes
+// recovered directly inside the body come through as
+// `InnerDefinitionKind::Error`, in document order.
+FunctionBody = inner_definitions:InnerDefinitionKind*
 ReturnStatement = values:ExpressionList
-MarkedLine = line:Definition
+MarkedLine = line:InnerDefinitionKind
 
 // expression
 
 BinaryExpr = lhs:Expression rhs:Expression
 UnaryExpr = operand:Expression
+PostfixExpr = operand:Expression
 TernaryExpr = condition:Expression then_branch:Expression else_branch:Expression
 ParenExpr = inner:Expression
 StringLiteral = 'string_const'
 NumericLiteral = 'integer_or_real_const'
 ExpressionList = Expression*
 VariableAccess = 'identifier'
+// Children (the arguments, the FORM text, the rename key) are not modeled
+// yet; these nodes only make the expression positions they occupy castable.
+FunctionCall = 'identifier'
+FormString = 'form_string'
+YenAtTernary = 'yen_at_ternary'
+RenameRef = 'rename_ref'
 
 // pre-processor attributes
 
@@ -75,10 +83,16 @@ ErrorNode = 'error'
 Expression =
   Binary:BinaryExpr
 | Unary:UnaryExpr
+| Postfix:PostfixExpr
 | Ternary:TernaryExpr
 | Parenthesis:ParenExpr
 | StringLiteral
 | NumericLiteral
+| VariableAccess
+| FunctionCall
+| FormString
+| YenAtTernary
+| RenameRef
 
 PreProcessor =
   DimDeclaration
@@ -86,15 +100,13 @@ PreProcessor =
 | LocalSize:LocalSizeAttribute
 | Define:DefineAttribute
 
-// Cast order matters: more-specific nodes before less-specific ones.
+// Mirrors the CST: `definition^: function | inner_definition`.
 Definition =
-  PreProcessor
-| Function
-| MarkedLine
-| Expression
-| Error:ErrorNode
+  Function
+| Inner:InnerDefinitionKind
 
 InnerDefinitionKind =
   PreProcessor
 | ReturnStatement
 | MarkedLine
+| Error:ErrorNode

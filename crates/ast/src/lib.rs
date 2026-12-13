@@ -3,7 +3,7 @@
 //! around a `NodeRef` plus a borrow of the underlying `Cst`, and every
 //! accessor returns `Option` so callers degrade gracefully wherever the
 //! grammar is still incomplete (unrecognized content surfaces as
-//! [`ErrorNode`]/[`Definition::Error`] instead of panicking).
+//! [`ErrorNode`]/[`InnerDefinitionKind::Error`] instead of panicking).
 //!
 //! Struct and enum boilerplate is generated from `erabasic.ungram` via
 //! `cargo xtask codegen` → `src/generated.rs`. Accessor methods live in the
@@ -20,7 +20,7 @@ pub mod generated;
 mod node;
 mod pre_processor;
 
-pub use expression::{BinaryOp, UnaryOp};
+pub use expression::{BinaryOp, PostfixOp, UnaryOp};
 pub use function::EndFunctionKeyword;
 pub use generated::*;
 pub use node::AstNode;

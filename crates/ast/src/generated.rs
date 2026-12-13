@@ -244,6 +244,29 @@ impl<'t> File<'t> {
     }
 }
 #[derive(Debug, Clone, Copy)]
+pub struct FormString<'t> {
+    pub(crate) node: NodeRef,
+    pub(crate) cst: &'t Cst<'t>,
+}
+impl<'t> AstNode<'t> for FormString<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        rule == Rule::FormString
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        if cst.match_rule(node, Rule::FormString) {
+            Some(Self { node, cst })
+        } else {
+            None
+        }
+    }
+    fn syntax(&self) -> NodeRef {
+        self.node
+    }
+    fn cst(&self) -> &'t Cst<'t> {
+        self.cst
+    }
+}
+#[derive(Debug, Clone, Copy)]
 pub struct Function<'t> {
     pub(crate) node: NodeRef,
     pub(crate) cst: &'t Cst<'t>,
@@ -303,8 +326,28 @@ impl<'t> FunctionBody<'t> {
     ) -> impl Iterator<Item = InnerDefinitionKind<'t>> + 't {
         self.children()
     }
-    pub fn errors(&self) -> impl Iterator<Item = ErrorNode<'t>> + 't {
-        self.children()
+}
+#[derive(Debug, Clone, Copy)]
+pub struct FunctionCall<'t> {
+    pub(crate) node: NodeRef,
+    pub(crate) cst: &'t Cst<'t>,
+}
+impl<'t> AstNode<'t> for FunctionCall<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        rule == Rule::FunctionCall
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        if cst.match_rule(node, Rule::FunctionCall) {
+            Some(Self { node, cst })
+        } else {
+            None
+        }
+    }
+    fn syntax(&self) -> NodeRef {
+        self.node
+    }
+    fn cst(&self) -> &'t Cst<'t> {
+        self.cst
     }
 }
 #[derive(Debug, Clone, Copy)]
@@ -359,7 +402,7 @@ impl<'t> AstNode<'t> for MarkedLine<'t> {
     }
 }
 impl<'t> MarkedLine<'t> {
-    pub fn line(&self) -> Option<Definition<'t>> {
+    pub fn line(&self) -> Option<InnerDefinitionKind<'t>> {
         self.child()
     }
 }
@@ -415,6 +458,34 @@ impl<'t> ParenExpr<'t> {
     }
 }
 #[derive(Debug, Clone, Copy)]
+pub struct PostfixExpr<'t> {
+    pub(crate) node: NodeRef,
+    pub(crate) cst: &'t Cst<'t>,
+}
+impl<'t> AstNode<'t> for PostfixExpr<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        rule == Rule::ExpressionPostfix
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        if cst.match_rule(node, Rule::ExpressionPostfix) {
+            Some(Self { node, cst })
+        } else {
+            None
+        }
+    }
+    fn syntax(&self) -> NodeRef {
+        self.node
+    }
+    fn cst(&self) -> &'t Cst<'t> {
+        self.cst
+    }
+}
+impl<'t> PostfixExpr<'t> {
+    pub fn operand(&self) -> Option<Expression<'t>> {
+        self.child()
+    }
+}
+#[derive(Debug, Clone, Copy)]
 pub struct PreProcessorArguments<'t> {
     pub(crate) node: NodeRef,
     pub(crate) cst: &'t Cst<'t>,
@@ -425,6 +496,29 @@ impl<'t> AstNode<'t> for PreProcessorArguments<'t> {
     }
     fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
         if cst.match_rule(node, Rule::PreProcessorArguments) {
+            Some(Self { node, cst })
+        } else {
+            None
+        }
+    }
+    fn syntax(&self) -> NodeRef {
+        self.node
+    }
+    fn cst(&self) -> &'t Cst<'t> {
+        self.cst
+    }
+}
+#[derive(Debug, Clone, Copy)]
+pub struct RenameRef<'t> {
+    pub(crate) node: NodeRef,
+    pub(crate) cst: &'t Cst<'t>,
+}
+impl<'t> AstNode<'t> for RenameRef<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        rule == Rule::RenameRef
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        if cst.match_rule(node, Rule::RenameRef) {
             Some(Self { node, cst })
         } else {
             None
@@ -563,43 +657,52 @@ impl<'t> AstNode<'t> for VariableAccess<'t> {
     }
 }
 #[derive(Debug, Clone, Copy)]
+pub struct YenAtTernary<'t> {
+    pub(crate) node: NodeRef,
+    pub(crate) cst: &'t Cst<'t>,
+}
+impl<'t> AstNode<'t> for YenAtTernary<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        rule == Rule::YenAtTernary
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        if cst.match_rule(node, Rule::YenAtTernary) {
+            Some(Self { node, cst })
+        } else {
+            None
+        }
+    }
+    fn syntax(&self) -> NodeRef {
+        self.node
+    }
+    fn cst(&self) -> &'t Cst<'t> {
+        self.cst
+    }
+}
+#[derive(Debug, Clone, Copy)]
 pub enum Definition<'t> {
-    PreProcessor(PreProcessor<'t>),
     Function(Function<'t>),
-    MarkedLine(MarkedLine<'t>),
-    Expression(Expression<'t>),
-    Error(ErrorNode<'t>),
+    Inner(InnerDefinitionKind<'t>),
 }
 impl<'t> AstNode<'t> for Definition<'t> {
     fn can_cast(rule: Rule) -> bool {
-        PreProcessor::can_cast(rule) || Function::can_cast(rule)
-            || MarkedLine::can_cast(rule) || Expression::can_cast(rule)
-            || ErrorNode::can_cast(rule)
+        Function::can_cast(rule) || InnerDefinitionKind::can_cast(rule)
     }
     fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
-        PreProcessor::cast(node, cst)
-            .map(Self::PreProcessor)
-            .or_else(|| Function::cast(node, cst).map(Self::Function))
-            .or_else(|| MarkedLine::cast(node, cst).map(Self::MarkedLine))
-            .or_else(|| Expression::cast(node, cst).map(Self::Expression))
-            .or_else(|| ErrorNode::cast(node, cst).map(Self::Error))
+        Function::cast(node, cst)
+            .map(Self::Function)
+            .or_else(|| InnerDefinitionKind::cast(node, cst).map(Self::Inner))
     }
     fn syntax(&self) -> NodeRef {
         match self {
-            Self::PreProcessor(n) => n.syntax(),
             Self::Function(n) => n.syntax(),
-            Self::MarkedLine(n) => n.syntax(),
-            Self::Expression(n) => n.syntax(),
-            Self::Error(n) => n.syntax(),
+            Self::Inner(n) => n.syntax(),
         }
     }
     fn cst(&self) -> &'t Cst<'t> {
         match self {
-            Self::PreProcessor(n) => n.cst(),
             Self::Function(n) => n.cst(),
-            Self::MarkedLine(n) => n.cst(),
-            Self::Expression(n) => n.cst(),
-            Self::Error(n) => n.cst(),
+            Self::Inner(n) => n.cst(),
         }
     }
 }
@@ -607,44 +710,71 @@ impl<'t> AstNode<'t> for Definition<'t> {
 pub enum Expression<'t> {
     Binary(BinaryExpr<'t>),
     Unary(UnaryExpr<'t>),
+    Postfix(PostfixExpr<'t>),
     Ternary(TernaryExpr<'t>),
     Parenthesis(ParenExpr<'t>),
     StringLiteral(StringLiteral<'t>),
     NumericLiteral(NumericLiteral<'t>),
+    VariableAccess(VariableAccess<'t>),
+    FunctionCall(FunctionCall<'t>),
+    FormString(FormString<'t>),
+    YenAtTernary(YenAtTernary<'t>),
+    RenameRef(RenameRef<'t>),
 }
 impl<'t> AstNode<'t> for Expression<'t> {
     fn can_cast(rule: Rule) -> bool {
         BinaryExpr::can_cast(rule) || UnaryExpr::can_cast(rule)
-            || TernaryExpr::can_cast(rule) || ParenExpr::can_cast(rule)
-            || StringLiteral::can_cast(rule) || NumericLiteral::can_cast(rule)
+            || PostfixExpr::can_cast(rule) || TernaryExpr::can_cast(rule)
+            || ParenExpr::can_cast(rule) || StringLiteral::can_cast(rule)
+            || NumericLiteral::can_cast(rule) || VariableAccess::can_cast(rule)
+            || FunctionCall::can_cast(rule) || FormString::can_cast(rule)
+            || YenAtTernary::can_cast(rule) || RenameRef::can_cast(rule)
     }
     fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
         BinaryExpr::cast(node, cst)
             .map(Self::Binary)
             .or_else(|| UnaryExpr::cast(node, cst).map(Self::Unary))
+            .or_else(|| PostfixExpr::cast(node, cst).map(Self::Postfix))
             .or_else(|| TernaryExpr::cast(node, cst).map(Self::Ternary))
             .or_else(|| ParenExpr::cast(node, cst).map(Self::Parenthesis))
             .or_else(|| StringLiteral::cast(node, cst).map(Self::StringLiteral))
             .or_else(|| NumericLiteral::cast(node, cst).map(Self::NumericLiteral))
+            .or_else(|| VariableAccess::cast(node, cst).map(Self::VariableAccess))
+            .or_else(|| FunctionCall::cast(node, cst).map(Self::FunctionCall))
+            .or_else(|| FormString::cast(node, cst).map(Self::FormString))
+            .or_else(|| YenAtTernary::cast(node, cst).map(Self::YenAtTernary))
+            .or_else(|| RenameRef::cast(node, cst).map(Self::RenameRef))
     }
     fn syntax(&self) -> NodeRef {
         match self {
             Self::Binary(n) => n.syntax(),
             Self::Unary(n) => n.syntax(),
+            Self::Postfix(n) => n.syntax(),
             Self::Ternary(n) => n.syntax(),
             Self::Parenthesis(n) => n.syntax(),
             Self::StringLiteral(n) => n.syntax(),
             Self::NumericLiteral(n) => n.syntax(),
+            Self::VariableAccess(n) => n.syntax(),
+            Self::FunctionCall(n) => n.syntax(),
+            Self::FormString(n) => n.syntax(),
+            Self::YenAtTernary(n) => n.syntax(),
+            Self::RenameRef(n) => n.syntax(),
         }
     }
     fn cst(&self) -> &'t Cst<'t> {
         match self {
             Self::Binary(n) => n.cst(),
             Self::Unary(n) => n.cst(),
+            Self::Postfix(n) => n.cst(),
             Self::Ternary(n) => n.cst(),
             Self::Parenthesis(n) => n.cst(),
             Self::StringLiteral(n) => n.cst(),
             Self::NumericLiteral(n) => n.cst(),
+            Self::VariableAccess(n) => n.cst(),
+            Self::FunctionCall(n) => n.cst(),
+            Self::FormString(n) => n.cst(),
+            Self::YenAtTernary(n) => n.cst(),
+            Self::RenameRef(n) => n.cst(),
         }
     }
 }
@@ -653,23 +783,26 @@ pub enum InnerDefinitionKind<'t> {
     PreProcessor(PreProcessor<'t>),
     ReturnStatement(ReturnStatement<'t>),
     MarkedLine(MarkedLine<'t>),
+    Error(ErrorNode<'t>),
 }
 impl<'t> AstNode<'t> for InnerDefinitionKind<'t> {
     fn can_cast(rule: Rule) -> bool {
         PreProcessor::can_cast(rule) || ReturnStatement::can_cast(rule)
-            || MarkedLine::can_cast(rule)
+            || MarkedLine::can_cast(rule) || ErrorNode::can_cast(rule)
     }
     fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
         PreProcessor::cast(node, cst)
             .map(Self::PreProcessor)
             .or_else(|| ReturnStatement::cast(node, cst).map(Self::ReturnStatement))
             .or_else(|| MarkedLine::cast(node, cst).map(Self::MarkedLine))
+            .or_else(|| ErrorNode::cast(node, cst).map(Self::Error))
     }
     fn syntax(&self) -> NodeRef {
         match self {
             Self::PreProcessor(n) => n.syntax(),
             Self::ReturnStatement(n) => n.syntax(),
             Self::MarkedLine(n) => n.syntax(),
+            Self::Error(n) => n.syntax(),
         }
     }
     fn cst(&self) -> &'t Cst<'t> {
@@ -677,6 +810,7 @@ impl<'t> AstNode<'t> for InnerDefinitionKind<'t> {
             Self::PreProcessor(n) => n.cst(),
             Self::ReturnStatement(n) => n.cst(),
             Self::MarkedLine(n) => n.cst(),
+            Self::Error(n) => n.cst(),
         }
     }
 }
@@ -728,18 +862,23 @@ pub enum AnyNode<'t> {
     EventModifierAttribute(EventModifierAttribute<'t>),
     ExpressionList(ExpressionList<'t>),
     File(File<'t>),
+    FormString(FormString<'t>),
     Function(Function<'t>),
     FunctionBody(FunctionBody<'t>),
+    FunctionCall(FunctionCall<'t>),
     LocalSizeAttribute(LocalSizeAttribute<'t>),
     MarkedLine(MarkedLine<'t>),
     NumericLiteral(NumericLiteral<'t>),
     ParenExpr(ParenExpr<'t>),
+    PostfixExpr(PostfixExpr<'t>),
     PreProcessorArguments(PreProcessorArguments<'t>),
+    RenameRef(RenameRef<'t>),
     ReturnStatement(ReturnStatement<'t>),
     StringLiteral(StringLiteral<'t>),
     TernaryExpr(TernaryExpr<'t>),
     UnaryExpr(UnaryExpr<'t>),
     VariableAccess(VariableAccess<'t>),
+    YenAtTernary(YenAtTernary<'t>),
 }
 impl<'t> From<Argument<'t>> for AnyNode<'t> {
     fn from(node: Argument<'t>) -> Self {
@@ -786,6 +925,11 @@ impl<'t> From<File<'t>> for AnyNode<'t> {
         AnyNode::File(node)
     }
 }
+impl<'t> From<FormString<'t>> for AnyNode<'t> {
+    fn from(node: FormString<'t>) -> Self {
+        AnyNode::FormString(node)
+    }
+}
 impl<'t> From<Function<'t>> for AnyNode<'t> {
     fn from(node: Function<'t>) -> Self {
         AnyNode::Function(node)
@@ -794,6 +938,11 @@ impl<'t> From<Function<'t>> for AnyNode<'t> {
 impl<'t> From<FunctionBody<'t>> for AnyNode<'t> {
     fn from(node: FunctionBody<'t>) -> Self {
         AnyNode::FunctionBody(node)
+    }
+}
+impl<'t> From<FunctionCall<'t>> for AnyNode<'t> {
+    fn from(node: FunctionCall<'t>) -> Self {
+        AnyNode::FunctionCall(node)
     }
 }
 impl<'t> From<LocalSizeAttribute<'t>> for AnyNode<'t> {
@@ -816,9 +965,19 @@ impl<'t> From<ParenExpr<'t>> for AnyNode<'t> {
         AnyNode::ParenExpr(node)
     }
 }
+impl<'t> From<PostfixExpr<'t>> for AnyNode<'t> {
+    fn from(node: PostfixExpr<'t>) -> Self {
+        AnyNode::PostfixExpr(node)
+    }
+}
 impl<'t> From<PreProcessorArguments<'t>> for AnyNode<'t> {
     fn from(node: PreProcessorArguments<'t>) -> Self {
         AnyNode::PreProcessorArguments(node)
+    }
+}
+impl<'t> From<RenameRef<'t>> for AnyNode<'t> {
+    fn from(node: RenameRef<'t>) -> Self {
+        AnyNode::RenameRef(node)
     }
 }
 impl<'t> From<ReturnStatement<'t>> for AnyNode<'t> {
@@ -846,14 +1005,16 @@ impl<'t> From<VariableAccess<'t>> for AnyNode<'t> {
         AnyNode::VariableAccess(node)
     }
 }
+impl<'t> From<YenAtTernary<'t>> for AnyNode<'t> {
+    fn from(node: YenAtTernary<'t>) -> Self {
+        AnyNode::YenAtTernary(node)
+    }
+}
 impl<'t> From<Definition<'t>> for AnyNode<'t> {
     fn from(node: Definition<'t>) -> Self {
         match node {
-            Definition::PreProcessor(n) => AnyNode::from(n),
             Definition::Function(n) => AnyNode::from(n),
-            Definition::MarkedLine(n) => AnyNode::from(n),
-            Definition::Expression(n) => AnyNode::from(n),
-            Definition::Error(n) => AnyNode::from(n),
+            Definition::Inner(n) => AnyNode::from(n),
         }
     }
 }
@@ -862,10 +1023,16 @@ impl<'t> From<Expression<'t>> for AnyNode<'t> {
         match node {
             Expression::Binary(n) => AnyNode::from(n),
             Expression::Unary(n) => AnyNode::from(n),
+            Expression::Postfix(n) => AnyNode::from(n),
             Expression::Ternary(n) => AnyNode::from(n),
             Expression::Parenthesis(n) => AnyNode::from(n),
             Expression::StringLiteral(n) => AnyNode::from(n),
             Expression::NumericLiteral(n) => AnyNode::from(n),
+            Expression::VariableAccess(n) => AnyNode::from(n),
+            Expression::FunctionCall(n) => AnyNode::from(n),
+            Expression::FormString(n) => AnyNode::from(n),
+            Expression::YenAtTernary(n) => AnyNode::from(n),
+            Expression::RenameRef(n) => AnyNode::from(n),
         }
     }
 }
@@ -875,6 +1042,7 @@ impl<'t> From<InnerDefinitionKind<'t>> for AnyNode<'t> {
             InnerDefinitionKind::PreProcessor(n) => AnyNode::from(n),
             InnerDefinitionKind::ReturnStatement(n) => AnyNode::from(n),
             InnerDefinitionKind::MarkedLine(n) => AnyNode::from(n),
+            InnerDefinitionKind::Error(n) => AnyNode::from(n),
         }
     }
 }
@@ -894,13 +1062,15 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
             || DefineAttribute::can_cast(rule) || DimDeclaration::can_cast(rule)
             || DimInitializers::can_cast(rule) || ErrorNode::can_cast(rule)
             || EventModifierAttribute::can_cast(rule) || ExpressionList::can_cast(rule)
-            || File::can_cast(rule) || Function::can_cast(rule)
-            || FunctionBody::can_cast(rule) || LocalSizeAttribute::can_cast(rule)
+            || File::can_cast(rule) || FormString::can_cast(rule)
+            || Function::can_cast(rule) || FunctionBody::can_cast(rule)
+            || FunctionCall::can_cast(rule) || LocalSizeAttribute::can_cast(rule)
             || MarkedLine::can_cast(rule) || NumericLiteral::can_cast(rule)
-            || ParenExpr::can_cast(rule) || PreProcessorArguments::can_cast(rule)
+            || ParenExpr::can_cast(rule) || PostfixExpr::can_cast(rule)
+            || PreProcessorArguments::can_cast(rule) || RenameRef::can_cast(rule)
             || ReturnStatement::can_cast(rule) || StringLiteral::can_cast(rule)
             || TernaryExpr::can_cast(rule) || UnaryExpr::can_cast(rule)
-            || VariableAccess::can_cast(rule)
+            || VariableAccess::can_cast(rule) || YenAtTernary::can_cast(rule)
     }
     fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
         Argument::cast(node, cst)
@@ -916,23 +1086,28 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
             })
             .or_else(|| ExpressionList::cast(node, cst).map(AnyNode::ExpressionList))
             .or_else(|| File::cast(node, cst).map(AnyNode::File))
+            .or_else(|| FormString::cast(node, cst).map(AnyNode::FormString))
             .or_else(|| Function::cast(node, cst).map(AnyNode::Function))
             .or_else(|| FunctionBody::cast(node, cst).map(AnyNode::FunctionBody))
+            .or_else(|| FunctionCall::cast(node, cst).map(AnyNode::FunctionCall))
             .or_else(|| {
                 LocalSizeAttribute::cast(node, cst).map(AnyNode::LocalSizeAttribute)
             })
             .or_else(|| MarkedLine::cast(node, cst).map(AnyNode::MarkedLine))
             .or_else(|| NumericLiteral::cast(node, cst).map(AnyNode::NumericLiteral))
             .or_else(|| ParenExpr::cast(node, cst).map(AnyNode::ParenExpr))
+            .or_else(|| PostfixExpr::cast(node, cst).map(AnyNode::PostfixExpr))
             .or_else(|| {
                 PreProcessorArguments::cast(node, cst)
                     .map(AnyNode::PreProcessorArguments)
             })
+            .or_else(|| RenameRef::cast(node, cst).map(AnyNode::RenameRef))
             .or_else(|| ReturnStatement::cast(node, cst).map(AnyNode::ReturnStatement))
             .or_else(|| StringLiteral::cast(node, cst).map(AnyNode::StringLiteral))
             .or_else(|| TernaryExpr::cast(node, cst).map(AnyNode::TernaryExpr))
             .or_else(|| UnaryExpr::cast(node, cst).map(AnyNode::UnaryExpr))
             .or_else(|| VariableAccess::cast(node, cst).map(AnyNode::VariableAccess))
+            .or_else(|| YenAtTernary::cast(node, cst).map(AnyNode::YenAtTernary))
     }
     fn syntax(&self) -> NodeRef {
         match self {
@@ -945,18 +1120,23 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
             AnyNode::EventModifierAttribute(n) => n.syntax(),
             AnyNode::ExpressionList(n) => n.syntax(),
             AnyNode::File(n) => n.syntax(),
+            AnyNode::FormString(n) => n.syntax(),
             AnyNode::Function(n) => n.syntax(),
             AnyNode::FunctionBody(n) => n.syntax(),
+            AnyNode::FunctionCall(n) => n.syntax(),
             AnyNode::LocalSizeAttribute(n) => n.syntax(),
             AnyNode::MarkedLine(n) => n.syntax(),
             AnyNode::NumericLiteral(n) => n.syntax(),
             AnyNode::ParenExpr(n) => n.syntax(),
+            AnyNode::PostfixExpr(n) => n.syntax(),
             AnyNode::PreProcessorArguments(n) => n.syntax(),
+            AnyNode::RenameRef(n) => n.syntax(),
             AnyNode::ReturnStatement(n) => n.syntax(),
             AnyNode::StringLiteral(n) => n.syntax(),
             AnyNode::TernaryExpr(n) => n.syntax(),
             AnyNode::UnaryExpr(n) => n.syntax(),
             AnyNode::VariableAccess(n) => n.syntax(),
+            AnyNode::YenAtTernary(n) => n.syntax(),
         }
     }
     fn cst(&self) -> &'t Cst<'t> {
@@ -970,18 +1150,23 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
             AnyNode::EventModifierAttribute(n) => n.cst(),
             AnyNode::ExpressionList(n) => n.cst(),
             AnyNode::File(n) => n.cst(),
+            AnyNode::FormString(n) => n.cst(),
             AnyNode::Function(n) => n.cst(),
             AnyNode::FunctionBody(n) => n.cst(),
+            AnyNode::FunctionCall(n) => n.cst(),
             AnyNode::LocalSizeAttribute(n) => n.cst(),
             AnyNode::MarkedLine(n) => n.cst(),
             AnyNode::NumericLiteral(n) => n.cst(),
             AnyNode::ParenExpr(n) => n.cst(),
+            AnyNode::PostfixExpr(n) => n.cst(),
             AnyNode::PreProcessorArguments(n) => n.cst(),
+            AnyNode::RenameRef(n) => n.cst(),
             AnyNode::ReturnStatement(n) => n.cst(),
             AnyNode::StringLiteral(n) => n.cst(),
             AnyNode::TernaryExpr(n) => n.cst(),
             AnyNode::UnaryExpr(n) => n.cst(),
             AnyNode::VariableAccess(n) => n.cst(),
+            AnyNode::YenAtTernary(n) => n.cst(),
         }
     }
 }
@@ -998,18 +1183,23 @@ impl<'t> AnyNode<'t> {
             AnyNode::EventModifierAttribute(_) => "EventModifierAttribute",
             AnyNode::ExpressionList(_) => "ExpressionList",
             AnyNode::File(_) => "File",
+            AnyNode::FormString(_) => "FormString",
             AnyNode::Function(_) => "Function",
             AnyNode::FunctionBody(_) => "FunctionBody",
+            AnyNode::FunctionCall(_) => "FunctionCall",
             AnyNode::LocalSizeAttribute(_) => "LocalSizeAttribute",
             AnyNode::MarkedLine(_) => "MarkedLine",
             AnyNode::NumericLiteral(_) => "NumericLiteral",
             AnyNode::ParenExpr(_) => "ParenExpr",
+            AnyNode::PostfixExpr(_) => "PostfixExpr",
             AnyNode::PreProcessorArguments(_) => "PreProcessorArguments",
+            AnyNode::RenameRef(_) => "RenameRef",
             AnyNode::ReturnStatement(_) => "ReturnStatement",
             AnyNode::StringLiteral(_) => "StringLiteral",
             AnyNode::TernaryExpr(_) => "TernaryExpr",
             AnyNode::UnaryExpr(_) => "UnaryExpr",
             AnyNode::VariableAccess(_) => "VariableAccess",
+            AnyNode::YenAtTernary(_) => "YenAtTernary",
         }
     }
     /// The node's AST children: every ungram field's accessor, in
@@ -1046,14 +1236,15 @@ impl<'t> AnyNode<'t> {
             AnyNode::File(n) => {
                 out.extend(n.definitions().map(AnyNode::from));
             }
+            AnyNode::FormString(_) => {}
             AnyNode::Function(n) => {
                 out.extend(n.arguments().map(AnyNode::from));
                 out.extend(n.body().map(AnyNode::from));
             }
             AnyNode::FunctionBody(n) => {
                 out.extend(n.inner_definitions().map(AnyNode::from));
-                out.extend(n.errors().map(AnyNode::from));
             }
+            AnyNode::FunctionCall(_) => {}
             AnyNode::LocalSizeAttribute(n) => {
                 out.extend(n.size().map(AnyNode::from));
             }
@@ -1064,7 +1255,11 @@ impl<'t> AnyNode<'t> {
             AnyNode::ParenExpr(n) => {
                 out.extend(n.inner().map(AnyNode::from));
             }
+            AnyNode::PostfixExpr(n) => {
+                out.extend(n.operand().map(AnyNode::from));
+            }
             AnyNode::PreProcessorArguments(_) => {}
+            AnyNode::RenameRef(_) => {}
             AnyNode::ReturnStatement(n) => {
                 out.extend(n.values().map(AnyNode::from));
             }
@@ -1078,6 +1273,7 @@ impl<'t> AnyNode<'t> {
                 out.extend(n.operand().map(AnyNode::from));
             }
             AnyNode::VariableAccess(_) => {}
+            AnyNode::YenAtTernary(_) => {}
         }
         out
     }

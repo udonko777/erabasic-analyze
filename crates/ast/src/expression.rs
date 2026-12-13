@@ -2,7 +2,9 @@ use syntax::lexer::Token;
 use syntax::parser::{Cst, Node, NodeRef};
 
 use crate::generated::Expression;
-use crate::generated::{BinaryExpr, StringLiteral, TernaryExpr, UnaryExpr, VariableAccess};
+use crate::generated::{
+    BinaryExpr, PostfixExpr, StringLiteral, TernaryExpr, UnaryExpr, VariableAccess,
+};
 use crate::node::{AstNode, non_trivia_children};
 
 impl<'t> VariableAccess<'t> {
@@ -51,6 +53,17 @@ impl<'t> UnaryExpr<'t> {
     /// The operator token, for its span or text.
     pub fn op_token(&self) -> Option<NodeRef> {
         find_operator(self.cst(), self.syntax(), UnaryOp::from_token).map(|(node, _)| node)
+    }
+}
+
+impl<'t> PostfixExpr<'t> {
+    pub fn op_kind(&self) -> Option<PostfixOp> {
+        find_operator(self.cst(), self.syntax(), PostfixOp::from_token).map(|(_, kind)| kind)
+    }
+
+    /// The operator token, for its span or text.
+    pub fn op_token(&self) -> Option<NodeRef> {
+        find_operator(self.cst(), self.syntax(), PostfixOp::from_token).map(|(node, _)| node)
     }
 }
 
@@ -235,6 +248,27 @@ impl UnaryOp {
             Token::Tilde => Self::BitNot,
             Token::PlusPlus => Self::PreInc,
             Token::MinusMinus => Self::PreDec,
+            _ => return None,
+        })
+    }
+}
+
+/// The operator of an `expression_postfix` node.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PostfixOp {
+    /// postfix `++`
+    PostInc,
+    /// postfix `--`
+    PostDec,
+}
+
+impl PostfixOp {
+    /// Must stay in sync with the `@expression_postfix` alternative in
+    /// `erabasic_ym.llw`.
+    pub fn from_token(token: Token) -> Option<Self> {
+        Some(match token {
+            Token::PlusPlus => Self::PostInc,
+            Token::MinusMinus => Self::PostDec,
             _ => return None,
         })
     }

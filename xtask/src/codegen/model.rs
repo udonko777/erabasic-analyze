@@ -5,6 +5,7 @@ fn node_to_rule(name: &str) -> &str {
     match name {
         "BinaryExpr" => "ExpressionBinary",
         "UnaryExpr" => "ExpressionUnary",
+        "PostfixExpr" => "ExpressionPostfix",
         "TernaryExpr" => "ExpressionTernary",
         "ParenExpr" => "ExpressionParenthesis",
         "Argument" => "ArgumentDeclaration",

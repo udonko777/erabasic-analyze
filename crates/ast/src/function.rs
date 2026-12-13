@@ -1,9 +1,7 @@
 use syntax::lexer::Token;
 use syntax::parser::Span;
 
-use crate::generated::{
-    Argument, Expression, Function, FunctionBody, InnerDefinitionKind, MarkedLine, ReturnStatement,
-};
+use crate::generated::{Argument, Expression, Function, MarkedLine, ReturnStatement};
 use crate::node::{AstNode, non_trivia_children};
 
 impl<'t> Function<'t> {
@@ -37,16 +35,6 @@ impl<'t> Argument<'t> {
             .skip_while(|n| cst.match_token(*n, Token::Eq).is_none())
             .skip(1)
             .find_map(|n| Expression::cast(n, cst))
-    }
-}
-
-impl<'t> FunctionBody<'t> {
-    /// The function's `RETURN`/`RETURNF` statement, if any.
-    pub fn end_function(&self) -> Option<ReturnStatement<'t>> {
-        self.inner_definitions().find_map(|kind| match kind {
-            InnerDefinitionKind::ReturnStatement(ret) => Some(ret),
-            _ => None,
-        })
     }
 }
 

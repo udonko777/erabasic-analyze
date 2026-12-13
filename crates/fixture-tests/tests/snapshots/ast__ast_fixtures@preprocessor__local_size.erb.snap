@@ -12,7 +12,8 @@ File [0..70]
 │  ├─ PreProcessorArguments Some("DT_ANUS") [36..43]
 │  └─ NumericLiteral "1" [44..45]
 └─ DefineAttribute [46..70]
-   └─ PreProcessorArguments Some("TIMEZONE") [54..62]
+   ├─ PreProcessorArguments Some("TIMEZONE") [54..62]
+   └─ VariableAccess "TIME:2" [63..69]
 
 --- uncovered ---
-variable_access "TIME:2" [63..69]
+numeric_literal "2" [68..69]
