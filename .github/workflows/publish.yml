@@ -48,6 +48,14 @@ jobs:
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS.txt
           sha256sum --check SHA256SUMS.txt
       # --skip-duplicate: a re-run after a partial failure skips the platforms already published.
+      #
+      # Known issue (seen on v0.1.2, the first Marketplace release): vsce reported both platforms
+      # as "Published", but the win32-x64 VSIX never appeared; the Marketplace seems to silently
+      # drop a VSIX sent while another one of the same version is still being validated. Re-running
+      # this workflow fixed it (linux-x64 was skipped as a duplicate, win32-x64 was accepted).
+      # Check every platform after publishing, e.g.
+      #   curl -s -o /dev/null -w '%{http_code}\n' "https://marketplace.visualstudio.com/_apis/public/gallery/publishers/udonko777/vsextensions/erabasic-analyze/<version>/vspackage?targetPlatform=win32-x64"
+      # If it keeps happening, publish one VSIX at a time and wait for each to become available.
       - name: Publish
         working-directory: clients/vscode
         run: pnpm exec vsce publish --oidc --skip-duplicate --packagePath "$RUNNER_TEMP"/vsix/*.vsix
