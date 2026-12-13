@@ -6,10 +6,10 @@
 
 ## how to use
 
-[VSCodeの公式マーケットプレイス](https://marketplace.visualstudio.com/items?itemName=udonko777.erabasic-analyze)にリリース済みです
-[githubのreleases](https://github.com/udonko777/erabasic-analyze/releases/latest)からもご利用いただけます。
+[VSCodeの公式マーケットプレイス](https://marketplace.visualstudio.com/items?itemName=udonko777.erabasic-analyze)にリリース済みです \
+[githubのreleases](https://github.com/udonko777/erabasic-analyze/releases/latest)からもご利用いただけます
 
-言語サーバーの直接配布は今のところ予定がありません。
+言語サーバーの直接配布は今のところ予定がありません
 
 ## LLMの利用について
 
