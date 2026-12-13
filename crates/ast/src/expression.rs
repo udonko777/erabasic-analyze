@@ -2,9 +2,7 @@ use syntax::lexer::Token;
 use syntax::parser::{Cst, Node, NodeRef};
 
 use crate::generated::Expression;
-use crate::generated::{
-    BinaryExpr, PostfixExpr, StringLiteral, TernaryExpr, UnaryExpr,
-};
+use crate::generated::{BinaryExpr, PostfixExpr, StringLiteral, TernaryExpr, UnaryExpr};
 use crate::node::{AstNode, non_trivia_children};
 
 impl<'t> BinaryExpr<'t> {
