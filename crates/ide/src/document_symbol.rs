@@ -33,6 +33,7 @@ fn definition(index: &LineIndex<'_>, def: &Definition<'_>) -> Option<DocumentSym
 }
 
 fn function(index: &LineIndex<'_>, f: &Function<'_>) -> Option<DocumentSymbol> {
+    let name = f.name()?;
     let arguments: Vec<&str> = f.arguments().map(|a| a.text()).collect();
     let children: Vec<DocumentSymbol> = f
         .body()
@@ -48,10 +49,10 @@ fn function(index: &LineIndex<'_>, f: &Function<'_>) -> Option<DocumentSymbol> {
         children: (!children.is_empty()).then_some(children),
         ..symbol(
             index,
-            f.name()?.text(),
+            name.identifier()?,
             SymbolKind::FUNCTION,
             f.span(),
-            f.name()?.span(),
+            name.span(),
         )
     })
 }
@@ -93,7 +94,7 @@ fn dim_declaration(index: &LineIndex<'_>, dim: &DimDeclaration<'_>) -> Option<Do
 
     Some(DocumentSymbol {
         detail: Some(detail),
-        ..symbol(index, name.text(), kind, dim.span(), name.span())
+        ..symbol(index, name.identifier()?, kind, dim.span(), name.span())
     })
 }
 
@@ -103,7 +104,7 @@ fn define_attribute(index: &LineIndex<'_>, define: &DefineAttribute<'_>) -> Opti
         detail: define.value().map(|v| v.text().to_owned()),
         ..symbol(
             index,
-            name.text(),
+            name.identifier()?,
             SymbolKind::CONSTANT,
             define.span(),
             name.span(),
@@ -190,6 +191,15 @@ mod tests {
         assert_eq!(
             outline(symbols[2].children.as_ref().unwrap()),
             [("Y".into(), Some("#DIM".into()), SymbolKind::VARIABLE, 0)]
+        );
+    }
+
+    #[test]
+    fn function_without_name_is_skipped() {
+        let symbols = document_symbols("@\r\nRETURN 0\r\n@G\r\n");
+        assert_eq!(
+            outline(&symbols),
+            [("G".into(), None, SymbolKind::FUNCTION, 0)]
         );
     }
 

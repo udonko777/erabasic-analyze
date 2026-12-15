@@ -16,6 +16,7 @@ mod control_structure;
 mod expression;
 mod file;
 mod function;
+mod name;
 #[rustfmt::skip]
 pub mod generated;
 mod node;

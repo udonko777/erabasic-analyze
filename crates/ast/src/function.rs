@@ -7,7 +7,7 @@ use crate::node::{AstNode, non_trivia_children};
 impl<'t> Argument<'t> {
     /// The variable name (`ARG`, `ARGS`, a `#DIM`-ed local, ...).
     pub fn name(&self) -> Option<&'t str> {
-        Some(self.variable()?.name_ref()?.text())
+        self.variable()?.name_ref()?.identifier()
     }
 
     /// The default value expression after `=`, if any.
