@@ -63,7 +63,9 @@ fn inner_definition(
     match item {
         InnerDefinitionKind::PreProcessor(p) => pre_processor(index, p),
         InnerDefinitionKind::MarkedLine(m) => inner_definition(index, &m.line()?),
-        InnerDefinitionKind::ReturnStatement(_) | InnerDefinitionKind::Error(_) => None,
+        InnerDefinitionKind::ControlStructure(_)
+        | InnerDefinitionKind::ReturnStatement(_)
+        | InnerDefinitionKind::Error(_) => None,
     }
 }
 

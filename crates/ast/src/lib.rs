@@ -12,6 +12,7 @@
 #[cfg(feature = "debug")]
 pub mod debug;
 
+mod control_structure;
 mod expression;
 mod file;
 mod function;

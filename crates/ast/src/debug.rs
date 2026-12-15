@@ -165,6 +165,10 @@ fn detail(node: &AnyNode<'_>) -> Option<String> {
             "{:?}",
             p.op_token().map(|t| &p.cst().source()[p.cst().span(t)])
         ),
+        AnyNode::CaseClauseIs(c) => format!(
+            "{:?}",
+            c.op_token().map(|t| &c.cst().source()[c.cst().span(t)])
+        ),
         AnyNode::StringLiteral(s) => format!("{:?}", s.value()),
         AnyNode::Name(_)
         | AnyNode::NameRef(_)

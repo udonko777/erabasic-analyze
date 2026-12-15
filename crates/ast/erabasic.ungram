@@ -34,14 +34,89 @@ Function = name:Name Argument* body:FunctionBody
 // e.g. `ARG:1` for `ARG:1 = 0`. default: the expression after `=` (manual).
 Argument = variable:VariableAccess default:Expression
 // `inner_definition` is transparent in the CST, so its alternatives are
-// direct children of `function_body`. Unrecognized children (control
-// structures, plain statements) are skipped by `inner_definitions` and show
-// up under `--- uncovered ---` in the debug output. `Rule::Error` nodes
+// direct children of `function_body`. Unrecognized children (plain
+// statements) are skipped by `inner_definitions` and show up under
+// `--- uncovered ---` in the debug output. `Rule::Error` nodes
 // recovered directly inside the body come through as
 // `InnerDefinitionKind::Error`, in document order.
 FunctionBody = inner_definitions:InnerDefinitionKind*
 ReturnStatement = values:ExpressionList
 MarkedLine = line:InnerDefinitionKind
+
+// control structures
+
+// `SIF cond` and the line it guards. `skipped_lines` are the marker-only
+// lines (`;!;` / `;#;` with nothing after them) between the two.
+SingleLineIf =
+  'sif' condition:Expression
+  skipped_lines:MarkedLine*
+  body:SingleLineIfBody
+SingleLineIfBody = line:InnerDefinitionKind
+
+// The lines between a block's head (or a middle line such as `ELSE`) and
+// the next middle line or its end. Same shape as `FunctionBody`.
+StructureBody = inner_definitions:InnerDefinitionKind*
+
+// Every block mirrors the CST: a head line, branches made of a head line
+// and a `StructureBody`, and an end line.
+BlockIf =
+  if_branch:IfBranch
+  else_if_branches:ElseIfBranch*
+  else_branch:ElseBranch?
+  end:IfEnd
+IfBranch = head:IfHead body:StructureBody
+ElseIfBranch = head:ElseIfHead body:StructureBody
+ElseBranch = head:ElseHead body:StructureBody
+IfHead = 'if' condition:Expression
+ElseIfHead = 'elseif' condition:Expression
+ElseHead = 'else'
+IfEnd = 'endif'
+
+BlockSelectCase =
+  head:SelectCaseHead
+  case_branches:CaseBranch*
+  case_else_branch:CaseElseBranch?
+  end:SelectCaseEnd
+SelectCaseHead = 'selectcase' value:Expression
+SelectCaseEnd = 'endselect'
+CaseBranch = head:CaseHead body:StructureBody
+CaseElseBranch = head:CaseElseHead body:StructureBody
+CaseHead = 'case' clauses:CaseClause*
+CaseElseHead = 'caseelse'
+// `IS op value`. The operator is a token: see `op_kind` (manual).
+CaseClauseIs = 'is' value:Expression
+// `from` or `from TO to`. Both are expressions, so both accessors are
+// manual (split at the `TO` token).
+CaseClauseRange = from:Expression 'to' to:Expression
+
+BlockRepeat = head:RepeatHead body:StructureBody end:RepeatEnd
+RepeatHead = 'repeat' count:Expression
+RepeatEnd = 'rend'
+
+BlockForNext = head:ForHead body:StructureBody end:ForEnd
+// The CST wraps each operand in a node of its own, so they are told apart
+// by type rather than by position.
+ForHead =
+  'for' counter:ForCounter
+  ',' start:ForStart
+  ',' limit:ForLimit
+  ',' step:ForStep?
+// The CST allows `identifier_expression` here, so a `FunctionCall` counter
+// is not reached and shows up as uncovered.
+ForCounter = variable:VariableAccess
+ForStart = value:Expression
+ForLimit = value:Expression
+ForStep = value:Expression
+ForEnd = 'next'
+
+BlockWhileWend = head:WhileHead body:StructureBody end:WhileEnd
+WhileHead = 'while' condition:Expression
+WhileEnd = 'wend'
+
+// `DO` ... `LOOP cond`: the loop repeats while `cond` holds.
+BlockDoLoop = head:DoHead body:StructureBody end:DoEnd
+DoHead = 'do'
+DoEnd = 'loop' condition:Expression
 
 // expression
 
@@ -117,6 +192,21 @@ Definition =
 
 InnerDefinitionKind =
   PreProcessor
+| ControlStructure
 | ReturnStatement
 | MarkedLine
 | Error:ErrorNode
+
+// Mirrors the CST: `control_structure^`.
+ControlStructure =
+  SingleLineIf
+| If:BlockIf
+| SelectCase:BlockSelectCase
+| Repeat:BlockRepeat
+| ForNext:BlockForNext
+| WhileWend:BlockWhileWend
+| DoLoop:BlockDoLoop
+
+CaseClause =
+  Is:CaseClauseIs
+| Range:CaseClauseRange
