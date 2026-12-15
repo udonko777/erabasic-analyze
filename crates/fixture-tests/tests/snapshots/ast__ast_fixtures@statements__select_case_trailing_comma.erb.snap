@@ -1,0 +1,9 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/statements/select_case_trailing_comma.erb
+---
+File [0..178]
+
+--- uncovered ---
+block_select_case "SELECTCASE num\n…" [0..178]

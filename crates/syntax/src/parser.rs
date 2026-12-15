@@ -34,4 +34,10 @@ impl<'a> ParserCallbacks<'a> for Parser<'a> {
         }
         matches!(self.peek(i), Token::Comment | Token::LineTerminator)
     }
+
+    /// Whether the `,` at the current token is followed by another clause
+    /// rather than ending the line (a trailing comma, as in `CASE 1,`).
+    fn predicate_case_head_1(&self) -> bool {
+        !matches!(self.peek(1), Token::Comment | Token::LineTerminator)
+    }
 }
