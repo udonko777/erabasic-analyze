@@ -1,4 +1,5 @@
-//! `textDocument/foldingRange`: functions, indentation and `; region` markers.
+//! `textDocument/foldingRange`: functions, control structures, indentation
+//! and `; region` markers.
 //!
 //! Once a language server provides folding ranges, VS Code stops computing
 //! its own indentation-based ranges for the document. Those, together with
@@ -6,7 +7,9 @@
 //! that it evaluates along with them, are therefore recomputed here with the
 //! same algorithm, so that providing function folds takes nothing away.
 
-use erabasic_analyze::ast::{AstNode, Definition, File};
+use erabasic_analyze::ast::{
+    AstNode, ControlStructure, Definition, File, InnerDefinitionKind, StructureBody,
+};
 use tower_lsp_server::ls_types::{FoldingRange, FoldingRangeKind};
 
 use crate::line_index::LineIndex;
@@ -20,11 +23,16 @@ pub(crate) fn folding_ranges(text: &str) -> Vec<FoldingRange> {
     let index = LineIndex::new(text);
     let lines: Vec<&str> = index.lines().collect();
 
-    // Function ranges come first so that they win over an indentation range
-    // starting on the same line (see the dedup below).
-    let mut ranges = function_ranges(text, &index);
+    let mut diags = Vec::new();
+    let cst = erabasic_analyze::parse_text(text, &mut diags);
+    let file = File::root(&cst);
+
+    // The ranges from the AST come first so that they win over an
+    // indentation range starting on the same line (see the dedup below).
+    let mut ranges = function_ranges(file, &index);
+    ranges.extend(structure_ranges(file, &index));
     ranges.extend(indent_ranges(&lines));
-    // Stable: on equal start lines the function range stays in front.
+    // Stable: on equal start lines the AST range stays in front.
     ranges.sort_by_key(|r| r.start_line);
     // A client can show only one fold per start line.
     ranges.dedup_by_key(|r| r.start_line);
@@ -32,11 +40,8 @@ pub(crate) fn folding_ranges(text: &str) -> Vec<FoldingRange> {
 }
 
 /// One range per function, from its `@` line to its last line of code.
-fn function_ranges(text: &str, index: &LineIndex<'_>) -> Vec<FoldingRange> {
-    let mut diags = Vec::new();
-    let cst = erabasic_analyze::parse_text(text, &mut diags);
-    File::root(&cst)
-        .definitions()
+fn function_ranges(file: File<'_>, index: &LineIndex<'_>) -> Vec<FoldingRange> {
+    file.definitions()
         .filter_map(|def| match def {
             Definition::Function(f) => {
                 let start = index.position(f.span().start).line;
@@ -44,15 +49,135 @@ fn function_ranges(text: &str, index: &LineIndex<'_>) -> Vec<FoldingRange> {
                 // The span ends after the line terminator of the last line;
                 // its last byte is still on that line.
                 let end = index.position(content.end.saturating_sub(1)).line;
-                (end > start).then(|| FoldingRange {
-                    start_line: start,
-                    end_line: end,
-                    ..FoldingRange::default()
-                })
+                fold(start, end)
             }
             Definition::Inner(_) => None,
         })
         .collect()
+}
+
+/// Ranges for the control structures, nested ones included.
+///
+/// A block folds from its head line to the last line of its body, so the
+/// line that ends it (`ENDIF`, `REND`, `LOOP cond`, ...) stays visible. A
+/// block with several branches (`IF` / `ELSEIF` / `ELSE`, `CASE`) folds
+/// each branch on its own; `SELECTCASE` also folds as a whole, up to the
+/// end of its last branch. `SIF` folds over the line it guards.
+fn structure_ranges(file: File<'_>, index: &LineIndex<'_>) -> Vec<FoldingRange> {
+    let mut w = StructureWalker {
+        index,
+        ranges: Vec::new(),
+    };
+    for def in file.definitions() {
+        match def {
+            Definition::Function(f) => {
+                if let Some(body) = f.body() {
+                    body.inner_definitions()
+                        .for_each(|item| w.inner_definition(item));
+                }
+            }
+            Definition::Inner(item) => w.inner_definition(item),
+        }
+    }
+    w.ranges
+}
+
+struct StructureWalker<'a> {
+    index: &'a LineIndex<'a>,
+    ranges: Vec<FoldingRange>,
+}
+
+impl StructureWalker<'_> {
+    fn inner_definition(&mut self, item: InnerDefinitionKind<'_>) {
+        match item {
+            InnerDefinitionKind::ControlStructure(c) => self.control_structure(c),
+            InnerDefinitionKind::MarkedLine(m) => {
+                if let Some(line) = m.line() {
+                    self.inner_definition(line);
+                }
+            }
+            InnerDefinitionKind::PreProcessor(_)
+            | InnerDefinitionKind::ReturnStatement(_)
+            | InnerDefinitionKind::Error(_) => {}
+        }
+    }
+
+    fn control_structure(&mut self, c: ControlStructure<'_>) {
+        match c {
+            ControlStructure::SingleLineIf(s) => {
+                let end = s.span().end;
+                self.push(s.span().start, end.saturating_sub(1));
+                if let Some(line) = s.body().and_then(|b| b.line()) {
+                    self.inner_definition(line);
+                }
+            }
+            ControlStructure::If(b) => {
+                let if_ = b.if_branch().map(|br| (br.span().start, br.body()));
+                let else_ifs = b.else_if_branches().map(|br| (br.span().start, br.body()));
+                let else_ = b.else_branch().map(|br| (br.span().start, br.body()));
+                for (start, body) in if_.into_iter().chain(else_ifs).chain(else_) {
+                    self.body(start, body);
+                }
+            }
+            ControlStructure::SelectCase(s) => {
+                let cases = s.case_branches().map(|br| (br.span().start, br.body()));
+                let case_else = s.case_else_branch().map(|br| (br.span().start, br.body()));
+                let mut last = None;
+                for (start, body) in cases.chain(case_else) {
+                    last = self.body(start, body).or(last);
+                }
+                if let Some(end) = last {
+                    self.push(s.span().start, end);
+                }
+            }
+            ControlStructure::Repeat(b) => {
+                self.body(b.span().start, b.body());
+            }
+            ControlStructure::ForNext(b) => {
+                self.body(b.span().start, b.body());
+            }
+            ControlStructure::WhileWend(b) => {
+                self.body(b.span().start, b.body());
+            }
+            ControlStructure::DoLoop(b) => {
+                self.body(b.span().start, b.body());
+            }
+        }
+    }
+
+    /// Folds from the line of `start` to the last line of `body`, then
+    /// walks the body. Returns the offset of the body's last byte, or
+    /// `None` for an empty body.
+    fn body(&mut self, start: usize, body: Option<StructureBody<'_>>) -> Option<usize> {
+        let body = body?;
+        let span = body.span();
+        // An empty body is a zero-width node; a non-empty one ends with the
+        // line terminator of its last line.
+        let last = (!span.is_empty()).then(|| span.end - 1);
+        if let Some(last) = last {
+            self.push(start, last);
+        }
+        for item in body.inner_definitions() {
+            self.inner_definition(item);
+        }
+        last
+    }
+
+    /// A range from the line of offset `start` to the line of offset `end`.
+    fn push(&mut self, start: usize, end: usize) {
+        let start = self.index.position(start).line;
+        let end = self.index.position(end).line;
+        self.ranges.extend(fold(start, end));
+    }
+}
+
+/// A plain range from `start` to `end`, if it spans more than one line.
+fn fold(start: u32, end: u32) -> Option<FoldingRange> {
+    (end > start).then(|| FoldingRange {
+        start_line: start,
+        end_line: end,
+        ..FoldingRange::default()
+    })
 }
 
 /// VS Code's indentation-based folding (`IndentRangeProvider`, not
@@ -221,6 +346,79 @@ mod tests {
     fn function_ending_in_block() {
         let src = "@F\nIF 1\n  A = 1\nENDIF\n";
         assert_eq!(folds(src), [(0, 3, false), (1, 2, false)]);
+    }
+
+    #[test]
+    fn if_branches_fold_separately() {
+        // Unindented, so every range comes from the AST.
+        let src = "@F\nIF A\nX = 1\nELSEIF B\nX = 2\nX = 3\nELSE\nX = 4\nENDIF\n";
+        assert_eq!(
+            folds(src),
+            [(0, 8, false), (1, 2, false), (3, 5, false), (6, 7, false)]
+        );
+    }
+
+    #[test]
+    fn select_case_folds_as_a_whole_and_per_case() {
+        let src = "@F\n\
+                   SELECTCASE A\n\
+                   CASE 1\n\
+                   X = 1\n\
+                   CASE 2\n\
+                   CASEELSE\n\
+                   X = 3\n\
+                   ENDSELECT\n";
+        assert_eq!(
+            folds(src),
+            [(0, 7, false), (1, 6, false), (2, 3, false), (5, 6, false)]
+        );
+    }
+
+    #[test]
+    fn loops_and_nesting() {
+        let src = "@F\n\
+                   REPEAT 3\n\
+                   FOR I, 0, 3\n\
+                   WHILE 1\n\
+                   DO\n\
+                   X = 1\n\
+                   LOOP X\n\
+                   WEND\n\
+                   NEXT\n\
+                   REND\n";
+        assert_eq!(
+            folds(src),
+            [
+                (0, 9, false),
+                (1, 8, false),
+                (2, 7, false),
+                (3, 6, false),
+                (4, 5, false),
+            ]
+        );
+    }
+
+    #[test]
+    fn empty_body_has_no_fold() {
+        // The empty body is a zero-width node after the indentation of
+        // `REND`, i.e. on the `REND` line.
+        let src = "@F\nREPEAT 3\n    REND\nIF 1\nELSE\nENDIF\n";
+        let mut diags = Vec::new();
+        let cst = erabasic_analyze::parse_text(src, &mut diags);
+        assert_eq!(structure_ranges(File::root(&cst), &LineIndex::new(src)), []);
+    }
+
+    #[test]
+    fn sif_folds_over_its_body() {
+        let src = "@F\nSIF 1\n; skipped\nA = 1\nB = 2\n";
+        assert_eq!(folds(src), [(0, 4, false), (1, 3, false)]);
+    }
+
+    #[test]
+    fn structure_wins_over_indentation_on_same_line() {
+        // The indentation range of `IF` would include the comment.
+        let src = "@F\n\tIF 1\n\t\tA = 1\n\t\t; trailing\n\tELSE\n\t\tB = 2\n\tENDIF\n";
+        assert_eq!(folds(src), [(0, 6, false), (1, 3, false), (4, 5, false)]);
     }
 
     #[test]
