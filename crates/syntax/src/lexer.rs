@@ -6,16 +6,16 @@ mod token;
 mod whitespace;
 
 use crate::model::Span;
-use crate::model::diagnostic::Diagnostic;
 use cursor::TokenSink;
 use line::lex_line;
 use logical_line::{BraceLine, LineKind};
 use token::LineExtras;
 
+pub use error::{ErrorSink, LexerError};
 pub use token::Token;
 
 // TODO: extend tokenization (e.g. check for mismatched parentheses)
-pub fn tokenize(source: &str, diags: &mut Vec<Diagnostic<()>>) -> (Vec<Token>, Vec<Span>) {
+pub fn tokenize(source: &str, diags: &mut ErrorSink) -> (Vec<Token>, Vec<Span>) {
     let mut out = TokenSink::default();
     for line in logical_line::split(source, diags) {
         let extras = LineExtras {

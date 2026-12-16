@@ -7,9 +7,8 @@ use std::io;
 use std::panic::{self, AssertUnwindSafe};
 use std::time::{Duration, Instant};
 
-use codespan_reporting::diagnostic::Diagnostic;
-use codespan_reporting::files::SimpleFile;
-use codespan_reporting::term;
+use diagnostics::Diagnostic;
+use diagnostics::files::SimpleFile;
 use erabasic_analyze::SourceEncoding;
 use itertools::Itertools as _;
 
@@ -105,7 +104,7 @@ impl Report {
         &mut self,
         path: String,
         contents: io::Result<Vec<u8>>,
-        diagnose: impl FnOnce(&str) -> Vec<(Stage, Diagnostic<()>)>,
+        diagnose: impl FnOnce(&str) -> Vec<(Stage, Diagnostic)>,
     ) {
         let (decoding, outcome) = match contents {
             Ok(bytes) => {
@@ -131,7 +130,7 @@ impl Report {
         &mut self,
         path: &str,
         source: &str,
-        diagnose: impl FnOnce(&str) -> Vec<(Stage, Diagnostic<()>)>,
+        diagnose: impl FnOnce(&str) -> Vec<(Stage, Diagnostic)>,
     ) -> Outcome {
         // The default panic hook still prints the panic (with its location) to stderr.
         let start = Instant::now();
@@ -146,10 +145,11 @@ impl Report {
             let record = Record::new(&file, *stage, diag);
             let samples = self.samples.entry(record.kind.clone()).or_default();
             if samples.len() < self.max_samples {
-                samples.push(
-                    term::emit_into_string(&term::Config::default(), &file, diag)
-                        .unwrap_or_else(|e| format!("<failed to render diagnostic: {e}>\n")),
-                );
+                samples.push(diagnostics::render(
+                    path,
+                    source,
+                    std::slice::from_ref(diag),
+                ));
             }
             self.records.push(record);
         }

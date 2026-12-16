@@ -1,5 +1,5 @@
+use crate::model::Severity;
 use crate::model::Span;
-use crate::model::diagnostic::{Diagnostic, Label};
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub enum LexerError {
@@ -45,71 +45,55 @@ pub enum LexerError {
 }
 
 impl LexerError {
-    pub(super) fn into_diagnostic(self, span: Span) -> Diagnostic<()> {
-        let (diagnostic, message) = match self {
-            Self::Invalid => (Diagnostic::error(), "invalid token"),
-            Self::UnterminatedString => (Diagnostic::error(), "unterminated string"),
-            Self::MissingCharacterAfterEscape => (
-                Diagnostic::error(),
-                "missing character after escape character",
-            ),
-            Self::UnterminatedFormString => (
-                Diagnostic::error(),
-                "unterminated formatted string: missing closing `\"`",
-            ),
-            Self::UnterminatedFormPercent => (Diagnostic::error(), "missing closing `%`"),
-            Self::UnterminatedFormBrace => (Diagnostic::error(), "missing closing `}`"),
-            Self::MissingYenAtQuestion => {
-                (Diagnostic::error(), "missing `?` after `\\@` condition")
-            }
-            Self::UnterminatedYenAt => (Diagnostic::error(), "missing closing `\\@`"),
-            Self::MissingYenAtHash => (
-                Diagnostic::warning(),
-                "missing `#` in `\\@`; the false branch is treated as an empty string",
-            ),
-            Self::UnexpectedContinuationEnd => (
-                Diagnostic::error(),
-                "unexpected `}` outside a line continuation",
-            ),
-            Self::CharacterAfterContinuation => (
-                Diagnostic::error(),
-                "the opening line of a line continuation must contain only `{`",
-            ),
-            Self::UnexpectedContinuation => {
-                (Diagnostic::error(), "line continuations cannot be nested")
-            }
-            Self::CharacterAfterContinuationEnd => (
-                Diagnostic::error(),
-                "the closing line of a line continuation must contain only `}`",
-            ),
-            Self::NotCloseLineContinuation => (
-                Diagnostic::error(),
-                "unterminated line continuation: missing closing `}` line",
-            ),
-            Self::UnterminatedRenameRef => (Diagnostic::error(), "missing closing `]]`"),
-            Self::CharacterAfterSkipDirective => (
-                Diagnostic::warning(),
-                "characters after a `[SKIPSTART]` / `[SKIPEND]` directive are ignored",
-            ),
-            Self::UnterminatedSkip => (
-                Diagnostic::warning(),
-                "unterminated `[SKIPSTART]`: missing `[SKIPEND]`; the rest of the file is skipped",
-            ),
-            Self::UnexpectedSkipEnd => (
-                Diagnostic::warning(),
-                "`[SKIPEND]` without a matching `[SKIPSTART]` is ignored",
-            ),
-            Self::CharacterAfterConditionalDirective => (
-                Diagnostic::warning(),
-                "characters after a conditional directive are ignored",
-            ),
-            Self::UnterminatedConditionalDirective => (
-                Diagnostic::warning(),
-                "missing closing `]` of a conditional directive",
-            ),
-        };
-        diagnostic
-            .with_message(message)
-            .with_label(Label::primary((), span))
+    /// How serious the error is, following Emuera (some are only warnings there).
+    pub fn severity(&self) -> Severity {
+        match self {
+            Self::Invalid => Severity::Error,
+            Self::UnterminatedString => Severity::Error,
+            Self::MissingCharacterAfterEscape => Severity::Error,
+            Self::UnterminatedFormString => Severity::Error,
+            Self::UnterminatedFormPercent => Severity::Error,
+            Self::UnterminatedFormBrace => Severity::Error,
+            Self::MissingYenAtQuestion => Severity::Error,
+            Self::UnterminatedYenAt => Severity::Error,
+            Self::MissingYenAtHash => Severity::Warning,
+            Self::UnexpectedContinuationEnd => Severity::Error,
+            Self::UnexpectedContinuation => Severity::Error,
+            Self::CharacterAfterContinuation => Severity::Error,
+            Self::CharacterAfterContinuationEnd => Severity::Error,
+            Self::NotCloseLineContinuation => Severity::Error,
+            Self::UnterminatedRenameRef => Severity::Error,
+            Self::CharacterAfterSkipDirective => Severity::Warning,
+            Self::UnterminatedSkip => Severity::Warning,
+            Self::UnexpectedSkipEnd => Severity::Warning,
+            Self::CharacterAfterConditionalDirective => Severity::Warning,
+            Self::UnterminatedConditionalDirective => Severity::Warning,
+        }
+    }
+}
+
+/// Collects the errors reported by the lexer together with their spans,
+/// in parallel like the lexer keeps tokens and their spans.
+#[derive(Default, Debug)]
+pub struct ErrorSink {
+    errors: Vec<LexerError>,
+    spans: Vec<Span>,
+}
+
+impl ErrorSink {
+    /// Reports `err` at `span`.
+    pub(super) fn push(&mut self, err: LexerError, span: Span) {
+        self.errors.push(err);
+        self.spans.push(span);
+    }
+}
+
+impl IntoIterator for ErrorSink {
+    type Item = (LexerError, Span);
+    type IntoIter = std::iter::Zip<std::vec::IntoIter<LexerError>, std::vec::IntoIter<Span>>;
+
+    /// Each collected error paired with its span, in the order reported.
+    fn into_iter(self) -> Self::IntoIter {
+        self.errors.into_iter().zip(self.spans)
     }
 }

@@ -1,13 +1,9 @@
-use erabasic_analyze::Diagnostic;
 use syntax::lexer::Token;
 use syntax::parser::*;
 
-use std::io::{self, BufWriter, IsTerminal as _, Read as _, Write};
+use std::io::{self, BufWriter, Read as _, Write};
 
 use clap::Parser as _;
-use codespan_reporting::files::SimpleFile;
-use codespan_reporting::term::termcolor::{ColorChoice, StandardStream};
-use codespan_reporting::term::{self, Config};
 
 /// Which tree to print.
 #[derive(Clone, Copy, Debug, clap::ValueEnum)]
@@ -64,22 +60,6 @@ fn write_cst(out: &mut impl Write, cst: &Cst<'_>, hide_skip: bool) -> io::Result
     rec(out, cst, NodeRef::ROOT, 0, hide_skip)
 }
 
-fn report_diagnostics(path: &str, source: &str, diags: &[Diagnostic]) {
-    // `ColorChoice::Auto` only looks at environment variables such as `TERM`/`NO_COLOR`,
-    // so also check that stderr is actually a terminal before emitting color codes.
-    let color = if std::io::stderr().is_terminal() {
-        ColorChoice::Auto
-    } else {
-        ColorChoice::Never
-    };
-    let writer = StandardStream::stderr(color);
-    let config = Config::default();
-    let file = SimpleFile::new(path, source);
-    for diag in diags {
-        term::emit_to_write_style(&mut writer.lock(), &config, &file, diag).unwrap();
-    }
-}
-
 fn main() -> std::io::Result<()> {
     let cli = Cli::parse();
 
@@ -110,7 +90,7 @@ fn main() -> std::io::Result<()> {
         Err(e) if e.kind() == io::ErrorKind::BrokenPipe => {}
         other => other?,
     }
-    report_diagnostics(name, &source.text, &diags);
+    erabasic_analyze::diagnostics::eprint(name, &source.text, &diags);
 
     Ok(())
 }

@@ -15,8 +15,8 @@ use std::ops::Range;
 use logos::Logos;
 
 use crate::lexer::cursor::{Cursor, TokenSink};
+use crate::lexer::error::ErrorSink;
 use crate::lexer::token::{LineExtras, Token};
-use crate::model::diagnostic::Diagnostic;
 
 use assignment_line::{AssignHead, lex_assign_rhs};
 use macro_line::lex_label;
@@ -34,7 +34,7 @@ pub(super) fn lex_line(
     body: Range<usize>,
     extras: LineExtras,
     out: &mut TokenSink,
-    diags: &mut Vec<Diagnostic<()>>,
+    diags: &mut ErrorSink,
 ) {
     let mut lexer = Token::lexer_with_extras(&source[..body.end], extras);
     lexer.bump(body.start);

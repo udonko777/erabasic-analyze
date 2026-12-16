@@ -187,7 +187,7 @@ fn syntax_diagnostics(text: &str) -> Vec<lsp::Diagnostic> {
 
 fn to_lsp(index: &LineIndex<'_>, diag: &Diagnostic) -> lsp::Diagnostic {
     use erabasic_analyze::Severity;
-    use erabasic_analyze::diagnostic::LabelStyle;
+    use erabasic_analyze::diagnostics::LabelStyle;
 
     let span = diag
         .labels

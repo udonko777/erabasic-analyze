@@ -1,12 +1,10 @@
-use super::lexer::{Token, tokenize};
-
-// TODO: change if codespan_reporting is not used
-use crate::model::diagnostic::{Diagnostic, Label};
+use super::lexer::{ErrorSink, LexerError, Token, tokenize};
+use crate::model::Severity;
 
 include!(concat!(env!("OUT_DIR"), "/generated.rs"));
 
 impl<'a> ParserCallbacks<'a> for Parser<'a> {
-    type Diagnostic = Diagnostic<()>;
+    type Diagnostic = SyntaxError;
     type Context = (); // TODO: add context information to the parser if required
 
     fn create_tokens(
@@ -14,12 +12,17 @@ impl<'a> ParserCallbacks<'a> for Parser<'a> {
         source: &'a str,
         diags: &mut Vec<Self::Diagnostic>,
     ) -> (Vec<Token>, Vec<Span>) {
-        tokenize(source, diags)
+        let mut lex_errors = ErrorSink::default();
+        let tokens = tokenize(source, &mut lex_errors);
+        diags.extend(
+            lex_errors
+                .into_iter()
+                .map(|(kind, span)| SyntaxError::Lex { kind, span }),
+        );
+        tokens
     }
     fn create_diagnostic(&self, span: Span, message: String) -> Self::Diagnostic {
-        Self::Diagnostic::error()
-            .with_message(message)
-            .with_label(Label::primary((), span))
+        SyntaxError::Parse { message, span }
     }
 
     /// Whether the next line is empty: an optional comment, possibly after
@@ -39,5 +42,38 @@ impl<'a> ParserCallbacks<'a> for Parser<'a> {
     /// rather than ending the line (a trailing comma, as in `CASE 1,`).
     fn predicate_case_head_1(&self) -> bool {
         !matches!(self.peek(1), Token::Comment | Token::LineTerminator)
+    }
+}
+
+/// An error found while lexing or parsing.
+///
+/// Lexer and parser errors share one type because the generated parser
+/// collects both into the same list.
+#[derive(Debug, Clone, PartialEq)]
+pub enum SyntaxError {
+    Lex {
+        kind: LexerError,
+        span: Span,
+    },
+    /// A grammar error. The generated parser only gives a message, such as
+    /// `invalid syntax, expected …`.
+    Parse {
+        message: String,
+        span: Span,
+    },
+}
+
+impl SyntaxError {
+    pub fn span(&self) -> &Span {
+        match self {
+            Self::Lex { span, .. } | Self::Parse { span, .. } => span,
+        }
+    }
+
+    pub fn severity(&self) -> Severity {
+        match self {
+            Self::Lex { kind, .. } => kind.severity(),
+            Self::Parse { .. } => Severity::Error,
+        }
     }
 }

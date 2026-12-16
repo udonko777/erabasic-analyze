@@ -10,13 +10,12 @@
 use std::io;
 use std::path::Path;
 
-pub use syntax::model::diagnostic::{self, Severity};
+use diagnostics::ToDiagnostic;
+pub use diagnostics::{self, Diagnostic, Severity};
 use syntax::parser::{Cst, Parser};
 
 pub use ast;
 pub use encoding_resolve::{Decoded, SourceEncoding, decode};
-
-pub type Diagnostic = diagnostic::Diagnostic<()>;
 
 /// Reads the file at `path` and decodes it into UTF-8.
 pub fn load(path: impl AsRef<Path>) -> io::Result<Decoded> {
@@ -33,5 +32,8 @@ pub fn parse<'a>(source: &'a Decoded, diags: &mut Vec<Diagnostic>) -> Cst<'a> {
 /// For callers that receive text instead of bytes, such as the language
 /// server, which gets document contents from the editor.
 pub fn parse_text<'a>(text: &'a str, diags: &mut Vec<Diagnostic>) -> Cst<'a> {
-    Parser::new(text, diags).parse(diags)
+    let mut errors = Vec::new();
+    let cst = Parser::new(text, &mut errors).parse(&mut errors);
+    diags.extend(errors.iter().map(ToDiagnostic::to_diagnostic));
+    cst
 }

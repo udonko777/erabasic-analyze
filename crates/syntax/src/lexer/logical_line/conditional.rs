@@ -28,10 +28,10 @@
 //!   here; anything else is lexed as usual.
 
 use crate::lexer::Token;
+use crate::lexer::error::ErrorSink;
 use crate::lexer::error::LexerError;
 use crate::lexer::logical_line::{LineKind, LogicalLine, PhysicalLine, line_head, report_junk};
 use crate::lexer::whitespace::is_inline_ws;
-use crate::model::diagnostic::Diagnostic;
 
 const NAMES: [&str; 6] = ["IF", "IF_DEBUG", "IF_NDEBUG", "ELSEIF", "ELSE", "ENDIF"];
 
@@ -40,7 +40,7 @@ const NAMES: [&str; 6] = ["IF", "IF_DEBUG", "IF_NDEBUG", "ELSEIF", "ELSE", "ENDI
 pub(super) fn directive(
     source: &str,
     line: &PhysicalLine,
-    diags: &mut Vec<Diagnostic<()>>,
+    diags: &mut ErrorSink,
 ) -> Option<LogicalLine> {
     let at = line_head(source, line);
     let rest = &source[at..line.text.end];
@@ -59,8 +59,10 @@ pub(super) fn directive(
             LexerError::CharacterAfterConditionalDirective,
             diags,
         ),
-        None => diags
-            .push(LexerError::UnterminatedConditionalDirective.into_diagnostic(at..line.text.end)),
+        None => diags.push(
+            LexerError::UnterminatedConditionalDirective,
+            at..line.text.end,
+        ),
     }
 
     Some(LogicalLine {
@@ -81,7 +83,7 @@ mod tests {
 
     fn body(source: &str) -> Option<Range<usize>> {
         let line = PhysicalLine::at(source, 0);
-        directive(source, &line, &mut vec![]).map(|l| l.body)
+        directive(source, &line, &mut ErrorSink::default()).map(|l| l.body)
     }
 
     #[test]

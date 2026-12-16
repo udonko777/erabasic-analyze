@@ -12,7 +12,6 @@ path = "src/main.rs"
 syntax = { path = "../syntax" }
 ast = { path = "../ast", features = ["debug"] }
 erabasic-analyze = { path = "../erabasic-analyze" }
-codespan-reporting = { workspace = true }
 clap = { version = "4", features = ["derive"] }
 
 [lints]

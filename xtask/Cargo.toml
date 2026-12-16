@@ -18,7 +18,7 @@ path = "tests/main.rs"
 [dependencies]
 erabasic-analyze = { path = "../crates/erabasic-analyze" }
 syntax = { path = "../crates/syntax" }
-codespan-reporting = { workspace = true }
+diagnostics = { path = "../crates/diagnostics" }
 clap = { version = "4", features = ["derive"] }
 serde_json = "1"
 walkdir = "2.5.0"

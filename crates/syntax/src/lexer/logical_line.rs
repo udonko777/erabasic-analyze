@@ -46,9 +46,9 @@ use std::iter;
 use std::ops::Range;
 
 use crate::lexer::Token;
+use crate::lexer::error::ErrorSink;
 use crate::lexer::error::LexerError;
 use crate::lexer::whitespace::is_inline_ws;
-use crate::model::diagnostic::Diagnostic;
 
 /// One logical line of the source. All ranges are byte offsets into the
 /// source.
@@ -117,7 +117,7 @@ impl BraceLine {
 
 /// Splits `source` into logical lines, reporting malformed `{` / `}` lines
 /// and SKIP regions.
-pub(super) fn split(source: &str, diags: &mut Vec<Diagnostic<()>>) -> Vec<LogicalLine> {
+pub(super) fn split(source: &str, diags: &mut ErrorSink) -> Vec<LogicalLine> {
     let mut lines = vec![];
     let mut pos = 0;
     while pos < source.len() {
@@ -135,7 +135,7 @@ pub(super) fn split(source: &str, diags: &mut Vec<Diagnostic<()>>) -> Vec<Logica
 }
 
 /// The logical line starting at the `line`.
-fn logical_line(source: &str, line: PhysicalLine, diags: &mut Vec<Diagnostic<()>>) -> LogicalLine {
+fn logical_line(source: &str, line: PhysicalLine, diags: &mut ErrorSink) -> LogicalLine {
     let Some(brace) = line.leading_brace(source, is_inline_ws) else {
         return LogicalLine::plain(&line);
     };
@@ -151,7 +151,7 @@ fn logical_line(source: &str, line: PhysicalLine, diags: &mut Vec<Diagnostic<()>
         Brace::Open => LexerError::NotCloseLineContinuation,
         Brace::Close => LexerError::UnexpectedContinuationEnd,
     };
-    diags.push(err.into_diagnostic(brace.span.clone()));
+    diags.push(err, brace.span.clone());
     stray_brace(&line, brace)
 }
 
@@ -172,7 +172,7 @@ fn block(
     open: &PhysicalLine,
     open_brace: LeadingBrace,
     end: BlockEnd,
-    diags: &mut Vec<Diagnostic<()>>,
+    diags: &mut ErrorSink,
 ) -> LogicalLine {
     let BlockEnd {
         nested,
@@ -188,11 +188,9 @@ fn block(
         LexerError::CharacterAfterContinuation,
         diags,
     );
-    diags.extend(
-        nested
-            .into_iter()
-            .map(|at| LexerError::UnexpectedContinuation.into_diagnostic(at)),
-    );
+    for at in nested {
+        diags.push(LexerError::UnexpectedContinuation, at);
+    }
     let close_trailing = close.after(&close_brace);
     report_junk(
         source,
@@ -264,15 +262,10 @@ fn line_head(source: &str, line: &PhysicalLine) -> usize {
 }
 
 /// Reports `err` if `range` contains anything but whitespace.
-fn report_junk(
-    source: &str,
-    range: Range<usize>,
-    err: LexerError,
-    diags: &mut Vec<Diagnostic<()>>,
-) {
+fn report_junk(source: &str, range: Range<usize>, err: LexerError, diags: &mut ErrorSink) {
     let junk = trim(source, range);
     if !junk.is_empty() {
-        diags.push(err.into_diagnostic(junk));
+        diags.push(err, junk);
     }
 }
 

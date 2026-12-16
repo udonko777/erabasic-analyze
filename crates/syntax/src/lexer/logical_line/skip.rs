@@ -29,9 +29,9 @@ use std::iter;
 use std::ops::Range;
 
 use crate::lexer::Token;
+use crate::lexer::error::ErrorSink;
 use crate::lexer::error::LexerError;
 use crate::lexer::logical_line::{LineKind, LogicalLine, PhysicalLine, line_head, report_junk};
-use crate::model::diagnostic::Diagnostic;
 
 /// The logical line of the SKIP region starting at `line`, or `None` if
 /// `line` is not a `[SKIPSTART]` / `[SKIPEND]` line.
@@ -42,18 +42,18 @@ use crate::model::diagnostic::Diagnostic;
 pub(super) fn region(
     source: &str,
     line: &PhysicalLine,
-    diags: &mut Vec<Diagnostic<()>>,
+    diags: &mut ErrorSink,
 ) -> Option<LogicalLine> {
     let start = directive_at(source, line)?;
     report_trailing(source, line, &start, diags);
 
     let last = match start.directive {
         Directive::SkipEnd => {
-            diags.push(LexerError::UnexpectedSkipEnd.into_diagnostic(start.span.clone()));
+            diags.push(LexerError::UnexpectedSkipEnd, start.span.clone());
             line.clone()
         }
         Directive::SkipStart => find_end(source, line, diags).unwrap_or_else(|last| {
-            diags.push(LexerError::UnterminatedSkip.into_diagnostic(start.span.clone()));
+            diags.push(LexerError::UnterminatedSkip, start.span.clone());
             last
         }),
     };
@@ -74,7 +74,7 @@ pub(super) fn region(
 fn find_end(
     source: &str,
     start: &PhysicalLine,
-    diags: &mut Vec<Diagnostic<()>>,
+    diags: &mut ErrorSink,
 ) -> Result<PhysicalLine, PhysicalLine> {
     let mut last = start.clone();
     // the empty "line" after a trailing line break is not a line
@@ -135,7 +135,7 @@ fn report_trailing(
     source: &str,
     line: &PhysicalLine,
     directive: &DirectiveAt,
-    diags: &mut Vec<Diagnostic<()>>,
+    diags: &mut ErrorSink,
 ) {
     report_junk(
         source,

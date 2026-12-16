@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use codespan_reporting::diagnostic::Diagnostic;
-use codespan_reporting::files::SimpleFile;
+use diagnostics::Diagnostic;
+use diagnostics::files::SimpleFile;
 use xtask::corpus::analyze::{Kind, Record, Stage, is_script};
 
 use crate::corpus::error;

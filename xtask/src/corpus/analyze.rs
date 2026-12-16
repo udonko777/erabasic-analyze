@@ -3,10 +3,10 @@
 use std::fmt;
 use std::path::Path;
 
-use codespan_reporting::diagnostic::Diagnostic;
-use codespan_reporting::files::{Files as _, SimpleFile};
-use syntax::lexer::tokenize;
-use syntax::parser::Parser;
+use diagnostics::files::{Files as _, SimpleFile};
+use diagnostics::{Diagnostic, ToDiagnostic as _};
+use syntax::lexer::{ErrorSink, tokenize};
+use syntax::parser::{Parser, SyntaxError};
 
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, clap::ValueEnum, serde::Serialize,
@@ -58,7 +58,7 @@ pub struct Record {
 
 impl Record {
     /// Describes `diag` by its first label (or an empty span at the start of `file`).
-    pub fn new(file: &SimpleFile<&str, &str>, stage: Stage, diag: &Diagnostic<()>) -> Self {
+    pub fn new(file: &SimpleFile<&str, &str>, stage: Stage, diag: &Diagnostic) -> Self {
         let span = diag.labels.first().map_or(0..0, |l| l.range.clone());
         let loc = file.location((), span.start).ok();
         Self {
@@ -86,14 +86,29 @@ pub fn is_script(path: &Path) -> bool {
 }
 
 /// Runs the pipeline up to `stage` and tags each diagnostic with the stage it came from.
-pub fn diagnose(stage: Stage, source: &str) -> Vec<(Stage, Diagnostic<()>)> {
-    let mut lex = Vec::new();
-    let mut parse = Vec::new();
+pub fn diagnose(stage: Stage, source: &str) -> Vec<(Stage, Diagnostic)> {
     match stage {
-        Stage::Lex => drop(tokenize(source, &mut lex)),
-        Stage::Parse => drop(Parser::new(source, &mut lex).parse(&mut parse)),
+        Stage::Lex => {
+            let mut errors = ErrorSink::default();
+            tokenize(source, &mut errors);
+            errors
+                .into_iter()
+                .map(|(kind, span)| (Stage::Lex, SyntaxError::Lex { kind, span }.to_diagnostic()))
+                .collect()
+        }
+        Stage::Parse => {
+            let mut errors = Vec::new();
+            Parser::new(source, &mut errors).parse(&mut errors);
+            errors
+                .iter()
+                .map(|e| {
+                    let stage = match e {
+                        SyntaxError::Lex { .. } => Stage::Lex,
+                        SyntaxError::Parse { .. } => Stage::Parse,
+                    };
+                    (stage, e.to_diagnostic())
+                })
+                .collect()
+        }
     }
-    let lex = lex.into_iter().map(|d| (Stage::Lex, d));
-    let parse = parse.into_iter().map(|d| (Stage::Parse, d));
-    lex.chain(parse).collect()
 }

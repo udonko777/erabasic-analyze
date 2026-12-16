@@ -105,7 +105,6 @@ checksum = "7d902e3d592a523def97af8f317b08ce16b7ab854c1985a0c671e6f15cebc236"
 name = "ast"
 version = "0.1.0"
 dependencies = [
- "codespan-reporting",
  "ptree",
  "syntax",
 ]
@@ -362,6 +361,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "diagnostics"
+version = "0.1.0"
+dependencies = [
+ "codespan-reporting",
+ "syntax",
+]
+
+[[package]]
 name = "digest"
 version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -407,7 +414,6 @@ version = "0.1.0"
 dependencies = [
  "ast",
  "clap",
- "codespan-reporting",
  "erabasic-analyze",
  "syntax",
 ]
@@ -456,6 +462,7 @@ name = "erabasic-analyze"
 version = "0.1.0"
 dependencies = [
  "ast",
+ "diagnostics",
  "encoding-resolve",
  "syntax",
 ]
@@ -493,7 +500,7 @@ name = "fixture-tests"
 version = "0.1.0"
 dependencies = [
  "ast",
- "codespan-reporting",
+ "diagnostics",
  "insta",
  "syntax",
 ]
@@ -1357,7 +1364,6 @@ checksum = "38e2e59f9899319b8392d162b49e5c1aa92bea310f46378de43eba6e47f5aebb"
 name = "syntax"
 version = "0.1.0"
 dependencies = [
- "codespan-reporting",
  "lelwel",
  "logos",
 ]
@@ -1815,7 +1821,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
- "codespan-reporting",
+ "diagnostics",
  "erabasic-analyze",
  "itertools",
  "prettyplease",

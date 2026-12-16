@@ -1,23 +1,16 @@
+use diagnostics::ToDiagnostic as _;
 use syntax::parser::Parser;
 
 fn render(source: &str) -> String {
-    let mut diags = vec![];
-    let cst = Parser::new(source, &mut diags).parse(&mut diags);
+    let mut errors = vec![];
+    let cst = Parser::new(source, &mut errors).parse(&mut errors);
+    let diags: Vec<_> = errors.iter().map(|e| e.to_diagnostic()).collect();
 
     let mut out = format!("{cst}");
 
     if !diags.is_empty() {
-        use codespan_reporting::files::SimpleFile;
-        use codespan_reporting::term::termcolor::Buffer;
-        use codespan_reporting::term::{self, Config};
-
-        let file = SimpleFile::new("fixture.erb", source);
-        let mut buf = Buffer::no_color();
-        for diag in &diags {
-            term::emit_to_write_style(&mut buf, &Config::default(), &file, diag).unwrap();
-        }
         out.push_str("\n--- diagnostics ---\n");
-        out.push_str(&String::from_utf8_lossy(buf.as_slice()));
+        out.push_str(&diagnostics::render("fixture.erb", source, &diags));
     }
     out
 }

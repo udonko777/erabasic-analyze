@@ -8,7 +8,7 @@ publish = false
 [dev-dependencies]
 syntax = { path = "../syntax" }
 ast = { path = "../ast", features = ["debug"] }
-codespan-reporting = { workspace = true }
+diagnostics = { path = "../diagnostics" }
 insta = { workspace = true }
 
 [lints]

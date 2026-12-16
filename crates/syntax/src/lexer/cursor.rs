@@ -5,10 +5,10 @@ use std::ops::Range;
 
 use logos::Lexer;
 
+use crate::lexer::error::ErrorSink;
 use crate::lexer::error::LexerError;
 use crate::lexer::token::Token;
 use crate::lexer::whitespace;
-use crate::model::diagnostic::Diagnostic;
 
 mod sink;
 
@@ -24,14 +24,14 @@ pub(super) use sink::TokenSink;
 pub(super) struct Cursor<'a, 's> {
     lex: &'a mut Lexer<'s, Token>,
     out: &'a mut TokenSink,
-    diags: &'a mut Vec<Diagnostic<()>>,
+    diags: &'a mut ErrorSink,
 }
 
 impl<'a, 's> Cursor<'a, 's> {
     pub(super) fn new(
         lex: &'a mut Lexer<'s, Token>,
         out: &'a mut TokenSink,
-        diags: &'a mut Vec<Diagnostic<()>>,
+        diags: &'a mut ErrorSink,
     ) -> Self {
         Self { lex, out, diags }
     }
@@ -141,6 +141,6 @@ impl<'a, 's> Cursor<'a, 's> {
     }
 
     pub(super) fn error(&mut self, err: LexerError, span: Range<usize>) {
-        self.diags.push(err.into_diagnostic(span));
+        self.diags.push(err, span);
     }
 }
