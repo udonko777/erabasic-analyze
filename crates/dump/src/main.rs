@@ -89,13 +89,12 @@ fn main() -> std::io::Result<()> {
             source.encoding
         );
     }
-    let mut diags = vec![];
-    let locale = cli.lang.unwrap_or_else(Locale::from_env);
-    let cst = erabasic_analyze::parse(&source, locale, &mut diags);
+    let parse = erabasic_analyze::parse(&source);
+    let cst = parse.cst();
     let mut out = BufWriter::new(io::stdout().lock());
     let written = match cli.tree {
-        TreeKind::Cst => write_cst(&mut out, &cst, cli.hide_skip),
-        TreeKind::Ast => write!(out, "{}", ast::debug::render(&cst)),
+        TreeKind::Cst => write_cst(&mut out, cst, cli.hide_skip),
+        TreeKind::Ast => write!(out, "{}", ast::debug::render(cst)),
     }
     .and_then(|()| out.flush());
     match written {
@@ -104,6 +103,8 @@ fn main() -> std::io::Result<()> {
         Err(e) if e.kind() == io::ErrorKind::BrokenPipe => {}
         other => other?,
     }
+    let locale = cli.lang.unwrap_or_else(Locale::from_env);
+    let diags = parse.diagnostics(locale);
     erabasic_analyze::diagnostics::eprint(name, &source.text, &diags);
 
     Ok(())

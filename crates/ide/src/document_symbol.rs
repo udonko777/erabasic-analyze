@@ -12,17 +12,13 @@ use erabasic_analyze::ast::{
 };
 use tower_lsp_server::ls_types::{DocumentSymbol, SymbolKind};
 
-use erabasic_analyze::Locale;
-
 use crate::line_index::LineIndex;
 
 /// Parses `text` and returns its outline.
 pub(crate) fn document_symbols(text: &str) -> Vec<DocumentSymbol> {
-    // The diagnostics are discarded, so their language does not matter.
-    let mut diags = Vec::new();
-    let cst = erabasic_analyze::parse_text(text, Locale::En, &mut diags);
+    let parse = erabasic_analyze::parse_text(text);
     let index = LineIndex::new(text);
-    File::root(&cst)
+    File::root(parse.cst())
         .definitions()
         .filter_map(|def| definition(&index, &def))
         .collect()
