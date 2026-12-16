@@ -7,8 +7,8 @@ use std::io;
 use std::panic::{self, AssertUnwindSafe};
 use std::time::{Duration, Instant};
 
+use codespan_reporting::files::SimpleFile;
 use diagnostics::Diagnostic;
-use diagnostics::files::SimpleFile;
 use erabasic_analyze::SourceEncoding;
 use itertools::Itertools as _;
 

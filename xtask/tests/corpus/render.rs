@@ -43,12 +43,12 @@ fn diagnostics_section() {
         "
 diagnostics: lex 3 / parse 1
 
-[lex] bad
+[lex] EB9999: bad
     3 occurrences in 2 files
            2  \"x\"
     ... 1 more distinct snippets
 
-[parse] worse
+[parse] EB9999: worse
     1 occurrences in 1 files
            1  \"y\"
 "
@@ -91,7 +91,7 @@ fn jsonl_one_record_per_line() {
     let out = String::from_utf8(out).unwrap();
     assert_eq!(out.lines().count(), 4);
     assert!(out.ends_with('\n'));
-    assert!(out.starts_with(r#"{"file":"a.erb","stage":"lex","code":null,"message":"bad","#));
+    assert!(out.starts_with(r#"{"file":"a.erb","stage":"lex","code":"EB9999","message":"bad","#));
 }
 
 #[test]
@@ -103,7 +103,10 @@ fn samples_under_kind_headers() {
     let headers: Vec<_> = out.lines().filter(|l| l.starts_with("====")).collect();
     assert_eq!(
         headers,
-        ["==== [lex] bad (3) ====", "==== [parse] worse (1) ===="]
+        [
+            "==== [lex] EB9999: bad (3) ====",
+            "==== [parse] EB9999: worse (1) ===="
+        ]
     );
 }
 

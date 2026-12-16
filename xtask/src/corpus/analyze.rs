@@ -3,7 +3,7 @@
 use std::fmt;
 use std::path::Path;
 
-use diagnostics::files::{Files as _, SimpleFile};
+use codespan_reporting::files::{Files as _, SimpleFile};
 use diagnostics::{Diagnostic, Locale, ToDiagnostic as _};
 use syntax::lexer::{ErrorSink, tokenize};
 use syntax::parser::{Parser, SyntaxError};
@@ -29,21 +29,17 @@ impl fmt::Display for Stage {
 
 /// Diagnostics are grouped by stage, code and message (a parse error's
 /// message varies with what was expected, under one code).
-/// Displayed as `[stage] code: message`, or `[stage] message` without a code.
+/// Displayed as `[stage] code: message`.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize)]
 pub struct Kind {
     pub stage: Stage,
-    pub code: Option<String>,
+    pub code: String,
     pub message: String,
 }
 
 impl fmt::Display for Kind {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "[{}] ", self.stage)?;
-        if let Some(code) = &self.code {
-            write!(f, "{code}: ")?;
-        }
-        f.write_str(&self.message)
+        write!(f, "[{}] {}: {}", self.stage, self.code, self.message)
     }
 }
 
@@ -53,26 +49,26 @@ pub struct Record {
     pub file: String,
     #[serde(flatten)]
     pub kind: Kind,
-    /// 1-based line of the primary label's start.
+    /// 1-based line of the diagnostic's start.
     pub line: usize,
-    /// 1-based column of the primary label's start.
+    /// 1-based column of the diagnostic's start.
     pub col: usize,
     pub start: usize,
     pub end: usize,
-    /// Source text covered by the primary label.
+    /// Source text covered by the diagnostic.
     pub text: String,
 }
 
 impl Record {
-    /// Describes `diag` by its first label (or an empty span at the start of `file`).
+    /// Describes `diag` by its span in `file`.
     pub fn new(file: &SimpleFile<&str, &str>, stage: Stage, diag: &Diagnostic) -> Self {
-        let span = diag.labels.first().map_or(0..0, |l| l.range.clone());
+        let span = diag.span.clone();
         let loc = file.location((), span.start).ok();
         Self {
             file: file.name().to_string(),
             kind: Kind {
                 stage,
-                code: diag.code.clone(),
+                code: diag.code.to_owned(),
                 message: diag.message.clone(),
             },
             line: loc.as_ref().map_or(0, |l| l.line_number),

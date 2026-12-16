@@ -237,31 +237,17 @@ fn syntax_diagnostics(text: &str, locale: Locale) -> Vec<lsp::Diagnostic> {
 
 fn to_lsp(index: &LineIndex<'_>, diag: &Diagnostic) -> lsp::Diagnostic {
     use erabasic_analyze::Severity;
-    use erabasic_analyze::diagnostics::LabelStyle;
 
-    let span = diag
-        .labels
-        .iter()
-        .find(|l| l.style == LabelStyle::Primary)
-        .or(diag.labels.first())
-        .map_or(0..0, |l| l.range.clone());
     let severity = match diag.severity {
-        Severity::Bug | Severity::Error => lsp::DiagnosticSeverity::ERROR,
+        Severity::Error => lsp::DiagnosticSeverity::ERROR,
         Severity::Warning => lsp::DiagnosticSeverity::WARNING,
-        Severity::Note => lsp::DiagnosticSeverity::INFORMATION,
-        Severity::Help => lsp::DiagnosticSeverity::HINT,
     };
-    let mut message = diag.message.clone();
-    for note in &diag.notes {
-        message.push('\n');
-        message.push_str(note);
-    }
     lsp::Diagnostic {
-        range: index.range(span),
+        range: index.range(diag.span.clone()),
         severity: Some(severity),
-        code: diag.code.clone().map(lsp::NumberOrString::String),
+        code: Some(lsp::NumberOrString::String(diag.code.to_owned())),
         source: Some("erabasic".to_owned()),
-        message,
+        message: diag.message.clone(),
         ..lsp::Diagnostic::default()
     }
 }

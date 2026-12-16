@@ -1,10 +1,16 @@
 use std::ops::Range;
 
-use diagnostics::{Diagnostic, Label};
+use diagnostics::{Diagnostic, Severity};
 
-/// An error diagnostic with a single primary label.
+/// The code of every test diagnostic.
+pub(super) const CODE: &str = "EB9999";
+
+/// An error diagnostic at `range`.
 pub(super) fn error(message: &str, range: Range<usize>) -> Diagnostic {
-    Diagnostic::error()
-        .with_message(message)
-        .with_label(Label::primary((), range))
+    Diagnostic {
+        severity: Severity::Error,
+        code: CODE,
+        message: message.to_owned(),
+        span: range,
+    }
 }

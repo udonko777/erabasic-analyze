@@ -106,10 +106,10 @@ fn kinds_most_frequent_first() {
     assert_eq!(
         summary,
         [
-            ("[lex] common".to_string(), 2, 2),
+            ("[lex] EB9999: common".to_string(), 2, 2),
             // Ties are ordered by kind: stage first, then message.
-            ("[lex] also rare".to_string(), 1, 1),
-            ("[parse] rare".to_string(), 1, 1),
+            ("[lex] EB9999: also rare".to_string(), 1, 1),
+            ("[parse] EB9999: rare".to_string(), 1, 1),
         ]
     );
 }

@@ -4,7 +4,11 @@
 //! The lower crates report plain error values (such as
 //! [`syntax::parser::SyntaxError`]) without messages or presentation. This
 //! crate owns how they read: their messages, in each [`Locale`], their
-//! codes, labels and rendering.
+//! codes and rendering.
+//!
+//! [`Diagnostic`] is a plain value of this crate, so that front-ends do not
+//! depend on the rendering library, which stays an implementation detail of
+//! [`render`] and [`eprint`].
 
 mod locale;
 mod messages;
@@ -12,17 +16,46 @@ mod messages;
 pub use locale::Locale;
 
 use std::io::IsTerminal as _;
+use std::ops::Range;
 
+use codespan_reporting::diagnostic::Label;
 use codespan_reporting::files::SimpleFile;
 use codespan_reporting::term::termcolor::{ColorChoice, StandardStream};
 use codespan_reporting::term::{self, Config};
 use syntax::lexer::LexerError;
 use syntax::parser::SyntaxError;
 
-pub use codespan_reporting::diagnostic::{Label, LabelStyle, Severity};
-pub use codespan_reporting::files;
+/// How serious a [`Diagnostic`] is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Severity {
+    Error,
+    Warning,
+}
 
-pub type Diagnostic = codespan_reporting::diagnostic::Diagnostic<()>;
+/// A problem in the source, ready to be shown to the user.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Diagnostic {
+    pub severity: Severity,
+    /// The stable code, such as `EB1001` (see "Diagnostic codes" below).
+    pub code: &'static str,
+    /// The message, in the locale it was made for.
+    pub message: String,
+    /// The byte range of the source the diagnostic points at.
+    pub span: Range<usize>,
+}
+
+impl Diagnostic {
+    fn to_codespan(&self) -> codespan_reporting::diagnostic::Diagnostic<()> {
+        let severity = match self.severity {
+            Severity::Error => codespan_reporting::diagnostic::Severity::Error,
+            Severity::Warning => codespan_reporting::diagnostic::Severity::Warning,
+        };
+        codespan_reporting::diagnostic::Diagnostic::new(severity)
+            .with_code(self.code)
+            .with_message(&self.message)
+            .with_label(Label::primary((), self.span.clone()))
+    }
+}
 
 /// An error that can be shown to the user as a [`Diagnostic`].
 pub trait ToDiagnostic {
@@ -32,15 +65,16 @@ pub trait ToDiagnostic {
 
 impl ToDiagnostic for SyntaxError {
     fn to_diagnostic(&self, locale: Locale) -> Diagnostic {
-        let diagnostic = match self {
-            Self::Lex { kind, .. } => Diagnostic::new(severity(kind.severity()))
-                .with_code(lexer_code(kind))
-                .with_message(messages::lexer(locale, kind)),
-            Self::Parse { message, .. } => Diagnostic::error()
-                .with_code(PARSE_CODE)
-                .with_message(messages::parse(locale, message)),
+        let (code, message) = match self {
+            Self::Lex { kind, .. } => (lexer_code(kind), messages::lexer(locale, kind).to_owned()),
+            Self::Parse { message, .. } => (PARSE_CODE, messages::parse(locale, message)),
         };
-        diagnostic.with_label(Label::primary((), self.span().clone()))
+        Diagnostic {
+            severity: severity(self.severity()),
+            code,
+            message,
+            span: self.span().clone(),
+        }
     }
 }
 
@@ -95,7 +129,7 @@ pub fn render(name: &str, source: &str, diags: &[Diagnostic]) -> String {
     let config = Config::default();
     let mut out = String::new();
     for diag in diags {
-        if let Err(e) = term::emit_to_string(&mut out, &config, &file, diag) {
+        if let Err(e) = term::emit_to_string(&mut out, &config, &file, &diag.to_codespan()) {
             out.push_str(&format!("<failed to render diagnostic: {e}>\n"));
         }
     }
@@ -117,6 +151,6 @@ pub fn eprint(name: &str, source: &str, diags: &[Diagnostic]) {
     let file = SimpleFile::new(name, source);
     for diag in diags {
         // Like `eprintln!`, there is nothing better to do if stderr fails.
-        let _ = term::emit_to_write_style(&mut writer.lock(), &config, &file, diag);
+        let _ = term::emit_to_write_style(&mut writer.lock(), &config, &file, &diag.to_codespan());
     }
 }
