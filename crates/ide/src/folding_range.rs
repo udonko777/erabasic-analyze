@@ -7,6 +7,7 @@
 //! that it evaluates along with them, are therefore recomputed here with the
 //! same algorithm, so that providing function folds takes nothing away.
 
+use erabasic_analyze::Locale;
 use erabasic_analyze::ast::{
     AstNode, ControlStructure, Definition, File, InnerDefinitionKind, StructureBody,
 };
@@ -23,8 +24,9 @@ pub(crate) fn folding_ranges(text: &str) -> Vec<FoldingRange> {
     let index = LineIndex::new(text);
     let lines: Vec<&str> = index.lines().collect();
 
+    // The diagnostics are discarded, so their language does not matter.
     let mut diags = Vec::new();
-    let cst = erabasic_analyze::parse_text(text, &mut diags);
+    let cst = erabasic_analyze::parse_text(text, Locale::En, &mut diags);
     let file = File::root(&cst);
 
     // The ranges from the AST come first so that they win over an
@@ -404,7 +406,7 @@ mod tests {
         // `REND`, i.e. on the `REND` line.
         let src = "@F\nREPEAT 3\n    REND\nIF 1\nELSE\nENDIF\n";
         let mut diags = Vec::new();
-        let cst = erabasic_analyze::parse_text(src, &mut diags);
+        let cst = erabasic_analyze::parse_text(src, Locale::En, &mut diags);
         assert_eq!(structure_ranges(File::root(&cst), &LineIndex::new(src)), []);
     }
 

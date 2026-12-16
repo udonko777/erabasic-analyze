@@ -17,10 +17,25 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   };
   const clientOptions: LanguageClientOptions = {
     documentSelector: [{ language: 'erabasic' }],
+    // Read again on every (re)start, so a restart picks up a changed setting.
+    initializationOptions: () => ({ locale: diagnosticsLanguage() }),
   };
 
   client = new LanguageClient('erabasic', 'erabasic Language Server', serverOptions, clientOptions);
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration(async (e) => {
+      // The server fixes the language of its messages at startup.
+      if (e.affectsConfiguration('erabasic.diagnostics.language')) {
+        await client?.restart();
+      }
+    }),
+  );
   await client.start();
+}
+
+/** `erabasic.diagnostics.language`: `auto` lets the server follow the UI language (`InitializeParams.locale`). */
+function diagnosticsLanguage(): string {
+  return vscode.workspace.getConfiguration('erabasic').get<string>('diagnostics.language') ?? 'auto';
 }
 
 export function deactivate(): Thenable<void> | undefined {

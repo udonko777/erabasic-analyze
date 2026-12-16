@@ -26,6 +26,8 @@
 - 型付き AST（`crates/ast`）は形だけ存在しています
 - ユーザーが開いたファイルの全文を、変更のたびに全て受け取って再パース
 - 意味解釈はせず、構文エラーを診断として表示
+  - 診断には言語に依存しないコード（`EB1001` など）が付き、メッセージは英語・日本語・簡体字中国語で表示できます
+  - 簡体字中国語の訳は品質を確認できる人がいないため、不自然な表現や誤りがあるかもしれません
 
 ### MVP 以降
 
@@ -71,6 +73,11 @@ pnpm check
 サーバー本体と VSCode 拡張のビルドを済ませたうえで、`example/` を開いた Extension Development Host が立ち上がります
 
 LSP の通信内容は、設定 `erabasic.trace.server` を `verbose` にすると出力パネルの「erabasic Language Server」に出ます
+
+診断メッセージの言語を確かめるときは「Run VSCode Extension (diagnostics language)」を起動します \
+起動時に Extension Development Host の表示言語（`--locale`）と設定 `erabasic.diagnostics.language` の値を選べ、`example/diagnostics.erb` を開くと各種の診断が出ます \
+サーバーがどの値から言語を決めたかは、出力パネルの「erabasic Language Server」の先頭に出ます \
+表示言語は、その言語パックが入っていないと英語（`en`）としてサーバーに渡ります
 
 ### ビルド
 

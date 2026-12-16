@@ -3,7 +3,13 @@
 //!
 //! The lower crates report plain error values (such as
 //! [`syntax::parser::SyntaxError`]) without messages or presentation. This
-//! crate owns how they read: their messages, labels and rendering.
+//! crate owns how they read: their messages, in each [`Locale`], their
+//! codes, labels and rendering.
+
+mod locale;
+mod messages;
+
+pub use locale::Locale;
 
 use std::io::IsTerminal as _;
 
@@ -20,18 +26,19 @@ pub type Diagnostic = codespan_reporting::diagnostic::Diagnostic<()>;
 
 /// An error that can be shown to the user as a [`Diagnostic`].
 pub trait ToDiagnostic {
-    fn to_diagnostic(&self) -> Diagnostic;
+    /// The diagnostic, with its message in `locale`.
+    fn to_diagnostic(&self, locale: Locale) -> Diagnostic;
 }
 
 impl ToDiagnostic for SyntaxError {
-    fn to_diagnostic(&self) -> Diagnostic {
+    fn to_diagnostic(&self, locale: Locale) -> Diagnostic {
         let diagnostic = match self {
             Self::Lex { kind, .. } => Diagnostic::new(severity(kind.severity()))
                 .with_code(lexer_code(kind))
-                .with_message(lexer_message(kind)),
+                .with_message(messages::lexer(locale, kind)),
             Self::Parse { message, .. } => Diagnostic::error()
                 .with_code(PARSE_CODE)
-                .with_message(message),
+                .with_message(messages::parse(locale, message)),
         };
         diagnostic.with_label(Label::primary((), self.span().clone()))
     }
@@ -79,47 +86,6 @@ fn lexer_code(err: &LexerError) -> &'static str {
         LexerError::UnexpectedSkipEnd => "EB1018",
         LexerError::CharacterAfterConditionalDirective => "EB1019",
         LexerError::UnterminatedConditionalDirective => "EB1020",
-    }
-}
-
-fn lexer_message(err: &LexerError) -> &'static str {
-    match err {
-        LexerError::Invalid => "invalid token",
-        LexerError::UnterminatedString => "unterminated string",
-        LexerError::MissingCharacterAfterEscape => "missing character after escape character",
-        LexerError::UnterminatedFormString => "unterminated formatted string: missing closing `\"`",
-        LexerError::UnterminatedFormPercent => "missing closing `%`",
-        LexerError::UnterminatedFormBrace => "missing closing `}`",
-        LexerError::MissingYenAtQuestion => "missing `?` after `\\@` condition",
-        LexerError::UnterminatedYenAt => "missing closing `\\@`",
-        LexerError::MissingYenAtHash => {
-            "missing `#` in `\\@`; the false branch is treated as an empty string"
-        }
-        LexerError::UnexpectedContinuationEnd => "unexpected `}` outside a line continuation",
-        LexerError::CharacterAfterContinuation => {
-            "the opening line of a line continuation must contain only `{`"
-        }
-        LexerError::UnexpectedContinuation => "line continuations cannot be nested",
-        LexerError::CharacterAfterContinuationEnd => {
-            "the closing line of a line continuation must contain only `}`"
-        }
-        LexerError::NotCloseLineContinuation => {
-            "unterminated line continuation: missing closing `}` line"
-        }
-        LexerError::UnterminatedRenameRef => "missing closing `]]`",
-        LexerError::CharacterAfterSkipDirective => {
-            "characters after a `[SKIPSTART]` / `[SKIPEND]` directive are ignored"
-        }
-        LexerError::UnterminatedSkip => {
-            "unterminated `[SKIPSTART]`: missing `[SKIPEND]`; the rest of the file is skipped"
-        }
-        LexerError::UnexpectedSkipEnd => "`[SKIPEND]` without a matching `[SKIPSTART]` is ignored",
-        LexerError::CharacterAfterConditionalDirective => {
-            "characters after a conditional directive are ignored"
-        }
-        LexerError::UnterminatedConditionalDirective => {
-            "missing closing `]` of a conditional directive"
-        }
     }
 }
 

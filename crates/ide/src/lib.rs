@@ -5,6 +5,12 @@
 //! publishes the resulting syntax errors, and keeps the latest text of each
 //! open document so that requests such as `documentSymbol`, which carry only
 //! the URI, can parse it again. No parse results are cached.
+//!
+//! Diagnostic messages are in the language the client asks for in
+//! `initializationOptions.locale` (`en`, `ja`, `zh-cn`; `auto` or none to
+//! follow its UI), else in the language of its UI (`InitializeParams.locale`),
+//! else in English. It is fixed for the session: the client restarts the
+//! server to change it.
 
 mod document_symbol;
 mod folding_range;
@@ -12,9 +18,9 @@ mod line_index;
 
 use std::collections::HashMap;
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 
-use erabasic_analyze::Diagnostic;
+use erabasic_analyze::{Diagnostic, Locale};
 use tower_lsp_server::jsonrpc::Result;
 use tower_lsp_server::ls_types::{
     self as lsp, DidChangeTextDocumentParams, DidCloseTextDocumentParams,
@@ -32,6 +38,7 @@ pub async fn run_stdio() {
     let (service, socket) = LspService::new(|client| Backend {
         client,
         documents: Mutex::default(),
+        locale: OnceLock::new(),
     });
     Server::new(tokio::io::stdin(), tokio::io::stdout(), socket)
         .serve(service)
@@ -42,6 +49,8 @@ struct Backend {
     client: Client,
     /// The latest full text of each open document.
     documents: Mutex<HashMap<Uri, String>>,
+    /// The language of diagnostic messages, set by `initialize`.
+    locale: OnceLock<Locale>,
 }
 
 impl Backend {
@@ -60,8 +69,13 @@ impl Backend {
             .cloned()
     }
 
+    fn locale(&self) -> Locale {
+        self.locale.get().copied().unwrap_or_default()
+    }
+
     async fn check(&self, uri: Uri, version: i32, text: &str) {
-        let diags = match catch_unwind(AssertUnwindSafe(|| syntax_diagnostics(text))) {
+        let locale = self.locale();
+        let diags = match catch_unwind(AssertUnwindSafe(|| syntax_diagnostics(text, locale))) {
             Ok(diags) => diags,
             Err(_) => {
                 // Keep the server alive: a parser bug should not take down the
@@ -82,7 +96,24 @@ impl Backend {
 }
 
 impl LanguageServer for Backend {
-    async fn initialize(&self, _: InitializeParams) -> Result<InitializeResult> {
+    async fn initialize(&self, params: InitializeParams) -> Result<InitializeResult> {
+        // `initialize` comes once; a second one is an error of the client
+        // and keeps the first locale.
+        let locale = requested_locale(&params);
+        let _ = self.locale.set(locale);
+        // Says how the language was chosen, to debug the setting and the UI
+        // language (window/logMessage may be sent before `initialize` returns).
+        self.client
+            .log_message(
+                MessageType::INFO,
+                format!(
+                    "diagnostics language: {} (initializationOptions.locale: {}, client locale: {})",
+                    locale.tag(),
+                    option_locale(&params).unwrap_or("none"),
+                    params.locale.as_deref().unwrap_or("none"),
+                ),
+            )
+            .await;
         Ok(InitializeResult {
             server_info: Some(ServerInfo {
                 name: "erabasic-ls".to_owned(),
@@ -177,10 +208,30 @@ impl LanguageServer for Backend {
     }
 }
 
-/// Parses `text` and converts its syntax errors into LSP diagnostics.
-fn syntax_diagnostics(text: &str) -> Vec<lsp::Diagnostic> {
+/// The language of diagnostic messages the client asks for: see the crate
+/// documentation.
+fn requested_locale(params: &InitializeParams) -> Locale {
+    option_locale(params)
+        .filter(|&tag| tag != "auto")
+        .or(params.locale.as_deref())
+        .and_then(Locale::from_tag)
+        .unwrap_or_default()
+}
+
+/// `initializationOptions.locale` as the client sent it.
+fn option_locale(params: &InitializeParams) -> Option<&str> {
+    params
+        .initialization_options
+        .as_ref()
+        .and_then(|options| options.get("locale"))
+        .and_then(|locale| locale.as_str())
+}
+
+/// Parses `text` and converts its syntax errors into LSP diagnostics, with
+/// their messages in `locale`.
+fn syntax_diagnostics(text: &str, locale: Locale) -> Vec<lsp::Diagnostic> {
     let mut diags = Vec::new();
-    erabasic_analyze::parse_text(text, &mut diags);
+    erabasic_analyze::parse_text(text, locale, &mut diags);
     let index = LineIndex::new(text);
     diags.iter().map(|d| to_lsp(&index, d)).collect()
 }
@@ -223,7 +274,7 @@ mod tests {
     #[test]
     fn reports_syntax_error_position() {
         // A function header followed by a line that cannot start a statement.
-        let diags = syntax_diagnostics("@F\r\n)))\r\n");
+        let diags = syntax_diagnostics("@F\r\n)))\r\n", Locale::En);
         assert_eq!(diags.len(), 1, "{diags:#?}");
         assert_eq!(diags[0].range.start, lsp::Position::new(1, 0));
         assert_eq!(diags[0].severity, Some(lsp::DiagnosticSeverity::ERROR));
@@ -235,6 +286,39 @@ mod tests {
 
     #[test]
     fn valid_source_has_no_diagnostics() {
-        assert_eq!(syntax_diagnostics("@F\r\nA = 1\r\n"), Vec::new());
+        assert_eq!(
+            syntax_diagnostics("@F\r\nA = 1\r\n", Locale::En),
+            Vec::new()
+        );
+    }
+
+    #[test]
+    fn messages_in_locale() {
+        let diags = syntax_diagnostics("@F\r\n)))\r\n", Locale::Ja);
+        assert!(diags[0].message.starts_with("構文エラー"), "{diags:#?}");
+    }
+
+    fn initialize_params(ui: Option<&str>, option: Option<&str>) -> InitializeParams {
+        InitializeParams {
+            locale: ui.map(str::to_owned),
+            initialization_options: option.map(|tag| serde_json::json!({ "locale": tag })),
+            ..InitializeParams::default()
+        }
+    }
+
+    #[test]
+    fn requested_locale_prefers_the_option() {
+        for (ui, option, locale) in [
+            (None, None, Locale::En),
+            (Some("ja"), None, Locale::Ja),
+            (Some("ja"), Some("auto"), Locale::Ja),
+            (Some("ja"), Some("zh-cn"), Locale::ZhCn),
+            (Some("ja"), Some("en"), Locale::En),
+            (Some("ko"), None, Locale::En),
+            (Some("ja"), Some("ko"), Locale::En),
+        ] {
+            let params = initialize_params(ui, option);
+            assert_eq!(requested_locale(&params), locale, "{ui:?} {option:?}");
+        }
     }
 }

@@ -4,7 +4,7 @@ use std::fmt;
 use std::path::Path;
 
 use diagnostics::files::{Files as _, SimpleFile};
-use diagnostics::{Diagnostic, ToDiagnostic as _};
+use diagnostics::{Diagnostic, Locale, ToDiagnostic as _};
 use syntax::lexer::{ErrorSink, tokenize};
 use syntax::parser::{Parser, SyntaxError};
 
@@ -94,6 +94,8 @@ pub fn is_script(path: &Path) -> bool {
 }
 
 /// Runs the pipeline up to `stage` and tags each diagnostic with the stage it came from.
+///
+/// Messages are in English, so that reports do not depend on the environment.
 pub fn diagnose(stage: Stage, source: &str) -> Vec<(Stage, Diagnostic)> {
     match stage {
         Stage::Lex => {
@@ -101,7 +103,12 @@ pub fn diagnose(stage: Stage, source: &str) -> Vec<(Stage, Diagnostic)> {
             tokenize(source, &mut errors);
             errors
                 .into_iter()
-                .map(|(kind, span)| (Stage::Lex, SyntaxError::Lex { kind, span }.to_diagnostic()))
+                .map(|(kind, span)| {
+                    (
+                        Stage::Lex,
+                        SyntaxError::Lex { kind, span }.to_diagnostic(Locale::En),
+                    )
+                })
                 .collect()
         }
         Stage::Parse => {
@@ -114,7 +121,7 @@ pub fn diagnose(stage: Stage, source: &str) -> Vec<(Stage, Diagnostic)> {
                         SyntaxError::Lex { .. } => Stage::Lex,
                         SyntaxError::Parse { .. } => Stage::Parse,
                     };
-                    (stage, e.to_diagnostic())
+                    (stage, e.to_diagnostic(Locale::En))
                 })
                 .collect()
         }

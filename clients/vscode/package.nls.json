@@ -1,4 +1,7 @@
 {
   "configuration.completionWorkspaceSymbols.description": "Include symbols in the workspace for completion.",
-  "configuration.completionWorkspaceByMultiProcess.description": "***experimental***\n\nPerforms search in the workspace in a multi-thread manner. Depending on the environment, it may speed up the display of input completion candidates, etc., but it is unstable."
+  "configuration.completionWorkspaceByMultiProcess.description": "***experimental***\n\nPerforms search in the workspace in a multi-thread manner. Depending on the environment, it may speed up the display of input completion candidates, etc., but it is unstable.",
+  "configuration.diagnosticsLanguage.description": "Language of diagnostic messages. The language server restarts when this changes.",
+  "configuration.diagnosticsLanguage.auto": "Follow the display language of VS Code (English if it is not supported).",
+  "configuration.diagnosticsLanguage.zhCn": "简体中文 (not reviewed by a native speaker)"
 }

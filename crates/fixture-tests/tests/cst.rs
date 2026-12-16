@@ -1,10 +1,11 @@
-use diagnostics::ToDiagnostic as _;
+use diagnostics::{Locale, ToDiagnostic as _};
 use syntax::parser::Parser;
 
 fn render(source: &str) -> String {
     let mut errors = vec![];
     let cst = Parser::new(source, &mut errors).parse(&mut errors);
-    let diags: Vec<_> = errors.iter().map(|e| e.to_diagnostic()).collect();
+    // Snapshots pin the English messages; other locales are tested in `diagnostics`.
+    let diags: Vec<_> = errors.iter().map(|e| e.to_diagnostic(Locale::En)).collect();
 
     let mut out = format!("{cst}");
 

@@ -13,6 +13,41 @@
       ],
       "outFiles": ["${workspaceFolder}/clients/vscode/dist/**/*.cjs"],
       "preLaunchTask": "build: erabasic-ls + extension"
+    },
+    {
+      // Like "Run VSCode Extension", but asks for the display language of the
+      // host (`--locale`, sent to the server as `InitializeParams.locale`) and
+      // the value of `erabasic.diagnostics.language`, through a workspace file
+      // under `.vscode/diagnostics-language/` that opens `example/`.
+      // Open `example/diagnostics.erb` to see the diagnostics. How the server
+      // chose the language is logged first in the output panel
+      // "erabasic Language Server".
+      "name": "Run VSCode Extension (diagnostics language)",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}/clients/vscode",
+        "--locale=${input:uiLocale}",
+        "${workspaceFolder}/.vscode/diagnostics-language/${input:diagnosticsLanguage}.code-workspace"
+      ],
+      "outFiles": ["${workspaceFolder}/clients/vscode/dist/**/*.cjs"],
+      "preLaunchTask": "build: erabasic-ls + extension"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "uiLocale",
+      "type": "pickString",
+      "description": "Display language of the Extension Development Host (InitializeParams.locale). Needs its language pack installed.",
+      "options": ["en", "ja", "zh-cn", "zh-tw", "ko"],
+      "default": "ja"
+    },
+    {
+      "id": "diagnosticsLanguage",
+      "type": "pickString",
+      "description": "erabasic.diagnostics.language",
+      "options": ["auto", "en", "ja", "zh-cn"],
+      "default": "auto"
     }
   ]
 }

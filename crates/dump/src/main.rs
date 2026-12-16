@@ -4,6 +4,7 @@ use syntax::parser::*;
 use std::io::{self, BufWriter, Read as _, Write};
 
 use clap::Parser as _;
+use erabasic_analyze::Locale;
 
 /// Which tree to print.
 #[derive(Clone, Copy, Debug, clap::ValueEnum)]
@@ -27,6 +28,18 @@ struct Cli {
     /// Hide whitespace/skip tokens in the CST output
     #[arg(long)]
     hide_skip: bool,
+
+    /// Language of the diagnostics: `en`, `ja` or `zh-cn`.
+    /// Defaults to the language of `LC_ALL` / `LC_MESSAGES` / `LANG`, or English
+    #[arg(long, value_parser = parse_locale)]
+    lang: Option<Locale>,
+}
+
+fn parse_locale(tag: &str) -> Result<Locale, String> {
+    Locale::from_tag(tag).ok_or_else(|| {
+        let tags: Vec<_> = Locale::ALL.iter().map(|l| l.tag()).collect();
+        format!("expected one of: {}", tags.join(", "))
+    })
 }
 
 fn write_cst(out: &mut impl Write, cst: &Cst<'_>, hide_skip: bool) -> io::Result<()> {
@@ -77,7 +90,8 @@ fn main() -> std::io::Result<()> {
         );
     }
     let mut diags = vec![];
-    let cst = erabasic_analyze::parse(&source, &mut diags);
+    let locale = cli.lang.unwrap_or_else(Locale::from_env);
+    let cst = erabasic_analyze::parse(&source, locale, &mut diags);
     let mut out = BufWriter::new(io::stdout().lock());
     let written = match cli.tree {
         TreeKind::Cst => write_cst(&mut out, &cst, cli.hide_skip),

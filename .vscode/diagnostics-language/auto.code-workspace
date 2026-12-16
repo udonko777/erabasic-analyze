@@ -1,0 +1,8 @@
+{
+  // Opens example/ with `erabasic.diagnostics.language` set to "auto".
+  // Used by the launch configuration "Run VSCode Extension (diagnostics language)".
+  "folders": [{ "path": "../../example" }],
+  "settings": {
+    "erabasic.diagnostics.language": "auto"
+  }
+}

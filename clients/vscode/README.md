@@ -31,10 +31,13 @@ Emuera で動くスクリプト言語 erabasic（`.erb` / `.erh` / `.erd`）を 
 | --- | --- | --- |
 | `erabasic.completionWorkspaceSymbols` | `false` | ワークスペース内のシンボルを入力補完の候補に含める |
 | `erabasic.completionWorkspaceByMultiProcess` | `false` | （実験的）ワークスペース内の探索をマルチスレッドで行う |
+| `erabasic.diagnostics.language` | `"auto"` | 診断メッセージの言語（`auto` / `en` / `ja` / `zh-cn`） |
 | `erabasic.server.path` | `""` | 同梱のものではなく、指定した `erabasic-ls` を使う |
 | `erabasic.trace.server` | `"off"` | 言語サーバーとの通信内容を出力パネルに表示する（不具合報告用） |
 
 ## 既知の制限
+
+- 診断メッセージの簡体字中国語訳は、ネイティブスピーカーによる確認を受けていません。不自然な表現や誤りがあれば Issue で教えてください。
 
 - 「大文字小文字を区別しない」など、Emuera のコンフィグによって変わる挙動は再現していません。
 - 構文エラー以外の解析（未定義の変数・関数の検出など）はまだ行いません。

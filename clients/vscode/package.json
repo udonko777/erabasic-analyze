@@ -68,6 +68,23 @@
           "default": "",
           "markdownDescription": "Path to the `erabasic-ls` executable. When empty, `erabasic-ls` is looked up on `PATH` (or, in an Extension Development Host, `target/debug/erabasic-ls` of this repository is used)."
         },
+        "erabasic.diagnostics.language": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "en",
+            "ja",
+            "zh-cn"
+          ],
+          "enumDescriptions": [
+            "%configuration.diagnosticsLanguage.auto%",
+            "English",
+            "日本語",
+            "%configuration.diagnosticsLanguage.zhCn%"
+          ],
+          "default": "auto",
+          "markdownDescription": "%configuration.diagnosticsLanguage.description%"
+        },
         "erabasic.trace.server": {
           "type": "string",
           "enum": [

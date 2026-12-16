@@ -11,7 +11,7 @@ use std::io;
 use std::path::Path;
 
 use diagnostics::ToDiagnostic;
-pub use diagnostics::{self, Diagnostic, Severity};
+pub use diagnostics::{self, Diagnostic, Locale, Severity};
 use syntax::parser::{Cst, Parser};
 
 pub use ast;
@@ -22,18 +22,20 @@ pub fn load(path: impl AsRef<Path>) -> io::Result<Decoded> {
     Ok(decode(std::fs::read(path)?))
 }
 
-/// Parses `source`, appending any syntax errors to `diags`.
-pub fn parse<'a>(source: &'a Decoded, diags: &mut Vec<Diagnostic>) -> Cst<'a> {
-    parse_text(&source.text, diags)
+/// Parses `source`, appending any syntax errors to `diags` with their
+/// messages in `locale`.
+pub fn parse<'a>(source: &'a Decoded, locale: Locale, diags: &mut Vec<Diagnostic>) -> Cst<'a> {
+    parse_text(&source.text, locale, diags)
 }
 
-/// Parses already-decoded `text`, appending any syntax errors to `diags`.
+/// Parses already-decoded `text`, appending any syntax errors to `diags`
+/// with their messages in `locale`.
 ///
 /// For callers that receive text instead of bytes, such as the language
 /// server, which gets document contents from the editor.
-pub fn parse_text<'a>(text: &'a str, diags: &mut Vec<Diagnostic>) -> Cst<'a> {
+pub fn parse_text<'a>(text: &'a str, locale: Locale, diags: &mut Vec<Diagnostic>) -> Cst<'a> {
     let mut errors = Vec::new();
     let cst = Parser::new(text, &mut errors).parse(&mut errors);
-    diags.extend(errors.iter().map(ToDiagnostic::to_diagnostic));
+    diags.extend(errors.iter().map(|e| e.to_diagnostic(locale)));
     cst
 }

@@ -687,6 +687,7 @@ name = "ide"
 version = "0.1.0"
 dependencies = [
  "erabasic-analyze",
+ "serde_json",
  "tokio",
  "tower-lsp-server",
 ]

@@ -1,4 +1,7 @@
 {
   "configuration.completionWorkspaceSymbols.description": "包含工作区中符号的以供补全。",
-  "configuration.completionWorkspaceByMultiProcess.description": "***实验功能***\n\n使用多线程对工作区进行搜索。根据环境不同，有可能加速输入补全候选项的显示等。但该功能并不稳定。"
+  "configuration.completionWorkspaceByMultiProcess.description": "***实验功能***\n\n使用多线程对工作区进行搜索。根据环境不同，有可能加速输入补全候选项的显示等。但该功能并不稳定。",
+  "configuration.diagnosticsLanguage.description": "诊断消息的语言。更改后语言服务器将重新启动。",
+  "configuration.diagnosticsLanguage.auto": "跟随 VS Code 的显示语言（不支持的语言使用英语）。",
+  "configuration.diagnosticsLanguage.zhCn": "简体中文（译文未经母语者审校）"
 }
