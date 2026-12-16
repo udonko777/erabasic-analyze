@@ -23,7 +23,7 @@ use codespan_reporting::files::SimpleFile;
 use codespan_reporting::term::termcolor::{ColorChoice, StandardStream};
 use codespan_reporting::term::{self, Config};
 use syntax::lexer::LexerError;
-use syntax::parser::SyntaxError;
+use syntax::parser::{ParseError, SyntaxError};
 
 /// How serious a [`Diagnostic`] is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -67,7 +67,7 @@ impl ToDiagnostic for SyntaxError {
     fn to_diagnostic(&self, locale: Locale) -> Diagnostic {
         let (code, message) = match self {
             Self::Lex { kind, .. } => (lexer_code(kind), messages::lexer(locale, kind).to_owned()),
-            Self::Parse { message, .. } => (PARSE_CODE, messages::parse(locale, message)),
+            Self::Parse { kind, .. } => (parse_code(kind), messages::parse(locale, kind)),
         };
         Diagnostic {
             severity: severity(self.severity()),
@@ -94,9 +94,11 @@ fn severity(severity: syntax::model::Severity) -> Severity {
 // A code never changes its meaning: never renumber or reuse one. A removed
 // diagnostic leaves its code unused, and a new one takes the next free code.
 
-/// The code of every grammar error from the generated parser, which only
-/// gives a message.
-const PARSE_CODE: &str = "EB2001";
+fn parse_code(err: &ParseError) -> &'static str {
+    match err {
+        ParseError::InvalidSyntax { .. } => "EB2001",
+    }
+}
 
 fn lexer_code(err: &LexerError) -> &'static str {
     match err {

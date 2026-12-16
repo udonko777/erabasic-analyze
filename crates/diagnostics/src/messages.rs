@@ -8,6 +8,7 @@ mod ja;
 mod zh_cn;
 
 use syntax::lexer::LexerError;
+use syntax::parser::ParseError;
 
 use crate::Locale;
 
@@ -34,43 +35,24 @@ pub(crate) fn lexer(locale: Locale, err: &LexerError) -> &'static str {
     }
 }
 
-/// Translates a grammar error message of the generated parser.
-///
-/// lelwel builds the message from what was expected, as `invalid syntax`,
-/// `invalid syntax, expected: A` or `invalid syntax, expected one of: A, B`.
-/// It is split back into that list to say it in `locale`. A message of any
-/// other form is returned as is.
-pub(crate) fn parse(locale: Locale, message: &str) -> String {
+/// The message of a parser error, in `locale`.
+pub(crate) fn parse(locale: Locale, err: &ParseError) -> String {
     match locale {
-        Locale::En => translate_parse::<en::En>(message),
-        Locale::Ja => translate_parse::<ja::Ja>(message),
-        Locale::ZhCn => translate_parse::<zh_cn::ZhCn>(message),
+        Locale::En => parse_in::<en::En>(err),
+        Locale::Ja => parse_in::<ja::Ja>(err),
+        Locale::ZhCn => parse_in::<zh_cn::ZhCn>(err),
     }
 }
 
-fn translate_parse<M: Messages>(message: &str) -> String {
-    let Some(expected) = split_parse_message(message) else {
-        return message.to_owned();
-    };
-    let expected: Vec<&str> = expected
-        .into_iter()
-        .map(|name| M::token_name(name).unwrap_or(name))
-        .collect();
-    M::invalid_syntax(&expected)
-}
-
-/// The expected tokens of a lelwel grammar error message, or `None` if
-/// `message` is not one.
-fn split_parse_message(message: &str) -> Option<Vec<&str>> {
-    // No token name contains `, `, so it only separates them. A comma token
-    // is spelled `','`.
-    if message == "invalid syntax" {
-        Some(Vec::new())
-    } else if let Some(rest) = message.strip_prefix("invalid syntax, expected one of: ") {
-        Some(rest.split(", ").collect())
-    } else {
-        let rest = message.strip_prefix("invalid syntax, expected: ")?;
-        Some(vec![rest])
+fn parse_in<M: Messages>(err: &ParseError) -> String {
+    match err {
+        ParseError::InvalidSyntax { expected } => {
+            let expected: Vec<&str> = expected
+                .iter()
+                .map(|name| M::token_name(name).unwrap_or(name))
+                .collect();
+            M::invalid_syntax(&expected)
+        }
     }
 }
 
@@ -78,47 +60,40 @@ fn split_parse_message(message: &str) -> Option<Vec<&str>> {
 mod tests {
     use super::*;
 
-    #[test]
-    fn splits_parse_messages() {
-        assert_eq!(split_parse_message("invalid syntax"), Some(vec![]));
-        assert_eq!(
-            split_parse_message("invalid syntax, expected: <identifier>"),
-            Some(vec!["<identifier>"])
-        );
-        assert_eq!(
-            split_parse_message("invalid syntax, expected one of: ',', <comment>, 'TO'"),
-            Some(vec!["','", "<comment>", "'TO'"])
-        );
-        assert_eq!(split_parse_message("something else"), None);
+    fn invalid_syntax(expected: &[&str]) -> ParseError {
+        ParseError::InvalidSyntax {
+            expected: expected.iter().map(|&n| n.to_owned()).collect(),
+        }
     }
 
+    /// The English messages are worded exactly as lelwel words them.
     #[test]
     fn english_parse_messages_are_unchanged() {
-        for message in [
-            "invalid syntax",
-            "invalid syntax, expected: <identifier>",
-            "invalid syntax, expected one of: ',', <comment>, <line terminator>, 'TO'",
-            "something else",
-        ] {
-            assert_eq!(parse(Locale::En, message), message);
-        }
+        assert_eq!(parse(Locale::En, &invalid_syntax(&[])), "invalid syntax");
+        assert_eq!(
+            parse(Locale::En, &invalid_syntax(&["<identifier>"])),
+            "invalid syntax, expected: <identifier>"
+        );
+        assert_eq!(
+            parse(
+                Locale::En,
+                &invalid_syntax(&["','", "<comment>", "<line terminator>", "'TO'"])
+            ),
+            "invalid syntax, expected one of: ',', <comment>, <line terminator>, 'TO'"
+        );
     }
 
     #[test]
     fn translates_parse_messages() {
         assert_eq!(
-            parse(
-                Locale::Ja,
-                "invalid syntax, expected one of: ',', <comment>, 'TO'"
-            ),
+            parse(Locale::Ja, &invalid_syntax(&["','", "<comment>", "'TO'"])),
             "構文エラー: 次のいずれかが必要です: ',', <コメント>, 'TO'"
         );
         assert_eq!(
-            parse(Locale::Ja, "invalid syntax, expected: <identifier>"),
+            parse(Locale::Ja, &invalid_syntax(&["<identifier>"])),
             "構文エラー: <識別子> が必要です"
         );
-        assert_eq!(parse(Locale::Ja, "invalid syntax"), "構文エラー");
-        assert_eq!(parse(Locale::Ja, "something else"), "something else");
+        assert_eq!(parse(Locale::Ja, &invalid_syntax(&[])), "構文エラー");
     }
 
     /// The names of the tokens in the grammar that are described in words,

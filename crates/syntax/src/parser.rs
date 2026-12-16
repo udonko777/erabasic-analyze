@@ -1,5 +1,9 @@
+mod error;
+
 use super::lexer::{ErrorSink, LexerError, Token, tokenize};
 use crate::model::Severity;
+
+pub use error::ParseError;
 
 include!(concat!(env!("OUT_DIR"), "/generated.rs"));
 
@@ -22,7 +26,15 @@ impl<'a> ParserCallbacks<'a> for Parser<'a> {
         tokens
     }
     fn create_diagnostic(&self, span: Span, message: String) -> Self::Diagnostic {
-        SyntaxError::Parse { message, span }
+        // Every message of the generated parser is understood (see the tests
+        // of `ParseError`), so the fallback is never taken.
+        let kind = ParseError::from_message(&message).unwrap_or_else(|| {
+            debug_assert!(false, "unknown parser message: {message}");
+            ParseError::InvalidSyntax {
+                expected: Vec::new(),
+            }
+        });
+        SyntaxError::Parse { kind, span }
     }
 
     /// Whether the next line is empty: an optional comment, possibly after
@@ -51,16 +63,8 @@ impl<'a> ParserCallbacks<'a> for Parser<'a> {
 /// collects both into the same list.
 #[derive(Debug, Clone, PartialEq)]
 pub enum SyntaxError {
-    Lex {
-        kind: LexerError,
-        span: Span,
-    },
-    /// A grammar error. The generated parser only gives a message, such as
-    /// `invalid syntax, expected …`.
-    Parse {
-        message: String,
-        span: Span,
-    },
+    Lex { kind: LexerError, span: Span },
+    Parse { kind: ParseError, span: Span },
 }
 
 impl SyntaxError {
@@ -73,7 +77,7 @@ impl SyntaxError {
     pub fn severity(&self) -> Severity {
         match self {
             Self::Lex { kind, .. } => kind.severity(),
-            Self::Parse { .. } => Severity::Error,
+            Self::Parse { kind, .. } => kind.severity(),
         }
     }
 }
