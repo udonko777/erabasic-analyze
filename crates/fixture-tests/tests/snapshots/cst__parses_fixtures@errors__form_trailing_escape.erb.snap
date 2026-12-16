@@ -24,19 +24,19 @@ file [0..29]
             LineTerminator "\n" [28..29]
 
 --- diagnostics ---
-error: missing character after escape character
+error[EB1003]: missing character after escape character
   ┌─ fixture.erb:1:14
   │
 1 │ PRINTFORM abc\
   │              ^
 
-error: missing character after escape character
+error[EB1003]: missing character after escape character
   ┌─ fixture.erb:2:13
   │
 2 │ PRINTS @"abc\
   │             ^
 
-error: unterminated formatted string: missing closing `"`
+error[EB1004]: unterminated formatted string: missing closing `"`
   ┌─ fixture.erb:2:8
   │
 2 │ PRINTS @"abc\

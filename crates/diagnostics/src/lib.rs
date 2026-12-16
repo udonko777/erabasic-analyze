@@ -26,10 +26,12 @@ pub trait ToDiagnostic {
 impl ToDiagnostic for SyntaxError {
     fn to_diagnostic(&self) -> Diagnostic {
         let diagnostic = match self {
-            Self::Lex { kind, .. } => {
-                Diagnostic::new(severity(kind.severity())).with_message(lexer_message(kind))
-            }
-            Self::Parse { message, .. } => Diagnostic::error().with_message(message),
+            Self::Lex { kind, .. } => Diagnostic::new(severity(kind.severity()))
+                .with_code(lexer_code(kind))
+                .with_message(lexer_message(kind)),
+            Self::Parse { message, .. } => Diagnostic::error()
+                .with_code(PARSE_CODE)
+                .with_message(message),
         };
         diagnostic.with_label(Label::primary((), self.span().clone()))
     }
@@ -39,6 +41,44 @@ fn severity(severity: syntax::model::Severity) -> Severity {
     match severity {
         syntax::model::Severity::Error => Severity::Error,
         syntax::model::Severity::Warning => Severity::Warning,
+    }
+}
+
+// Diagnostic codes
+//
+// Every diagnostic carries a stable, language-independent code such as
+// `EB1001`, so it can be looked up and grouped whatever language its message
+// is shown in. `EB1xxx` are lexer errors and `EB2xxx` parser errors.
+//
+// A code never changes its meaning: never renumber or reuse one. A removed
+// diagnostic leaves its code unused, and a new one takes the next free code.
+
+/// The code of every grammar error from the generated parser, which only
+/// gives a message.
+const PARSE_CODE: &str = "EB2001";
+
+fn lexer_code(err: &LexerError) -> &'static str {
+    match err {
+        LexerError::Invalid => "EB1001",
+        LexerError::UnterminatedString => "EB1002",
+        LexerError::MissingCharacterAfterEscape => "EB1003",
+        LexerError::UnterminatedFormString => "EB1004",
+        LexerError::UnterminatedFormPercent => "EB1005",
+        LexerError::UnterminatedFormBrace => "EB1006",
+        LexerError::MissingYenAtQuestion => "EB1007",
+        LexerError::UnterminatedYenAt => "EB1008",
+        LexerError::MissingYenAtHash => "EB1009",
+        LexerError::UnexpectedContinuationEnd => "EB1010",
+        LexerError::CharacterAfterContinuation => "EB1011",
+        LexerError::UnexpectedContinuation => "EB1012",
+        LexerError::CharacterAfterContinuationEnd => "EB1013",
+        LexerError::NotCloseLineContinuation => "EB1014",
+        LexerError::UnterminatedRenameRef => "EB1015",
+        LexerError::CharacterAfterSkipDirective => "EB1016",
+        LexerError::UnterminatedSkip => "EB1017",
+        LexerError::UnexpectedSkipEnd => "EB1018",
+        LexerError::CharacterAfterConditionalDirective => "EB1019",
+        LexerError::UnterminatedConditionalDirective => "EB1020",
     }
 }
 

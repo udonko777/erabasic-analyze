@@ -20,9 +20,15 @@ fn stage_and_kind_display() {
     assert_eq!(Stage::Parse.to_string(), "parse");
     let kind = Kind {
         stage: Stage::Parse,
+        code: None,
         message: "oops".into(),
     };
     assert_eq!(kind.to_string(), "[parse] oops");
+    let kind = Kind {
+        code: Some("EB2001".into()),
+        ..kind
+    };
+    assert_eq!(kind.to_string(), "[parse] EB2001: oops");
 }
 
 #[test]
@@ -35,6 +41,7 @@ fn record_uses_first_label() {
             file: "a.erb".into(),
             kind: Kind {
                 stage: Stage::Lex,
+                code: None,
                 message: "bad".into(),
             },
             line: 2,
@@ -68,6 +75,6 @@ fn record_json_is_flat() {
     let record = Record::new(&file, Stage::Parse, &error::error("bad", 1..2));
     assert_eq!(
         serde_json::to_string(&record).unwrap(),
-        r#"{"file":"a.erb","stage":"parse","message":"bad","line":1,"col":2,"start":1,"end":2,"text":"b"}"#
+        r#"{"file":"a.erb","stage":"parse","code":null,"message":"bad","line":1,"col":2,"start":1,"end":2,"text":"b"}"#
     );
 }

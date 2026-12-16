@@ -91,7 +91,7 @@ fn jsonl_one_record_per_line() {
     let out = String::from_utf8(out).unwrap();
     assert_eq!(out.lines().count(), 4);
     assert!(out.ends_with('\n'));
-    assert!(out.starts_with(r#"{"file":"a.erb","stage":"lex","message":"bad","#));
+    assert!(out.starts_with(r#"{"file":"a.erb","stage":"lex","code":null,"message":"bad","#));
 }
 
 #[test]

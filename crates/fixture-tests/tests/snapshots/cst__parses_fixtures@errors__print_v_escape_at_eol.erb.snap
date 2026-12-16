@@ -21,7 +21,7 @@ file [0..16]
                     LineTerminator "\n" [15..16]
 
 --- diagnostics ---
-error: missing character after escape character
+error[EB1003]: missing character after escape character
   ┌─ fixture.erb:2:8
   │
 2 │ PRINTV 'abc\

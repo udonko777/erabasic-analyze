@@ -227,6 +227,10 @@ mod tests {
         assert_eq!(diags.len(), 1, "{diags:#?}");
         assert_eq!(diags[0].range.start, lsp::Position::new(1, 0));
         assert_eq!(diags[0].severity, Some(lsp::DiagnosticSeverity::ERROR));
+        assert_eq!(
+            diags[0].code,
+            Some(lsp::NumberOrString::String("EB2001".to_owned()))
+        );
     }
 
     #[test]

@@ -27,16 +27,23 @@ impl fmt::Display for Stage {
     }
 }
 
-/// Diagnostics are grouped by stage and message. Displayed as `[stage] message`.
+/// Diagnostics are grouped by stage, code and message (a parse error's
+/// message varies with what was expected, under one code).
+/// Displayed as `[stage] code: message`, or `[stage] message` without a code.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize)]
 pub struct Kind {
     pub stage: Stage,
+    pub code: Option<String>,
     pub message: String,
 }
 
 impl fmt::Display for Kind {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "[{}] {}", self.stage, self.message)
+        write!(f, "[{}] ", self.stage)?;
+        if let Some(code) = &self.code {
+            write!(f, "{code}: ")?;
+        }
+        f.write_str(&self.message)
     }
 }
 
@@ -65,6 +72,7 @@ impl Record {
             file: file.name().to_string(),
             kind: Kind {
                 stage,
+                code: diag.code.clone(),
                 message: diag.message.clone(),
             },
             line: loc.as_ref().map_or(0, |l| l.line_number),

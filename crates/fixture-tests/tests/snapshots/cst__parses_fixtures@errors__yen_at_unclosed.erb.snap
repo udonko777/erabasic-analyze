@@ -54,13 +54,13 @@ file [0..41]
             LineTerminator "\n" [40..41]
 
 --- diagnostics ---
-error: missing closing `\@`
+error[EB1008]: missing closing `\@`
   ┌─ fixture.erb:1:8
   │
 1 │ PRINTS \@ X ? a # b
   │        ^^^^^^^^^^^^
 
-error: missing `?` after `\@` condition
+error[EB1007]: missing `?` after `\@` condition
   ┌─ fixture.erb:2:8
   │
 2 │ PRINTS \@ X

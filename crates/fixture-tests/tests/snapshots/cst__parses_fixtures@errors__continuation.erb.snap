@@ -64,37 +64,37 @@ file [0..79]
                 LineTerminator "\n" [78..79]
 
 --- diagnostics ---
-error: unexpected `}` outside a line continuation
+error[EB1010]: unexpected `}` outside a line continuation
   ┌─ fixture.erb:2:1
   │
 2 │ }
   │ ^
 
-error: the opening line of a line continuation must contain only `{`
+error[EB1011]: the opening line of a line continuation must contain only `{`
   ┌─ fixture.erb:3:3
   │
 3 │ { ;comment
   │   ^^^^^^^^
 
-error: line continuations cannot be nested
+error[EB1012]: line continuations cannot be nested
   ┌─ fixture.erb:7:1
   │
 7 │ {
   │ ^
 
-error: the closing line of a line continuation must contain only `}`
+error[EB1013]: the closing line of a line continuation must contain only `}`
   ┌─ fixture.erb:9:3
   │
 9 │ } x
   │   ^
 
-error: unterminated line continuation: missing closing `}` line
+error[EB1014]: unterminated line continuation: missing closing `}` line
    ┌─ fixture.erb:13:1
    │
 13 │ {
    │ ^
 
-error: invalid syntax, expected one of: '@', <callform command>, <comment>, ';#;', 'DO', '$', <end of file>, 'FOR', <form command>, <goto command>, '#DEFINE', '#DIM(S)', <event modifier>, '#LOCAL(S)SIZE', <identifier>, 'IF', <line terminator>, ';!;', <raw string command>, 'REPEAT', 'RETURN', 'RETURNF', 'RETURNFORM', 'SIF', <single quote literal command>, 'SELECTCASE', 'WHILE'
+error[EB2001]: invalid syntax, expected one of: '@', <callform command>, <comment>, ';#;', 'DO', '$', <end of file>, 'FOR', <form command>, <goto command>, '#DEFINE', '#DIM(S)', <event modifier>, '#LOCAL(S)SIZE', <identifier>, 'IF', <line terminator>, ';!;', <raw string command>, 'REPEAT', 'RETURN', 'RETURNF', 'RETURNFORM', 'SIF', <single quote literal command>, 'SELECTCASE', 'WHILE'
   ┌─ fixture.erb:7:1
   │
 7 │ {

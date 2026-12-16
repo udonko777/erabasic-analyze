@@ -27,7 +27,7 @@ file [0..22]
             LineTerminator "\n" [21..22]
 
 --- diagnostics ---
-error: unterminated formatted string: missing closing `"`
+error[EB1004]: unterminated formatted string: missing closing `"`
   ┌─ fixture.erb:1:8
   │
 1 │ PRINTS @"abc

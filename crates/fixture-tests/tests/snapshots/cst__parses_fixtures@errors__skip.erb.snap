@@ -37,25 +37,25 @@ file [0..131]
                     LineTerminator "\n" [130..131]
 
 --- diagnostics ---
-warning: `[SKIPEND]` without a matching `[SKIPSTART]` is ignored
+warning[EB1018]: `[SKIPEND]` without a matching `[SKIPSTART]` is ignored
   ┌─ fixture.erb:1:1
   │
 1 │ [SKIPEND]
   │ ^^^^^^^^^
 
-warning: characters after a `[SKIPSTART]` / `[SKIPEND]` directive are ignored
+warning[EB1016]: characters after a `[SKIPSTART]` / `[SKIPEND]` directive are ignored
   ┌─ fixture.erb:2:13
   │
 2 │ [SKIPSTART] ; trailing comment
   │             ^^^^^^^^^^^^^^^^^^
 
-warning: characters after a `[SKIPSTART]` / `[SKIPEND]` directive are ignored
+warning[EB1016]: characters after a `[SKIPSTART]` / `[SKIPEND]` directive are ignored
   ┌─ fixture.erb:3:10
   │
 3 │ [SKIPEND]abc
   │          ^^^
 
-warning: unterminated `[SKIPSTART]`: missing `[SKIPEND]`; the rest of the file is skipped
+warning[EB1017]: unterminated `[SKIPSTART]`: missing `[SKIPEND]`; the rest of the file is skipped
   ┌─ fixture.erb:9:3
   │
 9 │   [SKIPSTART]

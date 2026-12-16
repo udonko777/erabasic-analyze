@@ -43,19 +43,19 @@ file [0..47]
             LineTerminator "" [47..47]
 
 --- diagnostics ---
-error: unterminated string
+error[EB1002]: unterminated string
   ┌─ fixture.erb:2:6
   │
 2 │ a '= "
   │      ^
 
-error: unterminated string
+error[EB1002]: unterminated string
   ┌─ fixture.erb:3:6
   │
 3 │ a '= "\"
   │      ^^^
 
-error: invalid syntax, expected one of: <binary literal>, <decimal literal>, '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '[[', '(', '-', '--', '+', '++', <power of two literal>, <string literal>, '~', '\@'
+error[EB2001]: invalid syntax, expected one of: <binary literal>, <decimal literal>, '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '[[', '(', '-', '--', '+', '++', <power of two literal>, <string literal>, '~', '\@'
   ┌─ fixture.erb:2:7
   │  
 2 │   a '= "
@@ -63,7 +63,7 @@ error: invalid syntax, expected one of: <binary literal>, <decimal literal>, '!'
 3 │ │ a '= "\"
   │ ╰^
 
-error: invalid syntax, expected one of: <binary literal>, <decimal literal>, '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '[[', '(', '-', '--', '+', '++', <power of two literal>, <string literal>, '~', '\@'
+error[EB2001]: invalid syntax, expected one of: <binary literal>, <decimal literal>, '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '[[', '(', '-', '--', '+', '++', <power of two literal>, <string literal>, '~', '\@'
   ┌─ fixture.erb:3:9
   │
 3 │ a '= "\"

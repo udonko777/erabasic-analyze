@@ -116,13 +116,13 @@ file [0..173]
                         LineTerminator "\n" [172..173]
 
 --- diagnostics ---
-warning: characters after a conditional directive are ignored
+warning[EB1019]: characters after a conditional directive are ignored
   ┌─ fixture.erb:8:15
   │
 8 │     ;#;[IF HOGE] junk
   │                  ^^^^
 
-warning: missing closing `]` of a conditional directive
+warning[EB1020]: missing closing `]` of a conditional directive
    ┌─ fixture.erb:10:2
    │
 10 │     [ELSE

@@ -30,7 +30,7 @@ file [0..77]
                 LineTerminator "\n" [76..77]
 
 --- diagnostics ---
-error: missing closing `%`
+error[EB1005]: missing closing `%`
   ┌─ fixture.erb:3:14
   │
 3 │ RETURNFORM A % 100

@@ -24,7 +24,7 @@ file [0..56]
                 LineTerminator "\n" [55..56]
 
 --- diagnostics ---
-error: missing closing `]]`
+error[EB1015]: missing closing `]]`
   ┌─ fixture.erb:2:12
   │
 2 │ PRINTFORM %[[foo%
