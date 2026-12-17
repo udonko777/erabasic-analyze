@@ -13,7 +13,7 @@ use erabasic_analyze::ast::{
 use erabasic_analyze::line_index::LineIndex;
 use tower_lsp_server::ls_types::{FoldingRange, FoldingRangeKind};
 
-use crate::line_index::LspLineIndex as _;
+use crate::line_index;
 
 /// The tab width used to compare indentation. The request does not carry
 /// the editor's setting; it only matters for lines that mix tabs and spaces.
@@ -44,11 +44,11 @@ fn function_ranges(file: File<'_>, index: &LineIndex<'_>) -> Vec<FoldingRange> {
     file.definitions()
         .filter_map(|def| match def {
             Definition::Function(f) => {
-                let start = index.position(f.span().start).line;
+                let start = line_index::position(index, f.span().start).line;
                 let content = f.body()?.content_span()?;
                 // The span ends after the line terminator of the last line;
                 // its last byte is still on that line.
-                let end = index.position(content.end.saturating_sub(1)).line;
+                let end = line_index::position(index, content.end.saturating_sub(1)).line;
                 fold(start, end)
             }
             Definition::Inner(_) => None,
@@ -165,8 +165,8 @@ impl StructureWalker<'_> {
 
     /// A range from the line of offset `start` to the line of offset `end`.
     fn push(&mut self, start: usize, end: usize) {
-        let start = self.index.position(start).line;
-        let end = self.index.position(end).line;
+        let start = line_index::position(self.index, start).line;
+        let end = line_index::position(self.index, end).line;
         self.ranges.extend(fold(start, end));
     }
 }
