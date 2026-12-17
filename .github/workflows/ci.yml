@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [master, dev]
   pull_request:
 
 permissions:
@@ -26,5 +26,8 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install
+      # Caches ~/.cargo and target/; the key includes the rustc version and Cargo.lock, so it
+      # must come after the toolchain is installed.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       # insta sees `CI` and fails on a snapshot that differs or is missing, without writing `.snap.new`.
       - run: cargo test --workspace --locked
