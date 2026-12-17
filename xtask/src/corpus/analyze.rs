@@ -105,7 +105,7 @@ pub fn diagnose(stage: Stage, source: &str) -> Vec<(Stage, Diagnostic)> {
             .into_iter()
             .map(|diag| (Stage::Lex, diag))
             .collect(),
-        Stage::Parse => erabasic_analyze::parse_text(source)
+        Stage::Parse => erabasic_analyze::parse(source)
             .diagnostics_by_phase(Locale::En)
             .into_iter()
             .map(|(phase, diag)| (phase.into(), diag))

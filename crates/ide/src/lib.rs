@@ -231,7 +231,7 @@ fn option_locale(params: &InitializeParams) -> Option<&str> {
 /// Parses `text` and converts its syntax errors into LSP diagnostics, with
 /// their messages in `locale`.
 fn syntax_diagnostics(text: &str, locale: Locale) -> Vec<lsp::Diagnostic> {
-    let diags = erabasic_analyze::parse_text(text).diagnostics(locale);
+    let diags = erabasic_analyze::parse(text).diagnostics(locale);
     let index = LineIndex::new(text);
     diags.iter().map(|d| to_lsp(&index, d)).collect()
 }
