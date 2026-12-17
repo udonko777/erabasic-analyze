@@ -1,17 +1,20 @@
 //! The application-facing entry point of erabasic-analyze.
 //!
-//! Front-ends such as `dump` (and, later, the language server) depend on
-//! this crate instead of wiring the lower-level crates together themselves.
+//! Front-ends such as `dump`, the language server and `xtask corpus` depend
+//! on this crate instead of wiring the lower-level crates together themselves.
 //!
 //! Loading and parsing are separate steps because the CST borrows the source
 //! text: the caller owns the [`Decoded`] returned by [`load`] and lends it to
 //! [`parse`].
+
+pub mod line_index;
 
 use std::io;
 use std::path::Path;
 
 use diagnostics::ToDiagnostic;
 pub use diagnostics::{self, Diagnostic, Locale, Severity};
+use syntax::lexer::{ErrorSink, tokenize};
 use syntax::parser::{Cst, Parser, SyntaxError};
 
 pub use ast;
@@ -41,6 +44,30 @@ impl<'a> Parse<'a> {
             .map(|e| e.to_diagnostic(locale))
             .collect()
     }
+
+    /// Like [`Parse::diagnostics`], with the phase that found each one.
+    pub fn diagnostics_by_phase(&self, locale: Locale) -> Vec<(Phase, Diagnostic)> {
+        self.errors
+            .iter()
+            .map(|e| (Phase::of(e), e.to_diagnostic(locale)))
+            .collect()
+    }
+}
+
+/// The step of the analysis that found a diagnostic.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Phase {
+    Lex,
+    Parse,
+}
+
+impl Phase {
+    fn of(error: &SyntaxError) -> Self {
+        match error {
+            SyntaxError::Lex { .. } => Self::Lex,
+            SyntaxError::Parse { .. } => Self::Parse,
+        }
+    }
 }
 
 /// Parses `source`.
@@ -56,4 +83,18 @@ pub fn parse_text(text: &str) -> Parse<'_> {
     let mut errors = Vec::new();
     let cst = Parser::new(text, &mut errors).parse(&mut errors);
     Parse { cst, errors }
+}
+
+/// Runs only the lexer on `text` and returns its errors as diagnostics, with
+/// their messages in `locale`.
+///
+/// For tools that look at the lexer on its own; [`parse_text`] reports these
+/// errors too.
+pub fn lex_diagnostics(text: &str, locale: Locale) -> Vec<Diagnostic> {
+    let mut errors = ErrorSink::default();
+    tokenize(text, &mut errors);
+    errors
+        .into_iter()
+        .map(|(kind, span)| SyntaxError::Lex { kind, span }.to_diagnostic(locale))
+        .collect()
 }

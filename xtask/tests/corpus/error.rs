@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use diagnostics::{Diagnostic, Severity};
+use erabasic_analyze::{Diagnostic, Severity};
 
 /// The code of every test diagnostic.
 pub(super) const CODE: &str = "EB9999";

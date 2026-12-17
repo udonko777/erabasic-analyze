@@ -10,9 +10,10 @@
 use erabasic_analyze::ast::{
     AstNode, ControlStructure, Definition, File, InnerDefinitionKind, StructureBody,
 };
+use erabasic_analyze::line_index::LineIndex;
 use tower_lsp_server::ls_types::{FoldingRange, FoldingRangeKind};
 
-use crate::line_index::LineIndex;
+use crate::line_index::LspLineIndex as _;
 
 /// The tab width used to compare indentation. The request does not carry
 /// the editor's setting; it only matters for lines that mix tabs and spaces.
