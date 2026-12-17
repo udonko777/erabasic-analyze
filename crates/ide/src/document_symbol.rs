@@ -17,7 +17,7 @@ use crate::line_index::LspLineIndex as _;
 
 /// Parses `text` and returns its outline.
 pub(crate) fn document_symbols(text: &str) -> Vec<DocumentSymbol> {
-    let parse = erabasic_analyze::parse_text(text);
+    let parse = erabasic_analyze::parse(text);
     let index = LineIndex::new(text);
     File::root(parse.cst())
         .definitions()

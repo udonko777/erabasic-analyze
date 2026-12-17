@@ -89,7 +89,7 @@ fn main() -> std::io::Result<()> {
             source.encoding
         );
     }
-    let parse = erabasic_analyze::parse(&source);
+    let parse = erabasic_analyze::parse(&source.text);
     let cst = parse.cst();
     let mut out = BufWriter::new(io::stdout().lock());
     let written = match cli.tree {

@@ -4,8 +4,8 @@
 //! on this crate instead of wiring the lower-level crates together themselves.
 //!
 //! Loading and parsing are separate steps because the CST borrows the source
-//! text: the caller owns the [`Decoded`] returned by [`load`] and lends it to
-//! [`parse`].
+//! text: the caller owns the [`Decoded`] returned by [`load`] and lends its
+//! text to [`parse`].
 
 pub mod line_index;
 
@@ -70,16 +70,8 @@ impl Phase {
     }
 }
 
-/// Parses `source`.
-pub fn parse(source: &Decoded) -> Parse<'_> {
-    parse_text(&source.text)
-}
-
-/// Parses already-decoded `text`.
-///
-/// For callers that receive text instead of bytes, such as the language
-/// server, which gets document contents from the editor.
-pub fn parse_text(text: &str) -> Parse<'_> {
+/// Parses `text`.
+pub fn parse(text: &str) -> Parse<'_> {
     let mut errors = Vec::new();
     let cst = Parser::new(text, &mut errors).parse(&mut errors);
     Parse { cst, errors }
@@ -88,7 +80,7 @@ pub fn parse_text(text: &str) -> Parse<'_> {
 /// Runs only the lexer on `text` and returns its errors as diagnostics, with
 /// their messages in `locale`.
 ///
-/// For tools that look at the lexer on its own; [`parse_text`] reports these
+/// For tools that look at the lexer on its own; [`parse`] reports these
 /// errors too.
 pub fn lex_diagnostics(text: &str, locale: Locale) -> Vec<Diagnostic> {
     let mut errors = ErrorSink::default();

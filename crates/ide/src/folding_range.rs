@@ -24,7 +24,7 @@ pub(crate) fn folding_ranges(text: &str) -> Vec<FoldingRange> {
     let index = LineIndex::new(text);
     let lines: Vec<&str> = index.lines().collect();
 
-    let parse = erabasic_analyze::parse_text(text);
+    let parse = erabasic_analyze::parse(text);
     let file = File::root(parse.cst());
 
     // The ranges from the AST come first so that they win over an
@@ -403,7 +403,7 @@ mod tests {
         // The empty body is a zero-width node after the indentation of
         // `REND`, i.e. on the `REND` line.
         let src = "@F\nREPEAT 3\n    REND\nIF 1\nELSE\nENDIF\n";
-        let parse = erabasic_analyze::parse_text(src);
+        let parse = erabasic_analyze::parse(src);
         assert_eq!(
             structure_ranges(File::root(parse.cst()), &LineIndex::new(src)),
             []
