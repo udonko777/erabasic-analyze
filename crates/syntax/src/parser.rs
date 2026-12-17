@@ -27,14 +27,10 @@ impl<'a> ParserCallbacks<'a> for Parser<'a> {
     }
 
     fn create_diagnostic(&self, span: Span, message: String) -> Self::Diagnostic {
-        // Every message of the generated parser is understood (see the tests
-        // of `ParseError`), so the fallback is never taken.
-        let kind = ParseError::from_message(&message).unwrap_or_else(|| {
-            debug_assert!(false, "unknown parser message: {message}");
-            ParseError::InvalidSyntax {
-                expected: Vec::new(),
-            }
-        });
+        // The messages are literals of the generated parser, all in a format
+        // `from_message` understands.
+        let kind = ParseError::from_message(&message)
+            .unwrap_or_else(|| panic!("unknown parser message: {message}"));
         SyntaxError::Parse { kind, span }
     }
 
