@@ -10,9 +10,10 @@ use erabasic_analyze::ast::{
     AstNode, DefineAttribute, Definition, DimDeclaration, File, Function, InnerDefinitionKind,
     PreProcessor,
 };
+use erabasic_analyze::line_index::LineIndex;
 use tower_lsp_server::ls_types::{DocumentSymbol, SymbolKind};
 
-use crate::line_index::LineIndex;
+use crate::line_index::LspLineIndex as _;
 
 /// Parses `text` and returns its outline.
 pub(crate) fn document_symbols(text: &str) -> Vec<DocumentSymbol> {

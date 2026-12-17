@@ -1822,8 +1822,6 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
- "codespan-reporting",
- "diagnostics",
  "erabasic-analyze",
  "itertools",
  "prettyplease",
@@ -1833,7 +1831,6 @@ dependencies = [
  "serde_json",
  "sha2",
  "syn 2.0.119",
- "syntax",
  "ungrammar",
  "walkdir",
  "xshell",

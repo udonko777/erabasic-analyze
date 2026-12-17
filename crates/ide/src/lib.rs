@@ -20,6 +20,7 @@ use std::collections::HashMap;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Mutex, OnceLock};
 
+use erabasic_analyze::line_index::LineIndex;
 use erabasic_analyze::{Diagnostic, Locale};
 use tower_lsp_server::jsonrpc::Result;
 use tower_lsp_server::ls_types::{
@@ -31,7 +32,7 @@ use tower_lsp_server::ls_types::{
 };
 use tower_lsp_server::{Client, LanguageServer, LspService, Server};
 
-use crate::line_index::LineIndex;
+use crate::line_index::LspLineIndex as _;
 
 /// Runs the language server over stdin/stdout until the client exits.
 pub async fn run_stdio() {

@@ -7,9 +7,8 @@ use std::io;
 use std::panic::{self, AssertUnwindSafe};
 use std::time::{Duration, Instant};
 
-use codespan_reporting::files::SimpleFile;
-use diagnostics::Diagnostic;
-use erabasic_analyze::SourceEncoding;
+use erabasic_analyze::line_index::LineIndex;
+use erabasic_analyze::{Diagnostic, SourceEncoding};
 use itertools::Itertools as _;
 
 use super::analyze::{Kind, Record, Stage};
@@ -140,12 +139,12 @@ impl Report {
         };
         let time = start.elapsed();
 
-        let file = SimpleFile::new(path, source);
+        let index = LineIndex::new(source);
         for (stage, diag) in &diags {
-            let record = Record::new(&file, *stage, diag);
+            let record = Record::new(path, &index, *stage, diag);
             let samples = self.samples.entry(record.kind.clone()).or_default();
             if samples.len() < self.max_samples {
-                samples.push(diagnostics::render(
+                samples.push(erabasic_analyze::diagnostics::render(
                     path,
                     source,
                     std::slice::from_ref(diag),
