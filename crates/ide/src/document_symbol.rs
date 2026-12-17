@@ -13,7 +13,7 @@ use erabasic_analyze::ast::{
 use erabasic_analyze::line_index::LineIndex;
 use tower_lsp_server::ls_types::{DocumentSymbol, SymbolKind};
 
-use crate::line_index::LspLineIndex as _;
+use crate::line_index;
 
 /// Parses `text` and returns its outline.
 pub(crate) fn document_symbols(text: &str) -> Vec<DocumentSymbol> {
@@ -128,8 +128,8 @@ fn symbol(
         kind,
         tags: None,
         deprecated: None,
-        range: index.range(span),
-        selection_range: index.range(name_span),
+        range: line_index::range(index, span),
+        selection_range: line_index::range(index, name_span),
         children: None,
     }
 }

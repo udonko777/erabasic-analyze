@@ -6,21 +6,14 @@
 use erabasic_analyze::line_index::{ColumnUnit, LineIndex};
 use tower_lsp_server::ls_types::{Position, Range};
 
-/// LSP positions from a [`LineIndex`].
-pub(crate) trait LspLineIndex {
-    /// The LSP position of a byte offset (see [`LineIndex::line_col`]).
-    fn position(&self, offset: usize) -> Position;
-
-    fn range(&self, span: std::ops::Range<usize>) -> Range {
-        Range::new(self.position(span.start), self.position(span.end))
-    }
+/// The LSP position of a byte offset (see [`LineIndex::line_col`]).
+pub(crate) fn position(index: &LineIndex<'_>, offset: usize) -> Position {
+    let lc = index.line_col(offset, ColumnUnit::Utf16);
+    Position::new(to_u32(lc.line), to_u32(lc.col))
 }
 
-impl LspLineIndex for LineIndex<'_> {
-    fn position(&self, offset: usize) -> Position {
-        let lc = self.line_col(offset, ColumnUnit::Utf16);
-        Position::new(to_u32(lc.line), to_u32(lc.col))
-    }
+pub(crate) fn range(index: &LineIndex<'_>, span: std::ops::Range<usize>) -> Range {
+    Range::new(position(index, span.start), position(index, span.end))
 }
 
 fn to_u32(n: usize) -> u32 {
@@ -35,9 +28,9 @@ mod tests {
     fn utf16_positions() {
         // "𠮷" is 2 UTF-16 units.
         let index = LineIndex::new("a\n𠮷x");
-        assert_eq!(index.position(6), Position::new(1, 2));
+        assert_eq!(position(&index, 6), Position::new(1, 2));
         assert_eq!(
-            index.range(0..7),
+            range(&index, 0..7),
             Range::new(Position::new(0, 0), Position::new(1, 3))
         );
     }

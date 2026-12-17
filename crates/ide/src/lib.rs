@@ -32,8 +32,6 @@ use tower_lsp_server::ls_types::{
 };
 use tower_lsp_server::{Client, LanguageServer, LspService, Server};
 
-use crate::line_index::LspLineIndex as _;
-
 /// Runs the language server over stdin/stdout until the client exits.
 pub async fn run_stdio() {
     let (service, socket) = LspService::new(|client| Backend {
@@ -244,7 +242,7 @@ fn to_lsp(index: &LineIndex<'_>, diag: &Diagnostic) -> lsp::Diagnostic {
         Severity::Warning => lsp::DiagnosticSeverity::WARNING,
     };
     lsp::Diagnostic {
-        range: index.range(diag.span.clone()),
+        range: line_index::range(index, diag.span.clone()),
         severity: Some(severity),
         code: Some(lsp::NumberOrString::String(diag.code.to_owned())),
         source: Some("erabasic".to_owned()),
