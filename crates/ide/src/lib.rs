@@ -20,6 +20,7 @@ use std::collections::HashMap;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Mutex, OnceLock};
 
+use erabasic_analyze::line_index::LineIndex;
 use erabasic_analyze::{Diagnostic, Locale};
 use tower_lsp_server::jsonrpc::Result;
 use tower_lsp_server::ls_types::{
@@ -30,8 +31,6 @@ use tower_lsp_server::ls_types::{
     TextDocumentSyncKind, Uri,
 };
 use tower_lsp_server::{Client, LanguageServer, LspService, Server};
-
-use crate::line_index::LineIndex;
 
 /// Runs the language server over stdin/stdout until the client exits.
 pub async fn run_stdio() {
@@ -230,7 +229,7 @@ fn option_locale(params: &InitializeParams) -> Option<&str> {
 /// Parses `text` and converts its syntax errors into LSP diagnostics, with
 /// their messages in `locale`.
 fn syntax_diagnostics(text: &str, locale: Locale) -> Vec<lsp::Diagnostic> {
-    let diags = erabasic_analyze::parse_text(text).diagnostics(locale);
+    let diags = erabasic_analyze::parse(text).diagnostics(locale);
     let index = LineIndex::new(text);
     diags.iter().map(|d| to_lsp(&index, d)).collect()
 }
@@ -243,7 +242,7 @@ fn to_lsp(index: &LineIndex<'_>, diag: &Diagnostic) -> lsp::Diagnostic {
         Severity::Warning => lsp::DiagnosticSeverity::WARNING,
     };
     lsp::Diagnostic {
-        range: index.range(diag.span.clone()),
+        range: line_index::range(index, diag.span.clone()),
         severity: Some(severity),
         code: Some(lsp::NumberOrString::String(diag.code.to_owned())),
         source: Some("erabasic".to_owned()),

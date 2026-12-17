@@ -10,13 +10,14 @@ use erabasic_analyze::ast::{
     AstNode, DefineAttribute, Definition, DimDeclaration, File, Function, InnerDefinitionKind,
     PreProcessor,
 };
+use erabasic_analyze::line_index::LineIndex;
 use tower_lsp_server::ls_types::{DocumentSymbol, SymbolKind};
 
-use crate::line_index::LineIndex;
+use crate::line_index;
 
 /// Parses `text` and returns its outline.
 pub(crate) fn document_symbols(text: &str) -> Vec<DocumentSymbol> {
-    let parse = erabasic_analyze::parse_text(text);
+    let parse = erabasic_analyze::parse(text);
     let index = LineIndex::new(text);
     File::root(parse.cst())
         .definitions()
@@ -127,8 +128,8 @@ fn symbol(
         kind,
         tags: None,
         deprecated: None,
-        range: index.range(span),
-        selection_range: index.range(name_span),
+        range: line_index::range(index, span),
+        selection_range: line_index::range(index, name_span),
         children: None,
     }
 }

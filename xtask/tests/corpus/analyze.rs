@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use codespan_reporting::files::SimpleFile;
+use erabasic_analyze::line_index::LineIndex;
 use xtask::corpus::analyze::{Kind, Record, Stage, is_script};
 
 use crate::corpus::error;
@@ -27,8 +27,8 @@ fn stage_and_kind_display() {
 
 #[test]
 fn record_uses_span() {
-    let file = SimpleFile::new("a.erb", "abc\ndef");
-    let record = Record::new(&file, Stage::Lex, &error::error("bad", 5..7));
+    let index = LineIndex::new("abc\ndef");
+    let record = Record::new("a.erb", &index, Stage::Lex, &error::error("bad", 5..7));
     assert_eq!(
         record,
         Record {
@@ -49,8 +49,8 @@ fn record_uses_span() {
 
 #[test]
 fn record_json_is_flat() {
-    let file = SimpleFile::new("a.erb", "abc");
-    let record = Record::new(&file, Stage::Parse, &error::error("bad", 1..2));
+    let index = LineIndex::new("abc");
+    let record = Record::new("a.erb", &index, Stage::Parse, &error::error("bad", 1..2));
     assert_eq!(
         serde_json::to_string(&record).unwrap(),
         r#"{"file":"a.erb","stage":"parse","code":"EB9999","message":"bad","line":1,"col":2,"start":1,"end":2,"text":"b"}"#

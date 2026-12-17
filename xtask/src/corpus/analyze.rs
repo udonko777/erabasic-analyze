@@ -3,10 +3,8 @@
 use std::fmt;
 use std::path::Path;
 
-use codespan_reporting::files::{Files as _, SimpleFile};
-use diagnostics::{Diagnostic, Locale, ToDiagnostic as _};
-use syntax::lexer::{ErrorSink, tokenize};
-use syntax::parser::{Parser, SyntaxError};
+use erabasic_analyze::line_index::{ColumnUnit, LineIndex};
+use erabasic_analyze::{Diagnostic, Locale, Phase};
 
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, clap::ValueEnum, serde::Serialize,
@@ -17,6 +15,15 @@ pub enum Stage {
     Lex,
     /// Run the lexer and the parser
     Parse,
+}
+
+impl From<Phase> for Stage {
+    fn from(phase: Phase) -> Self {
+        match phase {
+            Phase::Lex => Self::Lex,
+            Phase::Parse => Self::Parse,
+        }
+    }
 }
 
 impl fmt::Display for Stage {
@@ -60,24 +67,24 @@ pub struct Record {
 }
 
 impl Record {
-    /// Describes `diag` by its span in `file`.
-    pub fn new(file: &SimpleFile<&str, &str>, stage: Stage, diag: &Diagnostic) -> Self {
+    /// Describes `diag` by its span in the file `file`, whose text `index` indexes.
+    pub fn new(file: &str, index: &LineIndex<'_>, stage: Stage, diag: &Diagnostic) -> Self {
         let span = diag.span.clone();
-        let loc = file.location((), span.start).ok();
+        let loc = index.line_col(span.start, ColumnUnit::Char);
         Self {
-            file: file.name().to_string(),
+            file: file.to_owned(),
             kind: Kind {
                 stage,
                 code: diag.code.to_owned(),
                 message: diag.message.clone(),
             },
-            line: loc.as_ref().map_or(0, |l| l.line_number),
-            col: loc.as_ref().map_or(0, |l| l.column_number),
-            text: file
-                .source()
+            line: loc.line + 1,
+            col: loc.col + 1,
+            text: index
+                .text()
                 .get(span.clone())
                 .unwrap_or_default()
-                .to_string(),
+                .to_owned(),
             start: span.start,
             end: span.end,
         }
@@ -94,32 +101,14 @@ pub fn is_script(path: &Path) -> bool {
 /// Messages are in English, so that reports do not depend on the environment.
 pub fn diagnose(stage: Stage, source: &str) -> Vec<(Stage, Diagnostic)> {
     match stage {
-        Stage::Lex => {
-            let mut errors = ErrorSink::default();
-            tokenize(source, &mut errors);
-            errors
-                .into_iter()
-                .map(|(kind, span)| {
-                    (
-                        Stage::Lex,
-                        SyntaxError::Lex { kind, span }.to_diagnostic(Locale::En),
-                    )
-                })
-                .collect()
-        }
-        Stage::Parse => {
-            let mut errors = Vec::new();
-            Parser::new(source, &mut errors).parse(&mut errors);
-            errors
-                .iter()
-                .map(|e| {
-                    let stage = match e {
-                        SyntaxError::Lex { .. } => Stage::Lex,
-                        SyntaxError::Parse { .. } => Stage::Parse,
-                    };
-                    (stage, e.to_diagnostic(Locale::En))
-                })
-                .collect()
-        }
+        Stage::Lex => erabasic_analyze::lex_diagnostics(source, Locale::En)
+            .into_iter()
+            .map(|diag| (Stage::Lex, diag))
+            .collect(),
+        Stage::Parse => erabasic_analyze::parse(source)
+            .diagnostics_by_phase(Locale::En)
+            .into_iter()
+            .map(|(phase, diag)| (phase.into(), diag))
+            .collect(),
     }
 }
