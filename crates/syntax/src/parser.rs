@@ -25,6 +25,7 @@ impl<'a> ParserCallbacks<'a> for Parser<'a> {
         );
         tokens
     }
+
     fn create_diagnostic(&self, span: Span, message: String) -> Self::Diagnostic {
         // Every message of the generated parser is understood (see the tests
         // of `ParseError`), so the fallback is never taken.
