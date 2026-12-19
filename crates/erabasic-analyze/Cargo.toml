@@ -1,14 +1,15 @@
 [package]
 name = "erabasic-analyze"
-version = "0.1.0"
-edition = "2024"
-license = "MIT OR Apache-2.0"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
 
 [dependencies]
-ast = { path = "../ast" }
-diagnostics = { path = "../diagnostics" }
-encoding-resolve = { path = "../encoding-resolve" }
-syntax = { path = "../syntax" }
+ast = { workspace = true }
+diagnostics = { workspace = true }
+encoding-resolve = { workspace = true }
+syntax = { workspace = true }
 
 [lints]
 workspace = true
