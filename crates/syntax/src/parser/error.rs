@@ -1,4 +1,4 @@
-use crate::model::Severity;
+use crate::model::{Severity, Span};
 
 /// An error found by the parser.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -11,13 +11,80 @@ pub enum ParseError {
         /// Possibly empty.
         expected: Vec<String>,
     },
+    /// A block was not closed: the token where its closing keyword should
+    /// have come (the diagnostic's span) is something else, such as the end
+    /// of the function or another block's closing keyword.
+    UnclosedBlock {
+        /// The kind of the block.
+        block: BlockKind,
+        /// The keyword that opened the block, such as `IF`.
+        open: Span,
+        /// What came instead of the closing keyword.
+        found: Found,
+    },
+}
+
+/// The kinds of block that a closing keyword ends.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BlockKind {
+    /// `IF` ... `ENDIF`
+    If,
+    /// `SELECTCASE` ... `ENDSELECT`
+    SelectCase,
+    /// `REPEAT` ... `REND`
+    Repeat,
+    /// `FOR` ... `NEXT`
+    For,
+    /// `WHILE` ... `WEND`
+    While,
+    /// `DO` ... `LOOP`
+    Do,
+}
+
+impl BlockKind {
+    /// The keyword that opens the block, such as `IF`.
+    pub fn open_keyword(self) -> &'static str {
+        match self {
+            Self::If => "IF",
+            Self::SelectCase => "SELECTCASE",
+            Self::Repeat => "REPEAT",
+            Self::For => "FOR",
+            Self::While => "WHILE",
+            Self::Do => "DO",
+        }
+    }
+
+    /// The keyword that closes the block, such as `ENDIF`.
+    pub fn close_keyword(self) -> &'static str {
+        match self {
+            Self::If => "ENDIF",
+            Self::SelectCase => "ENDSELECT",
+            Self::Repeat => "REND",
+            Self::For => "NEXT",
+            Self::While => "WEND",
+            Self::Do => "LOOP",
+        }
+    }
+}
+
+/// What came where a block's closing keyword should have.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Found {
+    /// The end of the file.
+    EndOfFile,
+    /// The next function, at its `@`.
+    Function,
+    /// The closing keyword of another kind of block, such as `NEXT` for an `IF`.
+    Close(BlockKind),
+    /// Anything else.
+    Other,
 }
 
 impl ParseError {
     /// How serious the error is.
     pub fn severity(&self) -> Severity {
         match self {
-            Self::InvalidSyntax { .. } => Severity::Error,
+            Self::InvalidSyntax { .. } | Self::UnclosedBlock { .. } => Severity::Error,
         }
     }
 

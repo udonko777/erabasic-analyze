@@ -1,0 +1,15 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/errors/unclosed_block_after_error.erb
+---
+File [0..52]
+└─ Function [44..52]
+   ├─ Name "F" [45..46]
+   └─ FunctionBody [47..52]
+      └─ BlockIf [47..52]
+         ├─ IfBranch [47..52]
+         │  ├─ IfHead [47..52]
+         │  │  └─ ParenExpr [50..51]
+         │  └─ StructureBody [52..52]
+         └─ IfEnd [52..52]

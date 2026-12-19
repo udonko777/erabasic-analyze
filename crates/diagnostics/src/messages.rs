@@ -8,7 +8,7 @@ mod ja;
 mod zh_cn;
 
 use syntax::lexer::LexerError;
-use syntax::parser::ParseError;
+use syntax::parser::{BlockKind, Found, ParseError};
 
 use crate::Locale;
 
@@ -25,6 +25,15 @@ trait Messages {
     /// this locale. `None` keeps the name as the grammar spells it, as for
     /// the literal tokens such as `'IF'`.
     fn token_name(name: &str) -> Option<&'static str>;
+
+    /// The message of a block left open: `open` (such as `IF`) has no
+    /// matching `close` (such as `ENDIF`).
+    fn unclosed_block(open: &str, close: &str) -> String;
+
+    /// The label at where the closing keyword `close` should have come, given
+    /// what came instead. `found_close` is the keyword found for
+    /// [`Found::Close`].
+    fn unclosed_block_found(found: Found, close: &str, found_close: &str) -> String;
 }
 
 pub(crate) fn lexer(locale: Locale, err: &LexerError) -> &'static str {
@@ -53,6 +62,24 @@ fn parse_in<M: Messages>(err: &ParseError) -> String {
                 .collect();
             M::invalid_syntax(&expected)
         }
+        ParseError::UnclosedBlock { block, .. } => {
+            M::unclosed_block(block.open_keyword(), block.close_keyword())
+        }
+    }
+}
+
+/// The label of a block left open at where its closing keyword should have
+/// come, in `locale`.
+pub(crate) fn unclosed_block_found(locale: Locale, block: BlockKind, found: Found) -> String {
+    let close = block.close_keyword();
+    let found_close = match found {
+        Found::Close(other) => other.close_keyword(),
+        _ => "",
+    };
+    match locale {
+        Locale::En => en::En::unclosed_block_found(found, close, found_close),
+        Locale::Ja => ja::Ja::unclosed_block_found(found, close, found_close),
+        Locale::ZhCn => zh_cn::ZhCn::unclosed_block_found(found, close, found_close),
     }
 }
 
@@ -94,6 +121,31 @@ mod tests {
             "構文エラー: <識別子> が必要です"
         );
         assert_eq!(parse(Locale::Ja, &invalid_syntax(&[])), "構文エラー");
+    }
+
+    #[test]
+    fn unclosed_block_messages() {
+        let err = ParseError::UnclosedBlock {
+            block: BlockKind::If,
+            open: 0..2,
+            found: Found::Close(BlockKind::For),
+        };
+        assert_eq!(
+            parse(Locale::En, &err),
+            "`IF` is not closed: missing `ENDIF`"
+        );
+        assert_eq!(
+            parse(Locale::Ja, &err),
+            "`IF` が閉じられていません: `ENDIF` がありません"
+        );
+        assert_eq!(
+            unclosed_block_found(Locale::En, BlockKind::If, Found::Close(BlockKind::For)),
+            "`NEXT` found here instead of `ENDIF`"
+        );
+        assert_eq!(
+            unclosed_block_found(Locale::Ja, BlockKind::Do, Found::EndOfFile),
+            "`LOOP` がないままファイルが終わっています"
+        );
     }
 
     /// The names of the tokens in the grammar that are described in words,

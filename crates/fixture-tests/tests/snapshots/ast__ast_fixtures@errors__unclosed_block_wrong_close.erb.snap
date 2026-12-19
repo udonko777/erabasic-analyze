@@ -1,0 +1,30 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/errors/unclosed_block_wrong_close.erb
+---
+File [0..107]
+└─ Function [51..107]
+   ├─ Name "F" [52..53]
+   └─ FunctionBody [54..107]
+      └─ BlockIf [54..98]
+         ├─ IfBranch [54..92]
+         │  ├─ IfHead [54..59]
+         │  │  └─ NumericLiteral "1" [57..58]
+         │  └─ StructureBody [63..92]
+         │     └─ BlockForNext [63..92]
+         │        ├─ ForHead [63..75]
+         │        │  ├─ ForCounter [67..68]
+         │        │  │  └─ VariableAccess "I" [67..68]
+         │        │  │     └─ NameRef "I" [67..68]
+         │        │  ├─ ForStart [70..71]
+         │        │  │  └─ NumericLiteral "0" [70..71]
+         │        │  └─ ForLimit [73..74]
+         │        │     └─ NumericLiteral "3" [73..74]
+         │        ├─ StructureBody [83..92]
+         │        └─ ForEnd [92..92]
+         └─ IfEnd [92..98]
+
+--- uncovered ---
+command_raw_string "PRINTL a\n" [83..92]
+command_raw_string "PRINTL b\n" [98..107]

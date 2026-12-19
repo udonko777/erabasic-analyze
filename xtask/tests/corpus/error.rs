@@ -12,5 +12,6 @@ pub(super) fn error(message: &str, range: Range<usize>) -> Diagnostic {
         code: CODE,
         message: message.to_owned(),
         span: range,
+        labels: Vec::new(),
     }
 }

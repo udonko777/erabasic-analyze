@@ -1,0 +1,76 @@
+---
+source: crates/fixture-tests/tests/cst.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/errors/unclosed_block_wrong_close.erb
+---
+file [0..107]
+    empty_line [0..51]
+        line_termination [0..51]
+            Comment "; the inner FOR is not closed, but the outer IF is" [0..50]
+            LineTerminator "\n" [50..51]
+    function [51..107]
+        At "@" [51..52]
+        name [52..53]
+            Identifier "F" [52..53]
+        line_termination [53..54]
+            LineTerminator "\n" [53..54]
+        function_body [54..107]
+            block_if [54..98]
+                if_branch [54..92]
+                    if_head [54..59]
+                        If "IF" [54..56]
+                        Whitespace " " [56..57]
+                        numeric_literal [57..58]
+                            DecimalConst "1" [57..58]
+                        line_termination [58..59]
+                            LineTerminator "\n" [58..59]
+                    Whitespace "    " [59..63]
+                    structure_body [63..92]
+                        block_for_next [63..92]
+                            for_head [63..75]
+                                For "FOR" [63..66]
+                                Whitespace " " [66..67]
+                                for_counter [67..68]
+                                    variable_access [67..68]
+                                        name_ref [67..68]
+                                            Identifier "I" [67..68]
+                                Comma "," [68..69]
+                                Whitespace " " [69..70]
+                                for_start [70..71]
+                                    numeric_literal [70..71]
+                                        DecimalConst "0" [70..71]
+                                Comma "," [71..72]
+                                Whitespace " " [72..73]
+                                for_limit [73..74]
+                                    numeric_literal [73..74]
+                                        DecimalConst "3" [73..74]
+                                line_termination [74..75]
+                                    LineTerminator "\n" [74..75]
+                            Whitespace "        " [75..83]
+                            structure_body [83..92]
+                                command_raw_string [83..92]
+                                    RawStringCommand "PRINTL" [83..89]
+                                    Whitespace " " [89..90]
+                                    RawString "a" [90..91]
+                                    LineTerminator "\n" [91..92]
+                            for_end [92..92]
+                                line_termination [92..92]
+                if_end [92..98]
+                    EndIf "ENDIF" [92..97]
+                    line_termination [97..98]
+                        LineTerminator "\n" [97..98]
+            command_raw_string [98..107]
+                RawStringCommand "PRINTL" [98..104]
+                Whitespace " " [104..105]
+                RawString "b" [105..106]
+                LineTerminator "\n" [106..107]
+
+--- diagnostics ---
+error[EB2002]: `FOR` is not closed: missing `NEXT`
+  ┌─ fixture.erb:4:5
+  │
+4 │     FOR I, 0, 3
+  │     ^^^
+5 │         PRINTL a
+6 │ ENDIF
+  │ ----- `ENDIF` found here instead of `NEXT`

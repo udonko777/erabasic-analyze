@@ -1,6 +1,7 @@
 //! Japanese messages.
 
 use syntax::lexer::LexerError;
+use syntax::parser::Found;
 
 use super::Messages;
 
@@ -66,6 +67,19 @@ impl Messages for Ja {
             .iter()
             .find(|(n, _)| *n == name)
             .map(|(_, t)| *t)
+    }
+
+    fn unclosed_block(open: &str, close: &str) -> String {
+        format!("`{open}` が閉じられていません: `{close}` がありません")
+    }
+
+    fn unclosed_block_found(found: Found, close: &str, found_close: &str) -> String {
+        match found {
+            Found::EndOfFile => format!("`{close}` がないままファイルが終わっています"),
+            Found::Function => format!("`{close}` がないまま関数が終わっています"),
+            Found::Close(_) => format!("`{close}` ではなく `{found_close}` があります"),
+            Found::Other => format!("ここに `{close}` が必要です"),
+        }
     }
 }
 
