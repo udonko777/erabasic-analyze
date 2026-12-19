@@ -23,7 +23,8 @@ use codespan_reporting::files::SimpleFile;
 use codespan_reporting::term::termcolor::{ColorChoice, StandardStream};
 use codespan_reporting::term::{self, Config};
 use syntax::lexer::LexerError;
-use syntax::parser::{ParseError, SyntaxError};
+use syntax::parser::ParseError;
+use syntax::syntax_error::SyntaxError;
 
 /// How serious a [`Diagnostic`] is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
