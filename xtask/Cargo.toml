@@ -1,6 +1,6 @@
 [package]
 name = "xtask"
-version = "0.1.0"
+version.workspace = true
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
@@ -16,9 +16,9 @@ name = "tests"
 path = "tests/main.rs"
 
 [dependencies]
-erabasic-analyze = { path = "../crates/erabasic-analyze" }
-clap = { version = "4", features = ["derive"] }
-serde_json = "1"
+erabasic-analyze = { workspace = true }
+clap = { workspace = true }
+serde_json = { workspace = true }
 walkdir = "2.5.0"
 itertools = "0.15.0"
 anyhow = "1.0.104"

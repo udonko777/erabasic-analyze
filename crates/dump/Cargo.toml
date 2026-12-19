@@ -1,18 +1,19 @@
 [package]
 name = "dump"
-version = "0.1.0"
-edition = "2024"
-license = "MIT OR Apache-2.0"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
 
 [[bin]]
 name = "dump"
 path = "src/main.rs"
 
 [dependencies]
-syntax = { path = "../syntax" }
-ast = { path = "../ast", features = ["debug"] }
-erabasic-analyze = { path = "../erabasic-analyze" }
-clap = { version = "4", features = ["derive"] }
+syntax = { workspace = true }
+ast = { workspace = true, features = ["debug"] }
+erabasic-analyze = { workspace = true }
+clap = { workspace = true }
 
 [lints]
 workspace = true
