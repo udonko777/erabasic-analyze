@@ -62,17 +62,7 @@ impl Parser<'_> {
         diags: &mut Vec<SyntaxError>,
     ) {
         let grammar = block.grammar();
-        let closed = self
-            .cst
-            .children(node)
-            .filter(|&child| self.cst.match_rule(child, grammar.end_rule))
-            .last()
-            .is_some_and(|end| {
-                self.cst
-                    .children(end)
-                    .any(|child| self.cst.match_token(child, grammar.close).is_some())
-            });
-        if closed {
+        if self.has_closing_keyword(node, &grammar) {
             return;
         }
         let Some(open) = self.find_token(node, grammar.open) else {
@@ -80,28 +70,47 @@ impl Parser<'_> {
         };
 
         let span = self.span();
-        let close = block.close_keyword();
-        // lelwel quotes a keyword in a list of tokens (`'ENDIF'`), not alone (`ENDIF`).
-        let quoted = format!("'{close}'");
-        if let Some(SyntaxError::Parse {
-            kind: ParseError::InvalidSyntax { expected },
-            span: last,
-        }) = diags.last()
-            && *last == span
-            && expected.iter().any(|e| *e == quoted || e == close)
-        {
+        if is_generic_error_for(diags.last(), &span, block) {
             diags.pop();
         }
-
-        let found = match self.current {
-            Token::EOF => Found::EndOfFile,
-            Token::At => Found::Function,
-            token => BlockKind::closed_by(token).map_or(Found::Other, Found::Close),
-        };
         diags.push(SyntaxError::Parse {
-            kind: ParseError::UnclosedBlock { block, open, found },
+            kind: ParseError::UnclosedBlock {
+                block,
+                open,
+                found: self.found_instead_of_close(),
+            },
             span,
         });
+    }
+
+    /// Whether the last closing line of `node` holds the closing keyword.
+    ///
+    /// The closing line's node is created even when its keyword is missing,
+    /// so finding the node is not enough.
+    fn has_closing_keyword(&self, node: NodeRef, grammar: &BlockGrammar) -> bool {
+        let Some(end) = self
+            .cst
+            .children(node)
+            .filter(|&child| self.cst.match_rule(child, grammar.end_rule))
+            .last()
+        else {
+            return false;
+        };
+        self.cst
+            .children(end)
+            .any(|child| self.cst.match_token(child, grammar.close).is_some())
+    }
+
+    /// What the current token, standing where a closing keyword should be, is.
+    fn found_instead_of_close(&self) -> Found {
+        match self.current {
+            Token::EOF => Found::EndOfFile,
+            Token::At => Found::Function,
+            token => match BlockKind::closed_by(token) {
+                Some(other) => Found::Close(other),
+                None => Found::Other,
+            },
+        }
     }
 
     /// The span of the first `token` in `node`, depth first.
@@ -113,4 +122,20 @@ impl Parser<'_> {
                 Node::Rule(..) => self.find_token(child, token),
             })
     }
+}
+
+/// Whether `diag` is the generic error the generated parser reported at
+/// `span` for the missing closing keyword of `block`.
+fn is_generic_error_for(diag: Option<&SyntaxError>, span: &Span, block: BlockKind) -> bool {
+    let Some(SyntaxError::Parse {
+        kind: ParseError::InvalidSyntax { expected },
+        span: diag_span,
+    }) = diag
+    else {
+        return false;
+    };
+    let close = block.close_keyword();
+    // lelwel quotes a keyword in a list of tokens (`'ENDIF'`), not alone (`ENDIF`).
+    let quoted = format!("'{close}'");
+    diag_span == span && expected.iter().any(|e| *e == quoted || e == close)
 }
