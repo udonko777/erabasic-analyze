@@ -6,11 +6,21 @@ members = ["crates/syntax", "crates/diagnostics", "crates/fixture-tests", "crate
 unreachable_pub = "deny"
 
 [workspace.dependencies]
+# internal crates
+ast = { path = "crates/ast" }
+diagnostics = { path = "crates/diagnostics" }
+encoding-resolve = { path = "crates/encoding-resolve" }
+erabasic-analyze = { path = "crates/erabasic-analyze" }
+syntax = { path = "crates/syntax" }
+
+# external crates
 logos = "0.16"
 codespan-reporting = "0.13"
 lelwel = "0.10"
 encoding_rs = "0.8"
 insta = { version = "1", features = ["glob"] }
+clap = { version = "4", features = ["derive"] }
+serde_json = "1"
 
 [workspace.package]
 version = "0.1.0"
