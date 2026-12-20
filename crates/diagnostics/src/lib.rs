@@ -23,7 +23,8 @@ use codespan_reporting::files::SimpleFile;
 use codespan_reporting::term::termcolor::{ColorChoice, StandardStream};
 use codespan_reporting::term::{self, Config};
 use syntax::lexer::LexerError;
-use syntax::parser::SyntaxError;
+use syntax::parser::ParseError;
+use syntax::syntax_error::SyntaxError;
 
 /// How serious a [`Diagnostic`] is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -42,6 +43,18 @@ pub struct Diagnostic {
     pub message: String,
     /// The byte range of the source the diagnostic points at.
     pub span: Range<usize>,
+    /// Other places in the source that explain the diagnostic, such as where
+    /// an unclosed block ends.
+    pub labels: Vec<SecondaryLabel>,
+}
+
+/// A place in the source, other than its own, that a [`Diagnostic`] refers to.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SecondaryLabel {
+    /// The byte range of the source.
+    pub span: Range<usize>,
+    /// What the place has to do with the diagnostic, in the diagnostic's locale.
+    pub message: String,
 }
 
 impl Diagnostic {
@@ -54,6 +67,12 @@ impl Diagnostic {
             .with_code(self.code)
             .with_message(&self.message)
             .with_label(Label::primary((), self.span.clone()))
+            .with_labels(
+                self.labels
+                    .iter()
+                    .map(|l| Label::secondary((), l.span.clone()).with_message(&l.message))
+                    .collect(),
+            )
     }
 }
 
@@ -67,13 +86,29 @@ impl ToDiagnostic for SyntaxError {
     fn to_diagnostic(&self, locale: Locale) -> Diagnostic {
         let (code, message) = match self {
             Self::Lex { kind, .. } => (lexer_code(kind), messages::lexer(locale, kind).to_owned()),
-            Self::Parse { message, .. } => (PARSE_CODE, messages::parse(locale, message)),
+            Self::Parse { kind, .. } => (parse_code(kind), messages::parse(locale, kind)),
+        };
+        let (span, labels) = match self {
+            // Points at the keyword left open, which is easier to find than
+            // where the block runs out (often the end of the file).
+            Self::Parse {
+                kind: ParseError::UnclosedBlock { block, open, found },
+                span,
+            } => (
+                open.clone(),
+                vec![SecondaryLabel {
+                    span: span.clone(),
+                    message: messages::unclosed_block_found(locale, *block, *found),
+                }],
+            ),
+            _ => (self.span().clone(), Vec::new()),
         };
         Diagnostic {
             severity: severity(self.severity()),
             code,
             message,
-            span: self.span().clone(),
+            span,
+            labels,
         }
     }
 }
@@ -94,9 +129,12 @@ fn severity(severity: syntax::model::Severity) -> Severity {
 // A code never changes its meaning: never renumber or reuse one. A removed
 // diagnostic leaves its code unused, and a new one takes the next free code.
 
-/// The code of every grammar error from the generated parser, which only
-/// gives a message.
-const PARSE_CODE: &str = "EB2001";
+fn parse_code(err: &ParseError) -> &'static str {
+    match err {
+        ParseError::InvalidSyntax { .. } => "EB2001",
+        ParseError::UnclosedBlock { .. } => "EB2002",
+    }
+}
 
 fn lexer_code(err: &LexerError) -> &'static str {
     match err {

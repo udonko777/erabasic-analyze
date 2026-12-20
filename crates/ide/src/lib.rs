@@ -74,7 +74,8 @@ impl Backend {
 
     async fn check(&self, uri: Uri, version: i32, text: &str) {
         let locale = self.locale();
-        let diags = match catch_unwind(AssertUnwindSafe(|| syntax_diagnostics(text, locale))) {
+        let diags = match catch_unwind(AssertUnwindSafe(|| syntax_diagnostics(&uri, text, locale)))
+        {
             Ok(diags) => diags,
             Err(_) => {
                 // Keep the server alive: a parser bug should not take down the
@@ -226,15 +227,15 @@ fn option_locale(params: &InitializeParams) -> Option<&str> {
         .and_then(|locale| locale.as_str())
 }
 
-/// Parses `text` and converts its syntax errors into LSP diagnostics, with
-/// their messages in `locale`.
-fn syntax_diagnostics(text: &str, locale: Locale) -> Vec<lsp::Diagnostic> {
+/// Parses `text`, the document `uri`, and converts its syntax errors into LSP
+/// diagnostics, with their messages in `locale`.
+fn syntax_diagnostics(uri: &Uri, text: &str, locale: Locale) -> Vec<lsp::Diagnostic> {
     let diags = erabasic_analyze::parse(text).diagnostics(locale);
     let index = LineIndex::new(text);
-    diags.iter().map(|d| to_lsp(&index, d)).collect()
+    diags.iter().map(|d| to_lsp(uri, &index, d)).collect()
 }
 
-fn to_lsp(index: &LineIndex<'_>, diag: &Diagnostic) -> lsp::Diagnostic {
+fn to_lsp(uri: &Uri, index: &LineIndex<'_>, diag: &Diagnostic) -> lsp::Diagnostic {
     use erabasic_analyze::Severity;
 
     let severity = match diag.severity {
@@ -247,6 +248,18 @@ fn to_lsp(index: &LineIndex<'_>, diag: &Diagnostic) -> lsp::Diagnostic {
         code: Some(lsp::NumberOrString::String(diag.code.to_owned())),
         source: Some("erabasic".to_owned()),
         message: diag.message.clone(),
+        related_information: (!diag.labels.is_empty()).then(|| {
+            diag.labels
+                .iter()
+                .map(|label| lsp::DiagnosticRelatedInformation {
+                    location: lsp::Location::new(
+                        uri.clone(),
+                        line_index::range(index, label.span.clone()),
+                    ),
+                    message: label.message.clone(),
+                })
+                .collect()
+        }),
         ..lsp::Diagnostic::default()
     }
 }
@@ -254,6 +267,11 @@ fn to_lsp(index: &LineIndex<'_>, diag: &Diagnostic) -> lsp::Diagnostic {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn syntax_diagnostics(text: &str, locale: Locale) -> Vec<lsp::Diagnostic> {
+        let uri: Uri = "file:///test.erb".parse().unwrap();
+        super::syntax_diagnostics(&uri, text, locale)
+    }
 
     #[test]
     fn reports_syntax_error_position() {
@@ -274,6 +292,23 @@ mod tests {
             syntax_diagnostics("@F\r\nA = 1\r\n", Locale::En),
             Vec::new()
         );
+    }
+
+    #[test]
+    fn unclosed_block_points_at_its_end() {
+        let diags = syntax_diagnostics("@F\r\nIF 1\r\n@G\r\n", Locale::En);
+        assert_eq!(diags.len(), 1, "{diags:#?}");
+        assert_eq!(
+            diags[0].code,
+            Some(lsp::NumberOrString::String("EB2002".to_owned()))
+        );
+        assert_eq!(diags[0].range.start, lsp::Position::new(1, 0));
+        let related = diags[0]
+            .related_information
+            .as_ref()
+            .expect("no related information");
+        assert_eq!(related.len(), 1, "{related:#?}");
+        assert_eq!(related[0].location.range.start, lsp::Position::new(2, 0));
     }
 
     #[test]

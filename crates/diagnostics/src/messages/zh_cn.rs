@@ -4,6 +4,7 @@
 //! be wrong. Corrections are welcome.
 
 use syntax::lexer::LexerError;
+use syntax::parser::Found;
 
 use super::Messages;
 
@@ -52,6 +53,19 @@ impl Messages for ZhCn {
             .iter()
             .find(|(n, _)| *n == name)
             .map(|(_, t)| *t)
+    }
+
+    fn unclosed_block(open: &str, close: &str) -> String {
+        format!("`{open}` 未闭合：缺少 `{close}`")
+    }
+
+    fn unclosed_block_found(found: Found, close: &str, found_close: &str) -> String {
+        match found {
+            Found::EndOfFile => format!("文件在此结束，缺少 `{close}`"),
+            Found::Function => format!("函数在此结束，缺少 `{close}`"),
+            Found::Close(_) => format!("此处应为 `{close}`，却出现了 `{found_close}`"),
+            Found::Other => format!("此处应为 `{close}`"),
+        }
     }
 }
 

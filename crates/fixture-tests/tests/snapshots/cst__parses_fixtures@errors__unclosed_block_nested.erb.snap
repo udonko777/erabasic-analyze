@@ -1,0 +1,87 @@
+---
+source: crates/fixture-tests/tests/cst.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/errors/unclosed_block_nested.erb
+---
+file [0..125]
+    empty_line [0..67]
+        line_termination [0..67]
+            Comment "; nested blocks left open at the end of the file: each is reported" [0..66]
+            LineTerminator "\n" [66..67]
+    function [67..125]
+        At "@" [67..68]
+        name [68..69]
+            Identifier "F" [68..69]
+        line_termination [69..70]
+            LineTerminator "\n" [69..70]
+        function_body [70..125]
+            block_if [70..125]
+                if_branch [70..125]
+                    if_head [70..75]
+                        If "IF" [70..72]
+                        Whitespace " " [72..73]
+                        numeric_literal [73..74]
+                            DecimalConst "1" [73..74]
+                        line_termination [74..75]
+                            LineTerminator "\n" [74..75]
+                    Whitespace "    " [75..79]
+                    structure_body [79..125]
+                        block_while_wend [79..125]
+                            while_head [79..87]
+                                While "WHILE" [79..84]
+                                Whitespace " " [84..85]
+                                numeric_literal [85..86]
+                                    DecimalConst "1" [85..86]
+                                line_termination [86..87]
+                                    LineTerminator "\n" [86..87]
+                            Whitespace "        " [87..95]
+                            structure_body [95..125]
+                                block_repeat [95..125]
+                                    repeat_head [95..104]
+                                        Repeat "REPEAT" [95..101]
+                                        Whitespace " " [101..102]
+                                        numeric_literal [102..103]
+                                            DecimalConst "3" [102..103]
+                                        line_termination [103..104]
+                                            LineTerminator "\n" [103..104]
+                                    Whitespace "            " [104..116]
+                                    structure_body [116..125]
+                                        command_raw_string [116..125]
+                                            RawStringCommand "PRINTL" [116..122]
+                                            Whitespace " " [122..123]
+                                            RawString "a" [123..124]
+                                            LineTerminator "\n" [124..125]
+                                    repeat_end [125..125]
+                                        line_termination [125..125]
+                            while_end [125..125]
+                                line_termination [125..125]
+                if_end [125..125]
+                    line_termination [125..125]
+
+--- diagnostics ---
+error[EB2002]: `REPEAT` is not closed: missing `REND`
+  ┌─ fixture.erb:5:9
+  │
+5 │         REPEAT 3
+  │         ^^^^^^
+6 │             PRINTL a
+7 │ 
+  │ - the file ends here without `REND`
+
+error[EB2002]: `WHILE` is not closed: missing `WEND`
+  ┌─ fixture.erb:4:5
+  │
+4 │     WHILE 1
+  │     ^^^^^
+  ·
+7 │ 
+  │ - the file ends here without `WEND`
+
+error[EB2002]: `IF` is not closed: missing `ENDIF`
+  ┌─ fixture.erb:3:1
+  │
+3 │ IF 1
+  │ ^^
+  ·
+7 │ 
+  │ - the file ends here without `ENDIF`

@@ -1,6 +1,7 @@
 //! English messages, the fallback for other languages.
 
 use syntax::lexer::LexerError;
+use syntax::parser::Found;
 
 use super::Messages;
 
@@ -63,5 +64,18 @@ impl Messages for En {
 
     fn token_name(_: &str) -> Option<&'static str> {
         None
+    }
+
+    fn unclosed_block(open: &str, close: &str) -> String {
+        format!("`{open}` is not closed: missing `{close}`")
+    }
+
+    fn unclosed_block_found(found: Found, close: &str, found_close: &str) -> String {
+        match found {
+            Found::EndOfFile => format!("the file ends here without `{close}`"),
+            Found::Function => format!("the function ends here without `{close}`"),
+            Found::Close(_) => format!("`{found_close}` found here instead of `{close}`"),
+            Found::Other => format!("`{close}` expected here"),
+        }
     }
 }

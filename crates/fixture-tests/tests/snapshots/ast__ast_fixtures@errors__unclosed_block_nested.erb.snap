@@ -1,0 +1,28 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/errors/unclosed_block_nested.erb
+---
+File [0..125]
+└─ Function [67..125]
+   ├─ Name "F" [68..69]
+   └─ FunctionBody [70..125]
+      └─ BlockIf [70..125]
+         ├─ IfBranch [70..125]
+         │  ├─ IfHead [70..75]
+         │  │  └─ NumericLiteral "1" [73..74]
+         │  └─ StructureBody [79..125]
+         │     └─ BlockWhileWend [79..125]
+         │        ├─ WhileHead [79..87]
+         │        │  └─ NumericLiteral "1" [85..86]
+         │        ├─ StructureBody [95..125]
+         │        │  └─ BlockRepeat [95..125]
+         │        │     ├─ RepeatHead [95..104]
+         │        │     │  └─ NumericLiteral "3" [102..103]
+         │        │     ├─ StructureBody [116..125]
+         │        │     └─ RepeatEnd [125..125]
+         │        └─ WhileEnd [125..125]
+         └─ IfEnd [125..125]
+
+--- uncovered ---
+command_raw_string "PRINTL a\n" [116..125]

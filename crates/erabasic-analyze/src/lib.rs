@@ -15,7 +15,8 @@ use std::path::Path;
 use diagnostics::ToDiagnostic;
 pub use diagnostics::{self, Diagnostic, Locale, Severity};
 use syntax::lexer::{ErrorSink, tokenize};
-use syntax::parser::{Cst, Parser, SyntaxError};
+use syntax::parser::{Cst, Parser};
+use syntax::syntax_error::SyntaxError;
 
 pub use ast;
 pub use encoding_resolve::{Decoded, SourceEncoding, decode};

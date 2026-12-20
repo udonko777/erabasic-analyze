@@ -1,0 +1,22 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/errors/unclosed_block_function_end.erb
+---
+File [0..66]
+├─ Function [33..54]
+│  ├─ Name "F" [34..35]
+│  └─ FunctionBody [36..54]
+│     └─ BlockIf [36..54]
+│        ├─ IfBranch [36..54]
+│        │  ├─ IfHead [36..41]
+│        │  │  └─ NumericLiteral "1" [39..40]
+│        │  └─ StructureBody [45..54]
+│        └─ IfEnd [54..54]
+└─ Function [54..66]
+   ├─ Name "G" [55..56]
+   └─ FunctionBody [57..66]
+
+--- uncovered ---
+command_raw_string "PRINTL a\n" [45..54]
+command_raw_string "PRINTL b\n" [57..66]

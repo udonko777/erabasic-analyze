@@ -27,11 +27,13 @@
     DO
 	SELECTCASE num + 1
             CASE 3
-                PRINTFORM {num
+                PRINTFORM {num}
         ENDSELECT
         num += 1
     LOOP num < 3
 ; expect 012
+
+IF TRUE
 
 @SYSTEM_TITLE 
 #DIM CONST ho = 1
