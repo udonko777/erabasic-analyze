@@ -3,3 +3,4 @@
 
 mod codegen;
 mod corpus;
+mod release;
