@@ -1,5 +1,5 @@
 use clap::Parser as _;
-use xtask::{codegen, corpus, dist};
+use xtask::{codegen, corpus, dist, release};
 
 /// Development tasks for erabasic-analyze.
 #[derive(clap::Parser)]
@@ -16,6 +16,8 @@ enum Command {
     Dist(dist::Args),
     /// Generate `crates/ast/src/generated.rs` from `crates/ast/erabasic.ungram`.
     Codegen(codegen::Args),
+    /// Raise the version, commit, and open the `dev` -> `master` release PR.
+    Release(release::Args),
 }
 
 fn main() -> anyhow::Result<std::process::ExitCode> {
@@ -24,5 +26,6 @@ fn main() -> anyhow::Result<std::process::ExitCode> {
         Command::Corpus(args) => corpus::run(args),
         Command::Dist(args) => dist::run(args),
         Command::Codegen(args) => codegen::run(args),
+        Command::Release(args) => release::run(args),
     }
 }

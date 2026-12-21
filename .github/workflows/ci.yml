@@ -31,3 +31,23 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       # insta sees `CI` and fails on a snapshot that differs or is missing, without writing `.snap.new`.
       - run: cargo test --workspace --locked
+
+  # A dev -> master PR is a release (publish.yml): it must raise the version and have its notes.
+  release-check:
+    if: github.event_name == 'pull_request' && github.base_ref == 'master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the version is new
+        run: |
+          version=$(jq -r .version clients/vscode/package.json)
+          latest=$(git ls-remote --tags --refs origin 'v*' | sed 's|.*refs/tags/v||' | sort -V | tail -n1)
+          if [ "$version" = "$latest" ] || [ "$(printf '%s\n%s\n' "$latest" "$version" | sort -V | tail -n1)" != "$version" ]; then
+            echo "::error file=clients/vscode/package.json::version $version is not newer than the latest release $latest: run \`cargo xtask release\` on dev"
+            exit 1
+          fi
+          echo "releasing $version (latest: $latest)"
+      - name: Check the release notes
+        run: .github/scripts/release-notes.sh "$(jq -r .version clients/vscode/package.json)"

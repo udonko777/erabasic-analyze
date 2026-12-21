@@ -3,3 +3,4 @@
 pub mod codegen;
 pub mod corpus;
 pub mod dist;
+pub mod release;

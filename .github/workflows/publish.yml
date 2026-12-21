@@ -1,25 +1,87 @@
 name: Publish
 
-# Publishing a GitHub Release (the draft that release.yml creates) uploads its VSIXs to the
-# VS Code Marketplace. Authentication is Marketplace Trusted Publishing (OIDC), which is bound to
-# this file name: renaming it breaks publishing.
+# A push to master (the merge of a dev -> master PR) releases the version in
+# clients/vscode/package.json, unless a tag `v<version>` already points at another commit:
+#
+#   prepare -> test + dist (build the VSIXs)
+#     -> release (waits for approval of the `marketplace` environment)
+#        -> GitHub Release `v<version>` with the VSIXs, notes from clients/vscode/CHANGELOG.md
+#        -> VS Code Marketplace
+#
+# Every step skips what is already done, so re-running a failed run finishes the release.
+#
+# Authentication to the Marketplace is Trusted Publishing (OIDC), which is bound to this file
+# name: renaming it breaks publishing.
 
 on:
-  release:
-    types: [published]
+  push:
+    branches: [master]
 
 permissions:
   contents: read
 
+# One release at a time; a queued run waits instead of cancelling the one in progress.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
 jobs:
-  marketplace:
-    # Only version releases carry VSIXs (e.g. `resources` holds the icon).
-    if: startsWith(github.event.release.tag_name, 'v')
+  prepare:
     runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.plan.outputs.release }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Decide whether this commit is a release
+        id: plan
+        run: |
+          version=$(jq -r .version clients/vscode/package.json)
+          tag="v$version"
+          # The commit the tag points at (`^{}` peels an annotated tag); empty if there is no tag.
+          tagged=$(git ls-remote origin "refs/tags/$tag" "refs/tags/$tag^{}" | awk 'END { print $1 }')
+          if [ -z "$tagged" ] || [ "$tagged" = "$GITHUB_SHA" ]; then
+            release=true
+            .github/scripts/release-notes.sh "$version" > /dev/null
+          else
+            release=false
+            echo "::notice::$tag is already released (at $tagged); nothing to publish"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: prepare
+    if: needs.prepare.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - run: cargo test --workspace --locked
+
+  dist:
+    needs: prepare
+    if: needs.prepare.outputs.release == 'true'
+    uses: ./.github/workflows/dist.yml
+
+  release:
+    needs: [prepare, test, dist]
+    runs-on: ubuntu-latest
+    # The manual gate: the run waits here until the release is approved in the Actions UI.
+    environment: marketplace
     permissions:
-      contents: read
+      # Create the tag and the GitHub Release.
+      contents: write
       # The OIDC token that `vsce publish --oidc` exchanges for a Marketplace credential.
       id-token: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      TAG: v${{ needs.prepare.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,28 +96,40 @@ jobs:
           cache_dependency_path: clients/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
         working-directory: clients
-      - name: Download the VSIXs attached to the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
-        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.vsix' --dir "$RUNNER_TEMP/vsix"
-      - name: Verify checksums
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
-        working-directory: ${{ runner.temp }}/vsix
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: vsix-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/build
+
+      # On a re-run the existing Release is kept as is: its VSIXs (not the ones just rebuilt) are
+      # what gets published, so the Marketplace and the Release always carry the same files.
+      - name: Create the GitHub Release
         run: |
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS.txt
-          sha256sum --check SHA256SUMS.txt
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::notice::release $TAG already exists; publishing its VSIXs"
+            exit 0
+          fi
+          (cd "$RUNNER_TEMP/build" && sha256sum *.vsix > SHA256SUMS.txt)
+          prev=$(git ls-remote --tags --refs origin 'v*' | sed 's|.*refs/tags/||' | grep -vxF "$TAG" | sort -V | tail -n1)
+          {
+            .github/scripts/release-notes.sh "$VERSION"
+            if [ -n "$prev" ]; then
+              printf '\n===\n\n**Full Changelog**: %s/%s/compare/%s...%s\n' \
+                "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$prev" "$TAG"
+            fi
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" "$RUNNER_TEMP"/build/* --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+
+      - name: Download the VSIXs attached to the release
+        working-directory: ${{ runner.temp }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir vsix \
+            --pattern '*.vsix' --pattern SHA256SUMS.txt
+          (cd vsix && sha256sum --check SHA256SUMS.txt)
+
       # --skip-duplicate: a re-run after a partial failure skips the platforms already published.
-      #
-      # Known issue (seen on v0.1.2, the first Marketplace release): vsce reported both platforms
-      # as "Published", but the win32-x64 VSIX never appeared; the Marketplace seems to silently
-      # drop a VSIX sent while another one of the same version is still being validated. Re-running
-      # this workflow fixed it (linux-x64 was skipped as a duplicate, win32-x64 was accepted).
-      # Check every platform after publishing, e.g.
-      #   curl -s -o /dev/null -w '%{http_code}\n' "https://marketplace.visualstudio.com/_apis/public/gallery/publishers/udonko777/vsextensions/erabasic-analyze/<version>/vspackage?targetPlatform=win32-x64"
-      # If it keeps happening, publish one VSIX at a time and wait for each to become available.
-      - name: Publish
+      - name: Publish to the Marketplace
         working-directory: clients/vscode
         run: pnpm exec vsce publish --oidc --skip-duplicate --packagePath "$RUNNER_TEMP"/vsix/*.vsix

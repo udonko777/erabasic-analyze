@@ -1,0 +1,46 @@
+name: Dist
+
+# Builds the VSIXs (linux-x64 / win32-x64) and keeps them as workflow artifacts `vsix-<platform>`.
+# publish.yml calls this for releases; run it by hand (`workflow_dispatch`) to get VSIXs to try
+# without releasing.
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dist:
+    strategy:
+      matrix:
+        include:
+          # ubuntu-22.04 keeps the required glibc at 2.35.
+          - platform: linux-x64
+            os: ubuntu-22.04
+          - platform: win32-x64
+            os: windows-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: clients/.node-version
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: clients/package.json
+          cache: true
+          cache_dependency_path: clients/pnpm-lock.yaml
+      - uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
+        with:
+          tool: cargo-about@0.9.3
+      - run: cargo xtask dist --target ${{ matrix.platform }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vsix-${{ matrix.platform }}
+          path: target/dist/*.vsix
+          if-no-files-found: error
