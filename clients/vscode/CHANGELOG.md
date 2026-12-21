@@ -8,6 +8,8 @@ the body of the GitHub Release (`###` becomes `##` there). Japanese first, then 
 
 ## Unreleased
 
+## 0.1.6
+
 ### 変わったこと
 
 - 変更履歴（CHANGELOG）を Marketplace の「Changelog」タブで見られるようにしました

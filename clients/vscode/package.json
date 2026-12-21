@@ -2,7 +2,7 @@
   "name": "erabasic-analyze",
   "displayName": "erabasic-analyze",
   "description": "Language support for erabasic (.erb / .erh)",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "publisher": "udonko777",
   "icon": "icon.png",
   "categories": [
