@@ -1,0 +1,94 @@
+---
+source: crates/fixture-tests/tests/cst.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/errors/assignment.erb
+---
+file [0..76]
+    empty_line [0..49]
+        line_termination [0..49]
+            Comment "; missing index, missing value, trailing content" [0..48]
+            LineTerminator "\n" [48..49]
+    assignment_statement [49..56]
+        variable_access [49..52]
+            name_ref [49..50]
+                Identifier "A" [49..50]
+            Colon ":" [50..51]
+            Whitespace " " [51..52]
+            index_term [52..52]
+        assignment_tail_simple [52..55]
+            Eq "=" [52..53]
+            Whitespace " " [53..54]
+            error [54..55]
+                DecimalConst "1" [54..55]
+        line_termination [55..56]
+            LineTerminator "\n" [55..56]
+    assignment_statement [56..61]
+        variable_access [56..57]
+            name_ref [56..57]
+                Identifier "A" [56..57]
+        Whitespace " " [57..58]
+        assignment_tail_compound [58..60]
+            CompoundAssign "+=" [58..60]
+            expression_list [60..60]
+        line_termination [60..61]
+            LineTerminator "\n" [60..61]
+    assignment_statement [61..70]
+        variable_access [61..62]
+            name_ref [61..62]
+                Identifier "A" [61..62]
+        Whitespace " " [62..63]
+        assignment_tail_compound [63..69]
+            CompoundAssign "+=" [63..65]
+            Whitespace " " [65..66]
+            expression_list [66..69]
+                numeric_literal [66..67]
+                    DecimalConst "1" [66..67]
+                Whitespace " " [67..68]
+                error [68..69]
+                    DecimalConst "2" [68..69]
+        line_termination [69..70]
+            LineTerminator "\n" [69..70]
+    assignment_statement [70..76]
+        variable_access [70..71]
+            name_ref [70..71]
+                Identifier "A" [70..71]
+        assignment_tail_increment [71..73]
+            PlusPlus "++" [71..73]
+        Whitespace " " [73..74]
+        line_termination [74..76]
+            error [74..75]
+                DecimalConst "3" [74..75]
+            LineTerminator "\n" [75..76]
+
+--- diagnostics ---
+error[EB2001]: invalid syntax, expected one of: <binary literal>, <decimal literal>, <exponent integer literal>, <hex literal>, <identifier>, '[[', '(', <power of two literal>
+  ┌─ fixture.erb:2:4
+  │
+2 │ A: = 1
+  │    ^
+
+error[EB2001]: invalid syntax, expected one of: <assignment right-hand side>, <comment>, <line terminator>
+  ┌─ fixture.erb:2:6
+  │
+2 │ A: = 1
+  │      ^
+
+error[EB2001]: invalid syntax, expected one of: <binary literal>, <decimal literal>, '!', <exponent integer literal>, '@"', <hex literal>, <identifier>, '[[', '(', '-', '--', '+', '++', <power of two literal>, <string literal>, '~', '\@'
+  ┌─ fixture.erb:3:5
+  │  
+3 │   A +=
+  │ ╭────^
+4 │ │ A += 1 2
+  │ ╰^
+
+error[EB2001]: invalid syntax, expected one of: ',', <comment>, <line terminator>
+  ┌─ fixture.erb:4:8
+  │
+4 │ A += 1 2
+  │        ^
+
+error[EB2001]: invalid syntax, expected one of: <comment>, <line terminator>
+  ┌─ fixture.erb:5:5
+  │
+5 │ A++ 3
+  │     ^

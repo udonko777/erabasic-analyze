@@ -117,7 +117,7 @@ impl<'t> StringLiteral<'t> {
 ///
 /// Searched rather than taken by position: error recovery leaves a missing
 /// operand out of the CST, which would shift the operator's index.
-fn find_operator<K>(
+pub(crate) fn find_operator<K>(
     cst: &Cst<'_>,
     node: NodeRef,
     from_token: fn(Token) -> Option<K>,

@@ -1,0 +1,30 @@
+---
+source: crates/fixture-tests/tests/ast.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/errors/assignment.erb
+---
+File [0..76]
+├─ AssignmentStatement [49..56]
+│  ├─ VariableAccess "A: " [49..52]
+│  │  ├─ NameRef "A" [49..50]
+│  │  └─ MissingIndexTerm [52..52]
+│  └─ AssignmentTailSimple None [52..55]
+├─ AssignmentStatement [56..61]
+│  ├─ VariableAccess "A" [56..57]
+│  │  └─ NameRef "A" [56..57]
+│  └─ AssignmentTailCompound Some(Binary(Add)) [58..60]
+│     └─ ExpressionList [60..60]
+├─ AssignmentStatement [61..70]
+│  ├─ VariableAccess "A" [61..62]
+│  │  └─ NameRef "A" [61..62]
+│  └─ AssignmentTailCompound Some(Binary(Add)) [63..69]
+│     └─ ExpressionList [66..69]
+│        └─ NumericLiteral "1" [66..67]
+└─ AssignmentStatement [70..76]
+   ├─ VariableAccess "A" [70..71]
+   │  └─ NameRef "A" [70..71]
+   └─ AssignmentTailIncrement Some(PostInc) [71..73]
+
+--- uncovered ---
+error "1" [54..55]
+error "2" [68..69]

@@ -4,6 +4,11 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/errors/yen_at_missing_sharp.erb
 ---
 File [0..22]
+└─ CommandOthers Some("PRINTS") [0..22]
+   └─ CommandArgs [7..21]
+      └─ ArgumentSlot [7..21]
+         └─ YenAtTernary "\\@ X ? only \\@" [7..21]
 
 --- uncovered ---
-command_others "PRINTS \\@ X ? only \\@\n" [0..22]
+variable_access "X" [10..11]
+yen_at_then " only " [13..19]

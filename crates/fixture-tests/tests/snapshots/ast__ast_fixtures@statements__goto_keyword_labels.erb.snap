@@ -4,12 +4,16 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/statements/goto_keyword_labels.erb
 ---
 File [0..78]
+├─ CommandOthers Some("CATCH") [43..49]
+│  └─ CommandArgs [48..48]
+│     └─ ArgumentSlot [48..48]
+└─ CommandOthers Some("ENDCATCH") [49..58]
+   └─ CommandArgs [57..57]
+      └─ ArgumentSlot [57..57]
 
 --- uncovered ---
 labeled_statement "$LOOP\n" [0..6]
 command_goto "GOTO LOOP\n" [6..16]
 command_goto "TRYGOTO IF\n" [16..27]
 command_goto "TRYCGOTO RETURN\n" [27..43]
-command_others "CATCH\n" [43..49]
-command_others "ENDCATCH\n" [49..58]
 command_goto "GOTO NEXT ; comment\n" [58..78]

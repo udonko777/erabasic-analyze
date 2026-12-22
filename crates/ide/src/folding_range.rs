@@ -98,6 +98,8 @@ impl StructureWalker<'_> {
             }
             InnerDefinitionKind::PreProcessor(_)
             | InnerDefinitionKind::ReturnStatement(_)
+            | InnerDefinitionKind::AssignmentStatement(_)
+            | InnerDefinitionKind::CommandOthers(_)
             | InnerDefinitionKind::Error(_) => {}
         }
     }

@@ -4,6 +4,7 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/lexer/no_trailing_newline.erb
 ---
 File [0..10]
-
---- uncovered ---
-assignment_statement "aa = 1 + 2" [0..10]
+└─ AssignmentStatement [0..10]
+   ├─ VariableAccess "aa" [0..2]
+   │  └─ NameRef "aa" [0..2]
+   └─ AssignmentTailSimple Some("1 + 2") [3..10]

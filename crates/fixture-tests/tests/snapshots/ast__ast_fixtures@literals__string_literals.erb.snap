@@ -4,11 +4,17 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/literals/string_literals.erb
 ---
 File [0..47]
-└─ DimDeclaration Some("#DIMS") [0..32]
-   ├─ Name "a" [6..7]
-   └─ DimInitializers [10..31]
-      └─ StringLiteral Some("\"hello \\r era basic!\"") [10..31]
-
---- uncovered ---
-assignment_statement "a '= \"\n" [32..39]
-assignment_statement "a '= \"\\\"" [39..47]
+├─ DimDeclaration Some("#DIMS") [0..32]
+│  ├─ Name "a" [6..7]
+│  └─ DimInitializers [10..31]
+│     └─ StringLiteral Some("\"hello \\r era basic!\"") [10..31]
+├─ AssignmentStatement [32..39]
+│  ├─ VariableAccess "a" [32..33]
+│  │  └─ NameRef "a" [32..33]
+│  └─ AssignmentTailCompound Some(String) [34..38]
+│     └─ ExpressionList [38..38]
+└─ AssignmentStatement [39..47]
+   ├─ VariableAccess "a" [39..40]
+   │  └─ NameRef "a" [39..40]
+   └─ AssignmentTailCompound Some(String) [41..47]
+      └─ ExpressionList [47..47]
