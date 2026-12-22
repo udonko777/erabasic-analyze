@@ -1175,6 +1175,29 @@ impl<'t> MarkedLine<'t> {
     }
 }
 #[derive(Debug, Clone, Copy)]
+pub struct MissingIndexTerm<'t> {
+    pub(crate) node: NodeRef,
+    pub(crate) cst: &'t Cst<'t>,
+}
+impl<'t> AstNode<'t> for MissingIndexTerm<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        rule == Rule::IndexTerm
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        if cst.match_rule(node, Rule::IndexTerm) {
+            Some(Self { node, cst })
+        } else {
+            None
+        }
+    }
+    fn syntax(&self) -> NodeRef {
+        self.node
+    }
+    fn cst(&self) -> &'t Cst<'t> {
+        self.cst
+    }
+}
+#[derive(Debug, Clone, Copy)]
 pub struct Name<'t> {
     pub(crate) node: NodeRef,
     pub(crate) cst: &'t Cst<'t>,
@@ -1660,6 +1683,9 @@ impl<'t> VariableAccess<'t> {
     pub fn name_ref(&self) -> Option<NameRef<'t>> {
         self.child()
     }
+    pub fn indices(&self) -> impl Iterator<Item = IndexTerm<'t>> + 't {
+        self.children()
+    }
 }
 #[derive(Debug, Clone, Copy)]
 pub struct WhileEnd<'t> {
@@ -1912,6 +1938,51 @@ impl<'t> AstNode<'t> for Expression<'t> {
     }
 }
 #[derive(Debug, Clone, Copy)]
+pub enum IndexTerm<'t> {
+    NumericLiteral(NumericLiteral<'t>),
+    VariableAccess(VariableAccess<'t>),
+    FunctionCall(FunctionCall<'t>),
+    Parenthesis(ParenExpr<'t>),
+    RenameRef(RenameRef<'t>),
+    Missing(MissingIndexTerm<'t>),
+}
+impl<'t> AstNode<'t> for IndexTerm<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        NumericLiteral::can_cast(rule) || VariableAccess::can_cast(rule)
+            || FunctionCall::can_cast(rule) || ParenExpr::can_cast(rule)
+            || RenameRef::can_cast(rule) || MissingIndexTerm::can_cast(rule)
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        NumericLiteral::cast(node, cst)
+            .map(Self::NumericLiteral)
+            .or_else(|| VariableAccess::cast(node, cst).map(Self::VariableAccess))
+            .or_else(|| FunctionCall::cast(node, cst).map(Self::FunctionCall))
+            .or_else(|| ParenExpr::cast(node, cst).map(Self::Parenthesis))
+            .or_else(|| RenameRef::cast(node, cst).map(Self::RenameRef))
+            .or_else(|| MissingIndexTerm::cast(node, cst).map(Self::Missing))
+    }
+    fn syntax(&self) -> NodeRef {
+        match self {
+            Self::NumericLiteral(n) => n.syntax(),
+            Self::VariableAccess(n) => n.syntax(),
+            Self::FunctionCall(n) => n.syntax(),
+            Self::Parenthesis(n) => n.syntax(),
+            Self::RenameRef(n) => n.syntax(),
+            Self::Missing(n) => n.syntax(),
+        }
+    }
+    fn cst(&self) -> &'t Cst<'t> {
+        match self {
+            Self::NumericLiteral(n) => n.cst(),
+            Self::VariableAccess(n) => n.cst(),
+            Self::FunctionCall(n) => n.cst(),
+            Self::Parenthesis(n) => n.cst(),
+            Self::RenameRef(n) => n.cst(),
+            Self::Missing(n) => n.cst(),
+        }
+    }
+}
+#[derive(Debug, Clone, Copy)]
 pub enum InnerDefinitionKind<'t> {
     PreProcessor(PreProcessor<'t>),
     ControlStructure(ControlStructure<'t>),
@@ -2033,6 +2104,7 @@ pub enum AnyNode<'t> {
     IfHead(IfHead<'t>),
     LocalSizeAttribute(LocalSizeAttribute<'t>),
     MarkedLine(MarkedLine<'t>),
+    MissingIndexTerm(MissingIndexTerm<'t>),
     Name(Name<'t>),
     NameRef(NameRef<'t>),
     NumericLiteral(NumericLiteral<'t>),
@@ -2266,6 +2338,11 @@ impl<'t> From<MarkedLine<'t>> for AnyNode<'t> {
         AnyNode::MarkedLine(node)
     }
 }
+impl<'t> From<MissingIndexTerm<'t>> for AnyNode<'t> {
+    fn from(node: MissingIndexTerm<'t>) -> Self {
+        AnyNode::MissingIndexTerm(node)
+    }
+}
 impl<'t> From<Name<'t>> for AnyNode<'t> {
     fn from(node: Name<'t>) -> Self {
         AnyNode::Name(node)
@@ -2423,6 +2500,18 @@ impl<'t> From<Expression<'t>> for AnyNode<'t> {
         }
     }
 }
+impl<'t> From<IndexTerm<'t>> for AnyNode<'t> {
+    fn from(node: IndexTerm<'t>) -> Self {
+        match node {
+            IndexTerm::NumericLiteral(n) => AnyNode::from(n),
+            IndexTerm::VariableAccess(n) => AnyNode::from(n),
+            IndexTerm::FunctionCall(n) => AnyNode::from(n),
+            IndexTerm::Parenthesis(n) => AnyNode::from(n),
+            IndexTerm::RenameRef(n) => AnyNode::from(n),
+            IndexTerm::Missing(n) => AnyNode::from(n),
+        }
+    }
+}
 impl<'t> From<InnerDefinitionKind<'t>> for AnyNode<'t> {
     fn from(node: InnerDefinitionKind<'t>) -> Self {
         match node {
@@ -2467,17 +2556,18 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
             || FunctionCall::can_cast(rule) || IfBranch::can_cast(rule)
             || IfEnd::can_cast(rule) || IfHead::can_cast(rule)
             || LocalSizeAttribute::can_cast(rule) || MarkedLine::can_cast(rule)
-            || Name::can_cast(rule) || NameRef::can_cast(rule)
-            || NumericLiteral::can_cast(rule) || ParenExpr::can_cast(rule)
-            || PostfixExpr::can_cast(rule) || PreProcessorArguments::can_cast(rule)
-            || RenameRef::can_cast(rule) || RepeatEnd::can_cast(rule)
-            || RepeatHead::can_cast(rule) || ReturnStatement::can_cast(rule)
-            || SelectCaseEnd::can_cast(rule) || SelectCaseHead::can_cast(rule)
-            || SingleLineIf::can_cast(rule) || SingleLineIfBody::can_cast(rule)
-            || StringLiteral::can_cast(rule) || StructureBody::can_cast(rule)
-            || TernaryExpr::can_cast(rule) || UnaryExpr::can_cast(rule)
-            || VariableAccess::can_cast(rule) || WhileEnd::can_cast(rule)
-            || WhileHead::can_cast(rule) || YenAtTernary::can_cast(rule)
+            || MissingIndexTerm::can_cast(rule) || Name::can_cast(rule)
+            || NameRef::can_cast(rule) || NumericLiteral::can_cast(rule)
+            || ParenExpr::can_cast(rule) || PostfixExpr::can_cast(rule)
+            || PreProcessorArguments::can_cast(rule) || RenameRef::can_cast(rule)
+            || RepeatEnd::can_cast(rule) || RepeatHead::can_cast(rule)
+            || ReturnStatement::can_cast(rule) || SelectCaseEnd::can_cast(rule)
+            || SelectCaseHead::can_cast(rule) || SingleLineIf::can_cast(rule)
+            || SingleLineIfBody::can_cast(rule) || StringLiteral::can_cast(rule)
+            || StructureBody::can_cast(rule) || TernaryExpr::can_cast(rule)
+            || UnaryExpr::can_cast(rule) || VariableAccess::can_cast(rule)
+            || WhileEnd::can_cast(rule) || WhileHead::can_cast(rule)
+            || YenAtTernary::can_cast(rule)
     }
     fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
         Argument::cast(node, cst)
@@ -2528,6 +2618,7 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
                 LocalSizeAttribute::cast(node, cst).map(AnyNode::LocalSizeAttribute)
             })
             .or_else(|| MarkedLine::cast(node, cst).map(AnyNode::MarkedLine))
+            .or_else(|| MissingIndexTerm::cast(node, cst).map(AnyNode::MissingIndexTerm))
             .or_else(|| Name::cast(node, cst).map(AnyNode::Name))
             .or_else(|| NameRef::cast(node, cst).map(AnyNode::NameRef))
             .or_else(|| NumericLiteral::cast(node, cst).map(AnyNode::NumericLiteral))
@@ -2598,6 +2689,7 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
             AnyNode::IfHead(n) => n.syntax(),
             AnyNode::LocalSizeAttribute(n) => n.syntax(),
             AnyNode::MarkedLine(n) => n.syntax(),
+            AnyNode::MissingIndexTerm(n) => n.syntax(),
             AnyNode::Name(n) => n.syntax(),
             AnyNode::NameRef(n) => n.syntax(),
             AnyNode::NumericLiteral(n) => n.syntax(),
@@ -2666,6 +2758,7 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
             AnyNode::IfHead(n) => n.cst(),
             AnyNode::LocalSizeAttribute(n) => n.cst(),
             AnyNode::MarkedLine(n) => n.cst(),
+            AnyNode::MissingIndexTerm(n) => n.cst(),
             AnyNode::Name(n) => n.cst(),
             AnyNode::NameRef(n) => n.cst(),
             AnyNode::NumericLiteral(n) => n.cst(),
@@ -2737,6 +2830,7 @@ impl<'t> AnyNode<'t> {
             AnyNode::IfHead(_) => "IfHead",
             AnyNode::LocalSizeAttribute(_) => "LocalSizeAttribute",
             AnyNode::MarkedLine(_) => "MarkedLine",
+            AnyNode::MissingIndexTerm(_) => "MissingIndexTerm",
             AnyNode::Name(_) => "Name",
             AnyNode::NameRef(_) => "NameRef",
             AnyNode::NumericLiteral(_) => "NumericLiteral",
@@ -2907,6 +3001,7 @@ impl<'t> AnyNode<'t> {
             AnyNode::MarkedLine(n) => {
                 out.extend(n.line().map(AnyNode::from));
             }
+            AnyNode::MissingIndexTerm(_) => {}
             AnyNode::Name(_) => {}
             AnyNode::NameRef(_) => {}
             AnyNode::NumericLiteral(_) => {}
@@ -2951,6 +3046,7 @@ impl<'t> AnyNode<'t> {
             }
             AnyNode::VariableAccess(n) => {
                 out.extend(n.name_ref().map(AnyNode::from));
+                out.extend(n.indices().map(AnyNode::from));
             }
             AnyNode::WhileEnd(_) => {}
             AnyNode::WhileHead(n) => {

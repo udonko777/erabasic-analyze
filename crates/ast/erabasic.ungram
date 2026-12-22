@@ -128,8 +128,13 @@ ParenExpr = inner:Expression
 StringLiteral = 'string_const'
 NumericLiteral = 'integer_or_real_const'
 ExpressionList = Expression*
-// The indices are not modeled yet.
-VariableAccess = NameRef
+// `NAME(:INDEX)*`, a flat list: `a:b:2` is `a[b][2]`, so an index that is a
+// bare identifier is a `VariableAccess` without indices of its own. There is
+// one `IndexTerm` per `:`, so the n-th index is always the n-th dimension
+// written in the source.
+VariableAccess = NameRef indices:IndexTerm*
+// The empty node the parser leaves where an index is missing (`A:`, `A::1`).
+MissingIndexTerm = 'index_term'
 // Children (the arguments, the FORM text, the rename key) are not modeled
 // yet; these nodes only make the expression positions they occupy castable.
 FunctionCall = NameRef
@@ -178,6 +183,16 @@ Expression =
 | FormString
 | YenAtTernary
 | RenameRef
+
+// Mirrors the CST: `index_term`. Its alternatives replace the `index_term`
+// node, which only remains when none of them matched.
+IndexTerm =
+  NumericLiteral
+| VariableAccess
+| FunctionCall
+| Parenthesis:ParenExpr
+| RenameRef
+| Missing:MissingIndexTerm
 
 PreProcessor =
   DimDeclaration
