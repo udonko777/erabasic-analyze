@@ -32,10 +32,16 @@ pub trait AstNode<'t>: Sized {
     }
 }
 
+/// Must stay in sync with the `skip` tokens in `erabasic_ym.llw`.
 fn is_trivia_token(token: Token) -> bool {
     matches!(
         token,
-        Token::Whitespace | Token::SkipRegion | Token::ConditionalDirective
+        Token::Whitespace
+            | Token::ContinuationOpen
+            | Token::ContinuationBreak
+            | Token::ContinuationClose
+            | Token::SkipRegion
+            | Token::ConditionalDirective
     )
 }
 

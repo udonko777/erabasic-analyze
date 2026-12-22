@@ -21,9 +21,11 @@ mod name;
 pub mod generated;
 mod node;
 mod pre_processor;
+mod statement;
 
 pub use expression::{BinaryOp, PostfixOp, UnaryOp};
 pub use function::EndFunctionKeyword;
 pub use generated::*;
 pub use node::AstNode;
 pub use pre_processor::{DimKind, EventModifier, LocalSizeKind};
+pub use statement::CompoundAssignOp;

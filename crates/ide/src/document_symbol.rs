@@ -66,6 +66,8 @@ fn inner_definition(
         InnerDefinitionKind::MarkedLine(m) => inner_definition(index, &m.line()?),
         InnerDefinitionKind::ControlStructure(_)
         | InnerDefinitionKind::ReturnStatement(_)
+        | InnerDefinitionKind::AssignmentStatement(_)
+        | InnerDefinitionKind::CommandOthers(_)
         | InnerDefinitionKind::Error(_) => None,
     }
 }

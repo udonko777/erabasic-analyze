@@ -4,7 +4,11 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/errors/form_string_unclosed_percent.erb
 ---
 File [0..26]
+└─ CommandOthers Some("PRINTS") [0..13]
+   └─ CommandArgs [7..12]
+      └─ ArgumentSlot [7..12]
+         └─ FormString "@\"%A\"" [7..12]
 
 --- uncovered ---
-command_others "PRINTS @\"%A\"\n" [0..13]
+string_form_literal "%A\"" [9..12]
 command_form "PRINTFORM {A\n" [13..26]

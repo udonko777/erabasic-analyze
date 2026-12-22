@@ -9,6 +9,8 @@ fn node_to_rule(name: &str) -> &str {
         "TernaryExpr" => "ExpressionTernary",
         "ParenExpr" => "ExpressionParenthesis",
         "Argument" => "ArgumentDeclaration",
+        "ArgumentSlot" => "Argument",
+        "MissingIndexTerm" => "IndexTerm",
         "ErrorNode" => "Error",
         other => other,
     }

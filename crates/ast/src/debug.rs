@@ -152,6 +152,10 @@ fn detail(node: &AnyNode<'_>) -> Option<String> {
         AnyNode::LocalSizeAttribute(l) => format!("{:?}", l.kind().map(LocalSizeKind::as_str)),
         AnyNode::PreProcessorArguments(a) => format!("{:?}", a.identifier()),
         AnyNode::ReturnStatement(r) => format!("{:?}", r.keyword()),
+        AnyNode::AssignmentTailSimple(a) => format!("{:?}", a.rhs()),
+        AnyNode::AssignmentTailCompound(a) => format!("{:?}", a.op_kind()),
+        AnyNode::AssignmentTailIncrement(a) => format!("{:?}", a.op_kind()),
+        AnyNode::CommandOthers(c) => format!("{:?}", c.name()),
         AnyNode::MarkedLine(m) => format!("debug={:?}", m.is_debug()),
         AnyNode::BinaryExpr(b) => format!(
             "{:?}",

@@ -4,8 +4,22 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/errors/yen_at_unclosed.erb
 ---
 File [0..41]
+├─ CommandOthers Some("PRINTS") [0..20]
+│  └─ CommandArgs [7..19]
+│     └─ ArgumentSlot [7..19]
+│        └─ YenAtTernary "\\@ X ? a # b" [7..19]
+├─ CommandOthers Some("PRINTS") [20..32]
+│  └─ CommandArgs [27..31]
+│     └─ ArgumentSlot [27..31]
+│        └─ YenAtTernary "\\@ X" [27..31]
+└─ CommandOthers Some("PRINTS") [32..41]
+   └─ CommandArgs [39..40]
+      └─ ArgumentSlot [39..40]
+         └─ NumericLiteral "1" [39..40]
 
 --- uncovered ---
-command_others "PRINTS \\@ X ? a # b\n" [0..20]
-command_others "PRINTS \\@ X\n" [20..32]
-command_others "PRINTS 1\n" [32..41]
+variable_access "X" [10..11]
+yen_at_then " a " [13..16]
+yen_at_else " b" [17..19]
+variable_access "X" [30..31]
+yen_at_then "" [31..31]

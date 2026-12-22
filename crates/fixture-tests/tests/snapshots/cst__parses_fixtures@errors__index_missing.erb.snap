@@ -1,0 +1,138 @@
+---
+source: crates/fixture-tests/tests/cst.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures/errors/index_missing.erb
+---
+file [0..121]
+    empty_line [0..54]
+        line_termination [0..54]
+            Comment "; a missing index keeps its position among the others" [0..53]
+            LineTerminator "\n" [53..54]
+    function [54..121]
+        At "@" [54..55]
+        name [55..56]
+            Identifier "f" [55..56]
+        LPar "(" [56..57]
+        argument_declaration [57..61]
+            variable_access [57..61]
+                name_ref [57..60]
+                    Identifier "ARG" [57..60]
+                Colon ":" [60..61]
+                index_term [61..61]
+        Comma "," [61..62]
+        Whitespace " " [62..63]
+        argument_declaration [63..73]
+            variable_access [63..69]
+                name_ref [63..66]
+                    Identifier "ARG" [63..66]
+                Colon ":" [66..67]
+                index_term [67..67]
+                Colon ":" [67..68]
+                numeric_literal [68..69]
+                    DecimalConst "1" [68..69]
+            Whitespace " " [69..70]
+            Eq "=" [70..71]
+            Whitespace " " [71..72]
+            numeric_literal [72..73]
+                DecimalConst "2" [72..73]
+        RPar ")" [73..74]
+        line_termination [74..75]
+            LineTerminator "\n" [74..75]
+        function_body [75..121]
+            local_size_attribute [75..89]
+                HashLocalSize "#LOCALSIZE" [75..85]
+                Whitespace " " [85..86]
+                variable_access [86..88]
+                    name_ref [86..87]
+                        Identifier "A" [86..87]
+                    Colon ":" [87..88]
+                    index_term [88..88]
+                line_termination [88..89]
+                    LineTerminator "\n" [88..89]
+            single_line_if [89..121]
+                SIf "SIF" [89..92]
+                Whitespace " " [92..93]
+                expression_binary [93..105]
+                    variable_access [93..97]
+                        name_ref [93..94]
+                            Identifier "A" [93..94]
+                        Colon ":" [94..95]
+                        index_term [95..95]
+                        Colon ":" [95..96]
+                        numeric_literal [96..97]
+                            DecimalConst "1" [96..97]
+                    Whitespace " " [97..98]
+                    EqEq "==" [98..100]
+                    Whitespace " " [100..101]
+                    variable_access [101..105]
+                        name_ref [101..102]
+                            Identifier "B" [101..102]
+                        Colon ":" [102..103]
+                        numeric_literal [103..104]
+                            DecimalConst "2" [103..104]
+                        Colon ":" [104..105]
+                        index_term [105..105]
+                line_termination [105..106]
+                    LineTerminator "\n" [105..106]
+                Whitespace "\t" [106..107]
+                single_line_if_body [107..121]
+                    return_statement [107..121]
+                        Return "RETURN" [107..113]
+                        Whitespace " " [113..114]
+                        expression_list [114..120]
+                            variable_access [114..120]
+                                name_ref [114..115]
+                                    Identifier "A" [114..115]
+                                Colon ":" [115..116]
+                                expression_parenthesis [116..119]
+                                    LPar "(" [116..117]
+                                    numeric_literal [117..118]
+                                        DecimalConst "1" [117..118]
+                                    RPar ")" [118..119]
+                                Colon ":" [119..120]
+                                index_term [120..120]
+                        line_termination [120..121]
+                            LineTerminator "\n" [120..121]
+
+--- diagnostics ---
+error[EB2001]: invalid syntax, expected one of: <binary literal>, <decimal literal>, <exponent integer literal>, <hex literal>, <identifier>, '[[', '(', <power of two literal>
+  ┌─ fixture.erb:2:8
+  │
+2 │ @f(ARG:, ARG::1 = 2)
+  │        ^
+
+error[EB2001]: invalid syntax, expected one of: <binary literal>, <decimal literal>, <exponent integer literal>, <hex literal>, <identifier>, '[[', '(', <power of two literal>
+  ┌─ fixture.erb:2:14
+  │
+2 │ @f(ARG:, ARG::1 = 2)
+  │              ^
+
+error[EB2001]: invalid syntax, expected one of: <binary literal>, <decimal literal>, <exponent integer literal>, <hex literal>, <identifier>, '[[', '(', <power of two literal>
+  ┌─ fixture.erb:3:14
+  │  
+3 │   #LOCALSIZE A:
+  │ ╭─────────────^
+4 │ │ SIF A::1 == B:2:
+  │ ╰^
+
+error[EB2001]: invalid syntax, expected one of: <binary literal>, <decimal literal>, <exponent integer literal>, <hex literal>, <identifier>, '[[', '(', <power of two literal>
+  ┌─ fixture.erb:4:7
+  │
+4 │ SIF A::1 == B:2:
+  │       ^
+
+error[EB2001]: invalid syntax, expected one of: <binary literal>, <decimal literal>, <exponent integer literal>, <hex literal>, <identifier>, '[[', '(', <power of two literal>
+  ┌─ fixture.erb:4:17
+  │  
+4 │   SIF A::1 == B:2:
+  │ ╭────────────────^
+5 │ │     RETURN A:(1):
+  │ ╰^
+
+error[EB2001]: invalid syntax, expected one of: <binary literal>, <decimal literal>, <exponent integer literal>, <hex literal>, <identifier>, '[[', '(', <power of two literal>
+  ┌─ fixture.erb:5:15
+  │  
+5 │       RETURN A:(1):
+  │ ╭─────────────────^
+6 │ │ 
+  │ ╰^

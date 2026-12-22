@@ -32,6 +32,139 @@ impl<'t> Argument<'t> {
     }
 }
 #[derive(Debug, Clone, Copy)]
+pub struct ArgumentSlot<'t> {
+    pub(crate) node: NodeRef,
+    pub(crate) cst: &'t Cst<'t>,
+}
+impl<'t> AstNode<'t> for ArgumentSlot<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        rule == Rule::Argument
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        if cst.match_rule(node, Rule::Argument) {
+            Some(Self { node, cst })
+        } else {
+            None
+        }
+    }
+    fn syntax(&self) -> NodeRef {
+        self.node
+    }
+    fn cst(&self) -> &'t Cst<'t> {
+        self.cst
+    }
+}
+impl<'t> ArgumentSlot<'t> {
+    pub fn value(&self) -> Option<Expression<'t>> {
+        self.child()
+    }
+}
+#[derive(Debug, Clone, Copy)]
+pub struct AssignmentStatement<'t> {
+    pub(crate) node: NodeRef,
+    pub(crate) cst: &'t Cst<'t>,
+}
+impl<'t> AstNode<'t> for AssignmentStatement<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        rule == Rule::AssignmentStatement
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        if cst.match_rule(node, Rule::AssignmentStatement) {
+            Some(Self { node, cst })
+        } else {
+            None
+        }
+    }
+    fn syntax(&self) -> NodeRef {
+        self.node
+    }
+    fn cst(&self) -> &'t Cst<'t> {
+        self.cst
+    }
+}
+impl<'t> AssignmentStatement<'t> {
+    pub fn target(&self) -> Option<VariableAccess<'t>> {
+        self.child()
+    }
+    pub fn tail(&self) -> Option<AssignmentTail<'t>> {
+        self.child()
+    }
+}
+#[derive(Debug, Clone, Copy)]
+pub struct AssignmentTailCompound<'t> {
+    pub(crate) node: NodeRef,
+    pub(crate) cst: &'t Cst<'t>,
+}
+impl<'t> AstNode<'t> for AssignmentTailCompound<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        rule == Rule::AssignmentTailCompound
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        if cst.match_rule(node, Rule::AssignmentTailCompound) {
+            Some(Self { node, cst })
+        } else {
+            None
+        }
+    }
+    fn syntax(&self) -> NodeRef {
+        self.node
+    }
+    fn cst(&self) -> &'t Cst<'t> {
+        self.cst
+    }
+}
+impl<'t> AssignmentTailCompound<'t> {
+    pub fn values(&self) -> Option<ExpressionList<'t>> {
+        self.child()
+    }
+}
+#[derive(Debug, Clone, Copy)]
+pub struct AssignmentTailIncrement<'t> {
+    pub(crate) node: NodeRef,
+    pub(crate) cst: &'t Cst<'t>,
+}
+impl<'t> AstNode<'t> for AssignmentTailIncrement<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        rule == Rule::AssignmentTailIncrement
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        if cst.match_rule(node, Rule::AssignmentTailIncrement) {
+            Some(Self { node, cst })
+        } else {
+            None
+        }
+    }
+    fn syntax(&self) -> NodeRef {
+        self.node
+    }
+    fn cst(&self) -> &'t Cst<'t> {
+        self.cst
+    }
+}
+#[derive(Debug, Clone, Copy)]
+pub struct AssignmentTailSimple<'t> {
+    pub(crate) node: NodeRef,
+    pub(crate) cst: &'t Cst<'t>,
+}
+impl<'t> AstNode<'t> for AssignmentTailSimple<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        rule == Rule::AssignmentTailSimple
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        if cst.match_rule(node, Rule::AssignmentTailSimple) {
+            Some(Self { node, cst })
+        } else {
+            None
+        }
+    }
+    fn syntax(&self) -> NodeRef {
+        self.node
+    }
+    fn cst(&self) -> &'t Cst<'t> {
+        self.cst
+    }
+}
+#[derive(Debug, Clone, Copy)]
 pub struct BinaryExpr<'t> {
     pub(crate) node: NodeRef,
     pub(crate) cst: &'t Cst<'t>,
@@ -261,6 +394,34 @@ impl<'t> BlockWhileWend<'t> {
     }
 }
 #[derive(Debug, Clone, Copy)]
+pub struct CallArgs<'t> {
+    pub(crate) node: NodeRef,
+    pub(crate) cst: &'t Cst<'t>,
+}
+impl<'t> AstNode<'t> for CallArgs<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        rule == Rule::CallArgs
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        if cst.match_rule(node, Rule::CallArgs) {
+            Some(Self { node, cst })
+        } else {
+            None
+        }
+    }
+    fn syntax(&self) -> NodeRef {
+        self.node
+    }
+    fn cst(&self) -> &'t Cst<'t> {
+        self.cst
+    }
+}
+impl<'t> CallArgs<'t> {
+    pub fn slots(&self) -> impl Iterator<Item = ArgumentSlot<'t>> + 't {
+        self.children()
+    }
+}
+#[derive(Debug, Clone, Copy)]
 pub struct CaseBranch<'t> {
     pub(crate) node: NodeRef,
     pub(crate) cst: &'t Cst<'t>,
@@ -422,6 +583,62 @@ impl<'t> AstNode<'t> for CaseHead<'t> {
 impl<'t> CaseHead<'t> {
     pub fn clauses(&self) -> impl Iterator<Item = CaseClause<'t>> + 't {
         self.children()
+    }
+}
+#[derive(Debug, Clone, Copy)]
+pub struct CommandArgs<'t> {
+    pub(crate) node: NodeRef,
+    pub(crate) cst: &'t Cst<'t>,
+}
+impl<'t> AstNode<'t> for CommandArgs<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        rule == Rule::CommandArgs
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        if cst.match_rule(node, Rule::CommandArgs) {
+            Some(Self { node, cst })
+        } else {
+            None
+        }
+    }
+    fn syntax(&self) -> NodeRef {
+        self.node
+    }
+    fn cst(&self) -> &'t Cst<'t> {
+        self.cst
+    }
+}
+impl<'t> CommandArgs<'t> {
+    pub fn slots(&self) -> impl Iterator<Item = ArgumentSlot<'t>> + 't {
+        self.children()
+    }
+}
+#[derive(Debug, Clone, Copy)]
+pub struct CommandOthers<'t> {
+    pub(crate) node: NodeRef,
+    pub(crate) cst: &'t Cst<'t>,
+}
+impl<'t> AstNode<'t> for CommandOthers<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        rule == Rule::CommandOthers
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        if cst.match_rule(node, Rule::CommandOthers) {
+            Some(Self { node, cst })
+        } else {
+            None
+        }
+    }
+    fn syntax(&self) -> NodeRef {
+        self.node
+    }
+    fn cst(&self) -> &'t Cst<'t> {
+        self.cst
+    }
+}
+impl<'t> CommandOthers<'t> {
+    pub fn args(&self) -> Option<CommandArgs<'t>> {
+        self.child()
     }
 }
 #[derive(Debug, Clone, Copy)]
@@ -1043,6 +1260,9 @@ impl<'t> FunctionCall<'t> {
     pub fn name_ref(&self) -> Option<NameRef<'t>> {
         self.child()
     }
+    pub fn args(&self) -> Option<CallArgs<'t>> {
+        self.child()
+    }
 }
 #[derive(Debug, Clone, Copy)]
 pub struct IfBranch<'t> {
@@ -1172,6 +1392,29 @@ impl<'t> AstNode<'t> for MarkedLine<'t> {
 impl<'t> MarkedLine<'t> {
     pub fn line(&self) -> Option<InnerDefinitionKind<'t>> {
         self.child()
+    }
+}
+#[derive(Debug, Clone, Copy)]
+pub struct MissingIndexTerm<'t> {
+    pub(crate) node: NodeRef,
+    pub(crate) cst: &'t Cst<'t>,
+}
+impl<'t> AstNode<'t> for MissingIndexTerm<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        rule == Rule::IndexTerm
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        if cst.match_rule(node, Rule::IndexTerm) {
+            Some(Self { node, cst })
+        } else {
+            None
+        }
+    }
+    fn syntax(&self) -> NodeRef {
+        self.node
+    }
+    fn cst(&self) -> &'t Cst<'t> {
+        self.cst
     }
 }
 #[derive(Debug, Clone, Copy)]
@@ -1660,6 +1903,9 @@ impl<'t> VariableAccess<'t> {
     pub fn name_ref(&self) -> Option<NameRef<'t>> {
         self.child()
     }
+    pub fn indices(&self) -> impl Iterator<Item = IndexTerm<'t>> + 't {
+        self.children()
+    }
 }
 #[derive(Debug, Clone, Copy)]
 pub struct WhileEnd<'t> {
@@ -1733,6 +1979,38 @@ impl<'t> AstNode<'t> for YenAtTernary<'t> {
     }
     fn cst(&self) -> &'t Cst<'t> {
         self.cst
+    }
+}
+#[derive(Debug, Clone, Copy)]
+pub enum AssignmentTail<'t> {
+    Simple(AssignmentTailSimple<'t>),
+    Compound(AssignmentTailCompound<'t>),
+    Increment(AssignmentTailIncrement<'t>),
+}
+impl<'t> AstNode<'t> for AssignmentTail<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        AssignmentTailSimple::can_cast(rule) || AssignmentTailCompound::can_cast(rule)
+            || AssignmentTailIncrement::can_cast(rule)
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        AssignmentTailSimple::cast(node, cst)
+            .map(Self::Simple)
+            .or_else(|| AssignmentTailCompound::cast(node, cst).map(Self::Compound))
+            .or_else(|| AssignmentTailIncrement::cast(node, cst).map(Self::Increment))
+    }
+    fn syntax(&self) -> NodeRef {
+        match self {
+            Self::Simple(n) => n.syntax(),
+            Self::Compound(n) => n.syntax(),
+            Self::Increment(n) => n.syntax(),
+        }
+    }
+    fn cst(&self) -> &'t Cst<'t> {
+        match self {
+            Self::Simple(n) => n.cst(),
+            Self::Compound(n) => n.cst(),
+            Self::Increment(n) => n.cst(),
+        }
     }
 }
 #[derive(Debug, Clone, Copy)]
@@ -1912,17 +2190,65 @@ impl<'t> AstNode<'t> for Expression<'t> {
     }
 }
 #[derive(Debug, Clone, Copy)]
+pub enum IndexTerm<'t> {
+    NumericLiteral(NumericLiteral<'t>),
+    VariableAccess(VariableAccess<'t>),
+    FunctionCall(FunctionCall<'t>),
+    Parenthesis(ParenExpr<'t>),
+    RenameRef(RenameRef<'t>),
+    Missing(MissingIndexTerm<'t>),
+}
+impl<'t> AstNode<'t> for IndexTerm<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        NumericLiteral::can_cast(rule) || VariableAccess::can_cast(rule)
+            || FunctionCall::can_cast(rule) || ParenExpr::can_cast(rule)
+            || RenameRef::can_cast(rule) || MissingIndexTerm::can_cast(rule)
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        NumericLiteral::cast(node, cst)
+            .map(Self::NumericLiteral)
+            .or_else(|| VariableAccess::cast(node, cst).map(Self::VariableAccess))
+            .or_else(|| FunctionCall::cast(node, cst).map(Self::FunctionCall))
+            .or_else(|| ParenExpr::cast(node, cst).map(Self::Parenthesis))
+            .or_else(|| RenameRef::cast(node, cst).map(Self::RenameRef))
+            .or_else(|| MissingIndexTerm::cast(node, cst).map(Self::Missing))
+    }
+    fn syntax(&self) -> NodeRef {
+        match self {
+            Self::NumericLiteral(n) => n.syntax(),
+            Self::VariableAccess(n) => n.syntax(),
+            Self::FunctionCall(n) => n.syntax(),
+            Self::Parenthesis(n) => n.syntax(),
+            Self::RenameRef(n) => n.syntax(),
+            Self::Missing(n) => n.syntax(),
+        }
+    }
+    fn cst(&self) -> &'t Cst<'t> {
+        match self {
+            Self::NumericLiteral(n) => n.cst(),
+            Self::VariableAccess(n) => n.cst(),
+            Self::FunctionCall(n) => n.cst(),
+            Self::Parenthesis(n) => n.cst(),
+            Self::RenameRef(n) => n.cst(),
+            Self::Missing(n) => n.cst(),
+        }
+    }
+}
+#[derive(Debug, Clone, Copy)]
 pub enum InnerDefinitionKind<'t> {
     PreProcessor(PreProcessor<'t>),
     ControlStructure(ControlStructure<'t>),
     ReturnStatement(ReturnStatement<'t>),
+    AssignmentStatement(AssignmentStatement<'t>),
+    CommandOthers(CommandOthers<'t>),
     MarkedLine(MarkedLine<'t>),
     Error(ErrorNode<'t>),
 }
 impl<'t> AstNode<'t> for InnerDefinitionKind<'t> {
     fn can_cast(rule: Rule) -> bool {
         PreProcessor::can_cast(rule) || ControlStructure::can_cast(rule)
-            || ReturnStatement::can_cast(rule) || MarkedLine::can_cast(rule)
+            || ReturnStatement::can_cast(rule) || AssignmentStatement::can_cast(rule)
+            || CommandOthers::can_cast(rule) || MarkedLine::can_cast(rule)
             || ErrorNode::can_cast(rule)
     }
     fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
@@ -1930,6 +2256,10 @@ impl<'t> AstNode<'t> for InnerDefinitionKind<'t> {
             .map(Self::PreProcessor)
             .or_else(|| ControlStructure::cast(node, cst).map(Self::ControlStructure))
             .or_else(|| ReturnStatement::cast(node, cst).map(Self::ReturnStatement))
+            .or_else(|| {
+                AssignmentStatement::cast(node, cst).map(Self::AssignmentStatement)
+            })
+            .or_else(|| CommandOthers::cast(node, cst).map(Self::CommandOthers))
             .or_else(|| MarkedLine::cast(node, cst).map(Self::MarkedLine))
             .or_else(|| ErrorNode::cast(node, cst).map(Self::Error))
     }
@@ -1938,6 +2268,8 @@ impl<'t> AstNode<'t> for InnerDefinitionKind<'t> {
             Self::PreProcessor(n) => n.syntax(),
             Self::ControlStructure(n) => n.syntax(),
             Self::ReturnStatement(n) => n.syntax(),
+            Self::AssignmentStatement(n) => n.syntax(),
+            Self::CommandOthers(n) => n.syntax(),
             Self::MarkedLine(n) => n.syntax(),
             Self::Error(n) => n.syntax(),
         }
@@ -1947,6 +2279,8 @@ impl<'t> AstNode<'t> for InnerDefinitionKind<'t> {
             Self::PreProcessor(n) => n.cst(),
             Self::ControlStructure(n) => n.cst(),
             Self::ReturnStatement(n) => n.cst(),
+            Self::AssignmentStatement(n) => n.cst(),
+            Self::CommandOthers(n) => n.cst(),
             Self::MarkedLine(n) => n.cst(),
             Self::Error(n) => n.cst(),
         }
@@ -1992,6 +2326,11 @@ impl<'t> AstNode<'t> for PreProcessor<'t> {
 #[derive(Debug, Clone, Copy)]
 pub enum AnyNode<'t> {
     Argument(Argument<'t>),
+    ArgumentSlot(ArgumentSlot<'t>),
+    AssignmentStatement(AssignmentStatement<'t>),
+    AssignmentTailCompound(AssignmentTailCompound<'t>),
+    AssignmentTailIncrement(AssignmentTailIncrement<'t>),
+    AssignmentTailSimple(AssignmentTailSimple<'t>),
     BinaryExpr(BinaryExpr<'t>),
     BlockDoLoop(BlockDoLoop<'t>),
     BlockForNext(BlockForNext<'t>),
@@ -1999,12 +2338,15 @@ pub enum AnyNode<'t> {
     BlockRepeat(BlockRepeat<'t>),
     BlockSelectCase(BlockSelectCase<'t>),
     BlockWhileWend(BlockWhileWend<'t>),
+    CallArgs(CallArgs<'t>),
     CaseBranch(CaseBranch<'t>),
     CaseClauseIs(CaseClauseIs<'t>),
     CaseClauseRange(CaseClauseRange<'t>),
     CaseElseBranch(CaseElseBranch<'t>),
     CaseElseHead(CaseElseHead<'t>),
     CaseHead(CaseHead<'t>),
+    CommandArgs(CommandArgs<'t>),
+    CommandOthers(CommandOthers<'t>),
     DefineAttribute(DefineAttribute<'t>),
     DimDeclaration(DimDeclaration<'t>),
     DimInitializers(DimInitializers<'t>),
@@ -2033,6 +2375,7 @@ pub enum AnyNode<'t> {
     IfHead(IfHead<'t>),
     LocalSizeAttribute(LocalSizeAttribute<'t>),
     MarkedLine(MarkedLine<'t>),
+    MissingIndexTerm(MissingIndexTerm<'t>),
     Name(Name<'t>),
     NameRef(NameRef<'t>),
     NumericLiteral(NumericLiteral<'t>),
@@ -2059,6 +2402,31 @@ pub enum AnyNode<'t> {
 impl<'t> From<Argument<'t>> for AnyNode<'t> {
     fn from(node: Argument<'t>) -> Self {
         AnyNode::Argument(node)
+    }
+}
+impl<'t> From<ArgumentSlot<'t>> for AnyNode<'t> {
+    fn from(node: ArgumentSlot<'t>) -> Self {
+        AnyNode::ArgumentSlot(node)
+    }
+}
+impl<'t> From<AssignmentStatement<'t>> for AnyNode<'t> {
+    fn from(node: AssignmentStatement<'t>) -> Self {
+        AnyNode::AssignmentStatement(node)
+    }
+}
+impl<'t> From<AssignmentTailCompound<'t>> for AnyNode<'t> {
+    fn from(node: AssignmentTailCompound<'t>) -> Self {
+        AnyNode::AssignmentTailCompound(node)
+    }
+}
+impl<'t> From<AssignmentTailIncrement<'t>> for AnyNode<'t> {
+    fn from(node: AssignmentTailIncrement<'t>) -> Self {
+        AnyNode::AssignmentTailIncrement(node)
+    }
+}
+impl<'t> From<AssignmentTailSimple<'t>> for AnyNode<'t> {
+    fn from(node: AssignmentTailSimple<'t>) -> Self {
+        AnyNode::AssignmentTailSimple(node)
     }
 }
 impl<'t> From<BinaryExpr<'t>> for AnyNode<'t> {
@@ -2096,6 +2464,11 @@ impl<'t> From<BlockWhileWend<'t>> for AnyNode<'t> {
         AnyNode::BlockWhileWend(node)
     }
 }
+impl<'t> From<CallArgs<'t>> for AnyNode<'t> {
+    fn from(node: CallArgs<'t>) -> Self {
+        AnyNode::CallArgs(node)
+    }
+}
 impl<'t> From<CaseBranch<'t>> for AnyNode<'t> {
     fn from(node: CaseBranch<'t>) -> Self {
         AnyNode::CaseBranch(node)
@@ -2124,6 +2497,16 @@ impl<'t> From<CaseElseHead<'t>> for AnyNode<'t> {
 impl<'t> From<CaseHead<'t>> for AnyNode<'t> {
     fn from(node: CaseHead<'t>) -> Self {
         AnyNode::CaseHead(node)
+    }
+}
+impl<'t> From<CommandArgs<'t>> for AnyNode<'t> {
+    fn from(node: CommandArgs<'t>) -> Self {
+        AnyNode::CommandArgs(node)
+    }
+}
+impl<'t> From<CommandOthers<'t>> for AnyNode<'t> {
+    fn from(node: CommandOthers<'t>) -> Self {
+        AnyNode::CommandOthers(node)
     }
 }
 impl<'t> From<DefineAttribute<'t>> for AnyNode<'t> {
@@ -2266,6 +2649,11 @@ impl<'t> From<MarkedLine<'t>> for AnyNode<'t> {
         AnyNode::MarkedLine(node)
     }
 }
+impl<'t> From<MissingIndexTerm<'t>> for AnyNode<'t> {
+    fn from(node: MissingIndexTerm<'t>) -> Self {
+        AnyNode::MissingIndexTerm(node)
+    }
+}
 impl<'t> From<Name<'t>> for AnyNode<'t> {
     fn from(node: Name<'t>) -> Self {
         AnyNode::Name(node)
@@ -2376,6 +2764,15 @@ impl<'t> From<YenAtTernary<'t>> for AnyNode<'t> {
         AnyNode::YenAtTernary(node)
     }
 }
+impl<'t> From<AssignmentTail<'t>> for AnyNode<'t> {
+    fn from(node: AssignmentTail<'t>) -> Self {
+        match node {
+            AssignmentTail::Simple(n) => AnyNode::from(n),
+            AssignmentTail::Compound(n) => AnyNode::from(n),
+            AssignmentTail::Increment(n) => AnyNode::from(n),
+        }
+    }
+}
 impl<'t> From<CaseClause<'t>> for AnyNode<'t> {
     fn from(node: CaseClause<'t>) -> Self {
         match node {
@@ -2423,12 +2820,26 @@ impl<'t> From<Expression<'t>> for AnyNode<'t> {
         }
     }
 }
+impl<'t> From<IndexTerm<'t>> for AnyNode<'t> {
+    fn from(node: IndexTerm<'t>) -> Self {
+        match node {
+            IndexTerm::NumericLiteral(n) => AnyNode::from(n),
+            IndexTerm::VariableAccess(n) => AnyNode::from(n),
+            IndexTerm::FunctionCall(n) => AnyNode::from(n),
+            IndexTerm::Parenthesis(n) => AnyNode::from(n),
+            IndexTerm::RenameRef(n) => AnyNode::from(n),
+            IndexTerm::Missing(n) => AnyNode::from(n),
+        }
+    }
+}
 impl<'t> From<InnerDefinitionKind<'t>> for AnyNode<'t> {
     fn from(node: InnerDefinitionKind<'t>) -> Self {
         match node {
             InnerDefinitionKind::PreProcessor(n) => AnyNode::from(n),
             InnerDefinitionKind::ControlStructure(n) => AnyNode::from(n),
             InnerDefinitionKind::ReturnStatement(n) => AnyNode::from(n),
+            InnerDefinitionKind::AssignmentStatement(n) => AnyNode::from(n),
+            InnerDefinitionKind::CommandOthers(n) => AnyNode::from(n),
             InnerDefinitionKind::MarkedLine(n) => AnyNode::from(n),
             InnerDefinitionKind::Error(n) => AnyNode::from(n),
         }
@@ -2446,27 +2857,33 @@ impl<'t> From<PreProcessor<'t>> for AnyNode<'t> {
 }
 impl<'t> AstNode<'t> for AnyNode<'t> {
     fn can_cast(rule: Rule) -> bool {
-        Argument::can_cast(rule) || BinaryExpr::can_cast(rule)
+        Argument::can_cast(rule) || ArgumentSlot::can_cast(rule)
+            || AssignmentStatement::can_cast(rule)
+            || AssignmentTailCompound::can_cast(rule)
+            || AssignmentTailIncrement::can_cast(rule)
+            || AssignmentTailSimple::can_cast(rule) || BinaryExpr::can_cast(rule)
             || BlockDoLoop::can_cast(rule) || BlockForNext::can_cast(rule)
             || BlockIf::can_cast(rule) || BlockRepeat::can_cast(rule)
             || BlockSelectCase::can_cast(rule) || BlockWhileWend::can_cast(rule)
-            || CaseBranch::can_cast(rule) || CaseClauseIs::can_cast(rule)
-            || CaseClauseRange::can_cast(rule) || CaseElseBranch::can_cast(rule)
-            || CaseElseHead::can_cast(rule) || CaseHead::can_cast(rule)
-            || DefineAttribute::can_cast(rule) || DimDeclaration::can_cast(rule)
-            || DimInitializers::can_cast(rule) || DoEnd::can_cast(rule)
-            || DoHead::can_cast(rule) || ElseBranch::can_cast(rule)
-            || ElseHead::can_cast(rule) || ElseIfBranch::can_cast(rule)
-            || ElseIfHead::can_cast(rule) || ErrorNode::can_cast(rule)
-            || EventModifierAttribute::can_cast(rule) || ExpressionList::can_cast(rule)
-            || File::can_cast(rule) || ForCounter::can_cast(rule)
-            || ForEnd::can_cast(rule) || ForHead::can_cast(rule)
-            || ForLimit::can_cast(rule) || ForStart::can_cast(rule)
-            || ForStep::can_cast(rule) || FormString::can_cast(rule)
-            || Function::can_cast(rule) || FunctionBody::can_cast(rule)
-            || FunctionCall::can_cast(rule) || IfBranch::can_cast(rule)
-            || IfEnd::can_cast(rule) || IfHead::can_cast(rule)
-            || LocalSizeAttribute::can_cast(rule) || MarkedLine::can_cast(rule)
+            || CallArgs::can_cast(rule) || CaseBranch::can_cast(rule)
+            || CaseClauseIs::can_cast(rule) || CaseClauseRange::can_cast(rule)
+            || CaseElseBranch::can_cast(rule) || CaseElseHead::can_cast(rule)
+            || CaseHead::can_cast(rule) || CommandArgs::can_cast(rule)
+            || CommandOthers::can_cast(rule) || DefineAttribute::can_cast(rule)
+            || DimDeclaration::can_cast(rule) || DimInitializers::can_cast(rule)
+            || DoEnd::can_cast(rule) || DoHead::can_cast(rule)
+            || ElseBranch::can_cast(rule) || ElseHead::can_cast(rule)
+            || ElseIfBranch::can_cast(rule) || ElseIfHead::can_cast(rule)
+            || ErrorNode::can_cast(rule) || EventModifierAttribute::can_cast(rule)
+            || ExpressionList::can_cast(rule) || File::can_cast(rule)
+            || ForCounter::can_cast(rule) || ForEnd::can_cast(rule)
+            || ForHead::can_cast(rule) || ForLimit::can_cast(rule)
+            || ForStart::can_cast(rule) || ForStep::can_cast(rule)
+            || FormString::can_cast(rule) || Function::can_cast(rule)
+            || FunctionBody::can_cast(rule) || FunctionCall::can_cast(rule)
+            || IfBranch::can_cast(rule) || IfEnd::can_cast(rule)
+            || IfHead::can_cast(rule) || LocalSizeAttribute::can_cast(rule)
+            || MarkedLine::can_cast(rule) || MissingIndexTerm::can_cast(rule)
             || Name::can_cast(rule) || NameRef::can_cast(rule)
             || NumericLiteral::can_cast(rule) || ParenExpr::can_cast(rule)
             || PostfixExpr::can_cast(rule) || PreProcessorArguments::can_cast(rule)
@@ -2482,6 +2899,21 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
     fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
         Argument::cast(node, cst)
             .map(AnyNode::Argument)
+            .or_else(|| ArgumentSlot::cast(node, cst).map(AnyNode::ArgumentSlot))
+            .or_else(|| {
+                AssignmentStatement::cast(node, cst).map(AnyNode::AssignmentStatement)
+            })
+            .or_else(|| {
+                AssignmentTailCompound::cast(node, cst)
+                    .map(AnyNode::AssignmentTailCompound)
+            })
+            .or_else(|| {
+                AssignmentTailIncrement::cast(node, cst)
+                    .map(AnyNode::AssignmentTailIncrement)
+            })
+            .or_else(|| {
+                AssignmentTailSimple::cast(node, cst).map(AnyNode::AssignmentTailSimple)
+            })
             .or_else(|| BinaryExpr::cast(node, cst).map(AnyNode::BinaryExpr))
             .or_else(|| BlockDoLoop::cast(node, cst).map(AnyNode::BlockDoLoop))
             .or_else(|| BlockForNext::cast(node, cst).map(AnyNode::BlockForNext))
@@ -2489,12 +2921,15 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
             .or_else(|| BlockRepeat::cast(node, cst).map(AnyNode::BlockRepeat))
             .or_else(|| BlockSelectCase::cast(node, cst).map(AnyNode::BlockSelectCase))
             .or_else(|| BlockWhileWend::cast(node, cst).map(AnyNode::BlockWhileWend))
+            .or_else(|| CallArgs::cast(node, cst).map(AnyNode::CallArgs))
             .or_else(|| CaseBranch::cast(node, cst).map(AnyNode::CaseBranch))
             .or_else(|| CaseClauseIs::cast(node, cst).map(AnyNode::CaseClauseIs))
             .or_else(|| CaseClauseRange::cast(node, cst).map(AnyNode::CaseClauseRange))
             .or_else(|| CaseElseBranch::cast(node, cst).map(AnyNode::CaseElseBranch))
             .or_else(|| CaseElseHead::cast(node, cst).map(AnyNode::CaseElseHead))
             .or_else(|| CaseHead::cast(node, cst).map(AnyNode::CaseHead))
+            .or_else(|| CommandArgs::cast(node, cst).map(AnyNode::CommandArgs))
+            .or_else(|| CommandOthers::cast(node, cst).map(AnyNode::CommandOthers))
             .or_else(|| DefineAttribute::cast(node, cst).map(AnyNode::DefineAttribute))
             .or_else(|| DimDeclaration::cast(node, cst).map(AnyNode::DimDeclaration))
             .or_else(|| DimInitializers::cast(node, cst).map(AnyNode::DimInitializers))
@@ -2528,6 +2963,7 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
                 LocalSizeAttribute::cast(node, cst).map(AnyNode::LocalSizeAttribute)
             })
             .or_else(|| MarkedLine::cast(node, cst).map(AnyNode::MarkedLine))
+            .or_else(|| MissingIndexTerm::cast(node, cst).map(AnyNode::MissingIndexTerm))
             .or_else(|| Name::cast(node, cst).map(AnyNode::Name))
             .or_else(|| NameRef::cast(node, cst).map(AnyNode::NameRef))
             .or_else(|| NumericLiteral::cast(node, cst).map(AnyNode::NumericLiteral))
@@ -2557,6 +2993,11 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
     fn syntax(&self) -> NodeRef {
         match self {
             AnyNode::Argument(n) => n.syntax(),
+            AnyNode::ArgumentSlot(n) => n.syntax(),
+            AnyNode::AssignmentStatement(n) => n.syntax(),
+            AnyNode::AssignmentTailCompound(n) => n.syntax(),
+            AnyNode::AssignmentTailIncrement(n) => n.syntax(),
+            AnyNode::AssignmentTailSimple(n) => n.syntax(),
             AnyNode::BinaryExpr(n) => n.syntax(),
             AnyNode::BlockDoLoop(n) => n.syntax(),
             AnyNode::BlockForNext(n) => n.syntax(),
@@ -2564,12 +3005,15 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
             AnyNode::BlockRepeat(n) => n.syntax(),
             AnyNode::BlockSelectCase(n) => n.syntax(),
             AnyNode::BlockWhileWend(n) => n.syntax(),
+            AnyNode::CallArgs(n) => n.syntax(),
             AnyNode::CaseBranch(n) => n.syntax(),
             AnyNode::CaseClauseIs(n) => n.syntax(),
             AnyNode::CaseClauseRange(n) => n.syntax(),
             AnyNode::CaseElseBranch(n) => n.syntax(),
             AnyNode::CaseElseHead(n) => n.syntax(),
             AnyNode::CaseHead(n) => n.syntax(),
+            AnyNode::CommandArgs(n) => n.syntax(),
+            AnyNode::CommandOthers(n) => n.syntax(),
             AnyNode::DefineAttribute(n) => n.syntax(),
             AnyNode::DimDeclaration(n) => n.syntax(),
             AnyNode::DimInitializers(n) => n.syntax(),
@@ -2598,6 +3042,7 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
             AnyNode::IfHead(n) => n.syntax(),
             AnyNode::LocalSizeAttribute(n) => n.syntax(),
             AnyNode::MarkedLine(n) => n.syntax(),
+            AnyNode::MissingIndexTerm(n) => n.syntax(),
             AnyNode::Name(n) => n.syntax(),
             AnyNode::NameRef(n) => n.syntax(),
             AnyNode::NumericLiteral(n) => n.syntax(),
@@ -2625,6 +3070,11 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
     fn cst(&self) -> &'t Cst<'t> {
         match self {
             AnyNode::Argument(n) => n.cst(),
+            AnyNode::ArgumentSlot(n) => n.cst(),
+            AnyNode::AssignmentStatement(n) => n.cst(),
+            AnyNode::AssignmentTailCompound(n) => n.cst(),
+            AnyNode::AssignmentTailIncrement(n) => n.cst(),
+            AnyNode::AssignmentTailSimple(n) => n.cst(),
             AnyNode::BinaryExpr(n) => n.cst(),
             AnyNode::BlockDoLoop(n) => n.cst(),
             AnyNode::BlockForNext(n) => n.cst(),
@@ -2632,12 +3082,15 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
             AnyNode::BlockRepeat(n) => n.cst(),
             AnyNode::BlockSelectCase(n) => n.cst(),
             AnyNode::BlockWhileWend(n) => n.cst(),
+            AnyNode::CallArgs(n) => n.cst(),
             AnyNode::CaseBranch(n) => n.cst(),
             AnyNode::CaseClauseIs(n) => n.cst(),
             AnyNode::CaseClauseRange(n) => n.cst(),
             AnyNode::CaseElseBranch(n) => n.cst(),
             AnyNode::CaseElseHead(n) => n.cst(),
             AnyNode::CaseHead(n) => n.cst(),
+            AnyNode::CommandArgs(n) => n.cst(),
+            AnyNode::CommandOthers(n) => n.cst(),
             AnyNode::DefineAttribute(n) => n.cst(),
             AnyNode::DimDeclaration(n) => n.cst(),
             AnyNode::DimInitializers(n) => n.cst(),
@@ -2666,6 +3119,7 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
             AnyNode::IfHead(n) => n.cst(),
             AnyNode::LocalSizeAttribute(n) => n.cst(),
             AnyNode::MarkedLine(n) => n.cst(),
+            AnyNode::MissingIndexTerm(n) => n.cst(),
             AnyNode::Name(n) => n.cst(),
             AnyNode::NameRef(n) => n.cst(),
             AnyNode::NumericLiteral(n) => n.cst(),
@@ -2696,6 +3150,11 @@ impl<'t> AnyNode<'t> {
     pub fn kind_name(&self) -> &'static str {
         match self {
             AnyNode::Argument(_) => "Argument",
+            AnyNode::ArgumentSlot(_) => "ArgumentSlot",
+            AnyNode::AssignmentStatement(_) => "AssignmentStatement",
+            AnyNode::AssignmentTailCompound(_) => "AssignmentTailCompound",
+            AnyNode::AssignmentTailIncrement(_) => "AssignmentTailIncrement",
+            AnyNode::AssignmentTailSimple(_) => "AssignmentTailSimple",
             AnyNode::BinaryExpr(_) => "BinaryExpr",
             AnyNode::BlockDoLoop(_) => "BlockDoLoop",
             AnyNode::BlockForNext(_) => "BlockForNext",
@@ -2703,12 +3162,15 @@ impl<'t> AnyNode<'t> {
             AnyNode::BlockRepeat(_) => "BlockRepeat",
             AnyNode::BlockSelectCase(_) => "BlockSelectCase",
             AnyNode::BlockWhileWend(_) => "BlockWhileWend",
+            AnyNode::CallArgs(_) => "CallArgs",
             AnyNode::CaseBranch(_) => "CaseBranch",
             AnyNode::CaseClauseIs(_) => "CaseClauseIs",
             AnyNode::CaseClauseRange(_) => "CaseClauseRange",
             AnyNode::CaseElseBranch(_) => "CaseElseBranch",
             AnyNode::CaseElseHead(_) => "CaseElseHead",
             AnyNode::CaseHead(_) => "CaseHead",
+            AnyNode::CommandArgs(_) => "CommandArgs",
+            AnyNode::CommandOthers(_) => "CommandOthers",
             AnyNode::DefineAttribute(_) => "DefineAttribute",
             AnyNode::DimDeclaration(_) => "DimDeclaration",
             AnyNode::DimInitializers(_) => "DimInitializers",
@@ -2737,6 +3199,7 @@ impl<'t> AnyNode<'t> {
             AnyNode::IfHead(_) => "IfHead",
             AnyNode::LocalSizeAttribute(_) => "LocalSizeAttribute",
             AnyNode::MarkedLine(_) => "MarkedLine",
+            AnyNode::MissingIndexTerm(_) => "MissingIndexTerm",
             AnyNode::Name(_) => "Name",
             AnyNode::NameRef(_) => "NameRef",
             AnyNode::NumericLiteral(_) => "NumericLiteral",
@@ -2770,6 +3233,18 @@ impl<'t> AnyNode<'t> {
                 out.extend(n.variable().map(AnyNode::from));
                 out.extend(n.default().map(AnyNode::from));
             }
+            AnyNode::ArgumentSlot(n) => {
+                out.extend(n.value().map(AnyNode::from));
+            }
+            AnyNode::AssignmentStatement(n) => {
+                out.extend(n.target().map(AnyNode::from));
+                out.extend(n.tail().map(AnyNode::from));
+            }
+            AnyNode::AssignmentTailCompound(n) => {
+                out.extend(n.values().map(AnyNode::from));
+            }
+            AnyNode::AssignmentTailIncrement(_) => {}
+            AnyNode::AssignmentTailSimple(_) => {}
             AnyNode::BinaryExpr(n) => {
                 out.extend(n.lhs().map(AnyNode::from));
                 out.extend(n.rhs().map(AnyNode::from));
@@ -2806,6 +3281,9 @@ impl<'t> AnyNode<'t> {
                 out.extend(n.body().map(AnyNode::from));
                 out.extend(n.end().map(AnyNode::from));
             }
+            AnyNode::CallArgs(n) => {
+                out.extend(n.slots().map(AnyNode::from));
+            }
             AnyNode::CaseBranch(n) => {
                 out.extend(n.head().map(AnyNode::from));
                 out.extend(n.body().map(AnyNode::from));
@@ -2824,6 +3302,12 @@ impl<'t> AnyNode<'t> {
             AnyNode::CaseElseHead(_) => {}
             AnyNode::CaseHead(n) => {
                 out.extend(n.clauses().map(AnyNode::from));
+            }
+            AnyNode::CommandArgs(n) => {
+                out.extend(n.slots().map(AnyNode::from));
+            }
+            AnyNode::CommandOthers(n) => {
+                out.extend(n.args().map(AnyNode::from));
             }
             AnyNode::DefineAttribute(n) => {
                 out.extend(n.name().map(AnyNode::from));
@@ -2892,6 +3376,7 @@ impl<'t> AnyNode<'t> {
             }
             AnyNode::FunctionCall(n) => {
                 out.extend(n.name_ref().map(AnyNode::from));
+                out.extend(n.args().map(AnyNode::from));
             }
             AnyNode::IfBranch(n) => {
                 out.extend(n.head().map(AnyNode::from));
@@ -2907,6 +3392,7 @@ impl<'t> AnyNode<'t> {
             AnyNode::MarkedLine(n) => {
                 out.extend(n.line().map(AnyNode::from));
             }
+            AnyNode::MissingIndexTerm(_) => {}
             AnyNode::Name(_) => {}
             AnyNode::NameRef(_) => {}
             AnyNode::NumericLiteral(_) => {}
@@ -2951,6 +3437,7 @@ impl<'t> AnyNode<'t> {
             }
             AnyNode::VariableAccess(n) => {
                 out.extend(n.name_ref().map(AnyNode::from));
+                out.extend(n.indices().map(AnyNode::from));
             }
             AnyNode::WhileEnd(_) => {}
             AnyNode::WhileHead(n) => {

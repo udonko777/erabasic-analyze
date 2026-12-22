@@ -4,8 +4,18 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/statements/other_commands.erb
 ---
 File [0..37]
-
---- uncovered ---
-command_others "UNKNOWN_COMMAND AA,23,4\n" [0..24]
-command_others "DRAWLINE\n" [24..33]
-command_others "WAIT" [33..37]
+├─ CommandOthers Some("UNKNOWN_COMMAND") [0..24]
+│  └─ CommandArgs [16..23]
+│     ├─ ArgumentSlot [16..18]
+│     │  └─ VariableAccess "AA" [16..18]
+│     │     └─ NameRef "AA" [16..18]
+│     ├─ ArgumentSlot [19..21]
+│     │  └─ NumericLiteral "23" [19..21]
+│     └─ ArgumentSlot [22..23]
+│        └─ NumericLiteral "4" [22..23]
+├─ CommandOthers Some("DRAWLINE") [24..33]
+│  └─ CommandArgs [32..32]
+│     └─ ArgumentSlot [32..32]
+└─ CommandOthers Some("WAIT") [33..37]
+   └─ CommandArgs [37..37]
+      └─ ArgumentSlot [37..37]

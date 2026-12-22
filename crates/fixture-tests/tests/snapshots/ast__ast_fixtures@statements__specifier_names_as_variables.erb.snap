@@ -4,13 +4,21 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/statements/specifier_names_as_variables.erb
 ---
 File [0..85]
+├─ AssignmentStatement [0..15]
+│  ├─ VariableAccess "GLOBAL:999" [0..10]
+│  │  ├─ NameRef "GLOBAL" [0..6]
+│  │  └─ NumericLiteral "999" [7..10]
+│  └─ AssignmentTailSimple Some("0") [11..14]
+├─ AssignmentStatement [15..28]
+│  ├─ VariableAccess "SAVEDATA" [15..23]
+│  │  └─ NameRef "SAVEDATA" [15..23]
+│  └─ AssignmentTailSimple Some("1") [24..27]
+├─ AssignmentStatement [28..44]
+│  ├─ VariableAccess "X" [28..29]
+│  │  └─ NameRef "X" [28..29]
+│  └─ AssignmentTailSimple Some("CONST + REF") [30..43]
 ├─ DimDeclaration Some("#DIM") [44..75]
 │  ├─ Name "GLOBAL_X" [62..70]
 │  └─ DimInitializers [73..74]
 │     └─ NumericLiteral "1" [73..74]
 └─ DimDeclaration Some("#DIMS") [75..85]
-
---- uncovered ---
-assignment_statement "GLOBAL:999 = 0\n" [0..15]
-assignment_statement "SAVEDATA = 1\n" [15..28]
-assignment_statement "X = CONST + REF\n" [28..44]

@@ -34,14 +34,35 @@ Function = name:Name Argument* body:FunctionBody
 // e.g. `ARG:1` for `ARG:1 = 0`. default: the expression after `=` (manual).
 Argument = variable:VariableAccess default:Expression
 // `inner_definition` is transparent in the CST, so its alternatives are
-// direct children of `function_body`. Unrecognized children (plain
-// statements) are skipped by `inner_definitions` and show up under
+// direct children of `function_body`. Unrecognized children (statements
+// not modeled yet) are skipped by `inner_definitions` and show up under
 // `--- uncovered ---` in the debug output. `Rule::Error` nodes
 // recovered directly inside the body come through as
 // `InnerDefinitionKind::Error`, in document order.
 FunctionBody = inner_definitions:InnerDefinitionKind*
 ReturnStatement = values:ExpressionList
 MarkedLine = line:InnerDefinitionKind
+
+// statements
+
+// `target op ...`; the operator and what follows it are in `tail`.
+AssignmentStatement = target:VariableAccess tail:AssignmentTail
+// `= rhs` / `== rhs`. The right-hand side is raw text, not an expression: how
+// to read it depends on the type of the destination. See `rhs` (manual).
+AssignmentTailSimple = 'assign_rhs'
+// `'=`, `+=` and the like. The operator is a token: see `op_kind` (manual).
+AssignmentTailCompound = values:ExpressionList
+// `++` / `--`: see `op_kind` (manual).
+AssignmentTailIncrement = '++'
+
+// A command without a syntax of its own (`CALL`, `SETBIT`, an unknown name).
+// The command name is a token: see `name` (manual).
+CommandOthers = args:CommandArgs
+// One slot per comma-separated position, so the n-th slot is always the n-th
+// argument. A command without arguments has a single empty slot and no comma.
+CommandArgs = slots:ArgumentSlot*
+// `value` is `None` when the argument is omitted (`CALL F, , x`, `F(1, , 3)`).
+ArgumentSlot = value:Expression
 
 // control structures
 
@@ -128,11 +149,18 @@ ParenExpr = inner:Expression
 StringLiteral = 'string_const'
 NumericLiteral = 'integer_or_real_const'
 ExpressionList = Expression*
-// The indices are not modeled yet.
-VariableAccess = NameRef
-// Children (the arguments, the FORM text, the rename key) are not modeled
-// yet; these nodes only make the expression positions they occupy castable.
-FunctionCall = NameRef
+// `NAME(:INDEX)*`, a flat list: `a:b:2` is `a[b][2]`, so an index that is a
+// bare identifier is a `VariableAccess` without indices of its own. There is
+// one `IndexTerm` per `:`, so the n-th index is always the n-th dimension
+// written in the source.
+VariableAccess = NameRef indices:IndexTerm*
+// The empty node the parser leaves where an index is missing (`A:`, `A::1`).
+MissingIndexTerm = 'index_term'
+FunctionCall = NameRef args:CallArgs
+// Same shape as `CommandArgs`: `F()` has a single empty slot.
+CallArgs = slots:ArgumentSlot*
+// Children (the FORM text, the rename key) are not modeled yet; these nodes
+// only make the expression positions they occupy castable.
 FormString = 'form_string'
 YenAtTernary = 'yen_at_ternary'
 RenameRef = 'rename_ref'
@@ -179,6 +207,16 @@ Expression =
 | YenAtTernary
 | RenameRef
 
+// Mirrors the CST: `index_term`. Its alternatives replace the `index_term`
+// node, which only remains when none of them matched.
+IndexTerm =
+  NumericLiteral
+| VariableAccess
+| FunctionCall
+| Parenthesis:ParenExpr
+| RenameRef
+| Missing:MissingIndexTerm
+
 PreProcessor =
   DimDeclaration
 | EventModifier:EventModifierAttribute
@@ -194,8 +232,16 @@ InnerDefinitionKind =
   PreProcessor
 | ControlStructure
 | ReturnStatement
+| AssignmentStatement
+| CommandOthers
 | MarkedLine
 | Error:ErrorNode
+
+// Mirrors the CST: the alternatives of `assignment_tail`.
+AssignmentTail =
+  Simple:AssignmentTailSimple
+| Compound:AssignmentTailCompound
+| Increment:AssignmentTailIncrement
 
 // Mirrors the CST: `control_structure^`.
 ControlStructure =

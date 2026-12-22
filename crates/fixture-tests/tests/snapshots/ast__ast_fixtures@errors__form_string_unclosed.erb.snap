@@ -4,7 +4,14 @@ expression: render(&source)
 input_file: crates/fixture-tests/fixtures/errors/form_string_unclosed.erb
 ---
 File [0..22]
+├─ CommandOthers Some("PRINTS") [0..13]
+│  └─ CommandArgs [7..12]
+│     └─ ArgumentSlot [7..12]
+│        └─ FormString "@\"abc" [7..12]
+└─ CommandOthers Some("PRINTS") [13..22]
+   └─ CommandArgs [20..21]
+      └─ ArgumentSlot [20..21]
+         └─ NumericLiteral "1" [20..21]
 
 --- uncovered ---
-command_others "PRINTS @\"abc\n" [0..13]
-command_others "PRINTS 1\n" [13..22]
+form_raw_string "abc" [9..12]
