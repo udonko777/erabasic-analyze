@@ -61,7 +61,7 @@ CommandOthers = args:CommandArgs
 // One slot per comma-separated position, so the n-th slot is always the n-th
 // argument. A command without arguments has a single empty slot and no comma.
 CommandArgs = slots:ArgumentSlot*
-// `value` is `None` when the argument is omitted (`CALL F, , x`).
+// `value` is `None` when the argument is omitted (`CALL F, , x`, `F(1, , 3)`).
 ArgumentSlot = value:Expression
 
 // control structures
@@ -156,9 +156,11 @@ ExpressionList = Expression*
 VariableAccess = NameRef indices:IndexTerm*
 // The empty node the parser leaves where an index is missing (`A:`, `A::1`).
 MissingIndexTerm = 'index_term'
-// Children (the arguments, the FORM text, the rename key) are not modeled
-// yet; these nodes only make the expression positions they occupy castable.
-FunctionCall = NameRef
+FunctionCall = NameRef args:CallArgs
+// Same shape as `CommandArgs`: `F()` has a single empty slot.
+CallArgs = slots:ArgumentSlot*
+// Children (the FORM text, the rename key) are not modeled yet; these nodes
+// only make the expression positions they occupy castable.
 FormString = 'form_string'
 YenAtTernary = 'yen_at_ternary'
 RenameRef = 'rename_ref'

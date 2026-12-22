@@ -394,6 +394,34 @@ impl<'t> BlockWhileWend<'t> {
     }
 }
 #[derive(Debug, Clone, Copy)]
+pub struct CallArgs<'t> {
+    pub(crate) node: NodeRef,
+    pub(crate) cst: &'t Cst<'t>,
+}
+impl<'t> AstNode<'t> for CallArgs<'t> {
+    fn can_cast(rule: Rule) -> bool {
+        rule == Rule::CallArgs
+    }
+    fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
+        if cst.match_rule(node, Rule::CallArgs) {
+            Some(Self { node, cst })
+        } else {
+            None
+        }
+    }
+    fn syntax(&self) -> NodeRef {
+        self.node
+    }
+    fn cst(&self) -> &'t Cst<'t> {
+        self.cst
+    }
+}
+impl<'t> CallArgs<'t> {
+    pub fn slots(&self) -> impl Iterator<Item = ArgumentSlot<'t>> + 't {
+        self.children()
+    }
+}
+#[derive(Debug, Clone, Copy)]
 pub struct CaseBranch<'t> {
     pub(crate) node: NodeRef,
     pub(crate) cst: &'t Cst<'t>,
@@ -1230,6 +1258,9 @@ impl<'t> AstNode<'t> for FunctionCall<'t> {
 }
 impl<'t> FunctionCall<'t> {
     pub fn name_ref(&self) -> Option<NameRef<'t>> {
+        self.child()
+    }
+    pub fn args(&self) -> Option<CallArgs<'t>> {
         self.child()
     }
 }
@@ -2307,6 +2338,7 @@ pub enum AnyNode<'t> {
     BlockRepeat(BlockRepeat<'t>),
     BlockSelectCase(BlockSelectCase<'t>),
     BlockWhileWend(BlockWhileWend<'t>),
+    CallArgs(CallArgs<'t>),
     CaseBranch(CaseBranch<'t>),
     CaseClauseIs(CaseClauseIs<'t>),
     CaseClauseRange(CaseClauseRange<'t>),
@@ -2430,6 +2462,11 @@ impl<'t> From<BlockSelectCase<'t>> for AnyNode<'t> {
 impl<'t> From<BlockWhileWend<'t>> for AnyNode<'t> {
     fn from(node: BlockWhileWend<'t>) -> Self {
         AnyNode::BlockWhileWend(node)
+    }
+}
+impl<'t> From<CallArgs<'t>> for AnyNode<'t> {
+    fn from(node: CallArgs<'t>) -> Self {
+        AnyNode::CallArgs(node)
     }
 }
 impl<'t> From<CaseBranch<'t>> for AnyNode<'t> {
@@ -2828,36 +2865,36 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
             || BlockDoLoop::can_cast(rule) || BlockForNext::can_cast(rule)
             || BlockIf::can_cast(rule) || BlockRepeat::can_cast(rule)
             || BlockSelectCase::can_cast(rule) || BlockWhileWend::can_cast(rule)
-            || CaseBranch::can_cast(rule) || CaseClauseIs::can_cast(rule)
-            || CaseClauseRange::can_cast(rule) || CaseElseBranch::can_cast(rule)
-            || CaseElseHead::can_cast(rule) || CaseHead::can_cast(rule)
-            || CommandArgs::can_cast(rule) || CommandOthers::can_cast(rule)
-            || DefineAttribute::can_cast(rule) || DimDeclaration::can_cast(rule)
-            || DimInitializers::can_cast(rule) || DoEnd::can_cast(rule)
-            || DoHead::can_cast(rule) || ElseBranch::can_cast(rule)
-            || ElseHead::can_cast(rule) || ElseIfBranch::can_cast(rule)
-            || ElseIfHead::can_cast(rule) || ErrorNode::can_cast(rule)
-            || EventModifierAttribute::can_cast(rule) || ExpressionList::can_cast(rule)
-            || File::can_cast(rule) || ForCounter::can_cast(rule)
-            || ForEnd::can_cast(rule) || ForHead::can_cast(rule)
-            || ForLimit::can_cast(rule) || ForStart::can_cast(rule)
-            || ForStep::can_cast(rule) || FormString::can_cast(rule)
-            || Function::can_cast(rule) || FunctionBody::can_cast(rule)
-            || FunctionCall::can_cast(rule) || IfBranch::can_cast(rule)
-            || IfEnd::can_cast(rule) || IfHead::can_cast(rule)
-            || LocalSizeAttribute::can_cast(rule) || MarkedLine::can_cast(rule)
-            || MissingIndexTerm::can_cast(rule) || Name::can_cast(rule)
-            || NameRef::can_cast(rule) || NumericLiteral::can_cast(rule)
-            || ParenExpr::can_cast(rule) || PostfixExpr::can_cast(rule)
-            || PreProcessorArguments::can_cast(rule) || RenameRef::can_cast(rule)
-            || RepeatEnd::can_cast(rule) || RepeatHead::can_cast(rule)
-            || ReturnStatement::can_cast(rule) || SelectCaseEnd::can_cast(rule)
-            || SelectCaseHead::can_cast(rule) || SingleLineIf::can_cast(rule)
-            || SingleLineIfBody::can_cast(rule) || StringLiteral::can_cast(rule)
-            || StructureBody::can_cast(rule) || TernaryExpr::can_cast(rule)
-            || UnaryExpr::can_cast(rule) || VariableAccess::can_cast(rule)
-            || WhileEnd::can_cast(rule) || WhileHead::can_cast(rule)
-            || YenAtTernary::can_cast(rule)
+            || CallArgs::can_cast(rule) || CaseBranch::can_cast(rule)
+            || CaseClauseIs::can_cast(rule) || CaseClauseRange::can_cast(rule)
+            || CaseElseBranch::can_cast(rule) || CaseElseHead::can_cast(rule)
+            || CaseHead::can_cast(rule) || CommandArgs::can_cast(rule)
+            || CommandOthers::can_cast(rule) || DefineAttribute::can_cast(rule)
+            || DimDeclaration::can_cast(rule) || DimInitializers::can_cast(rule)
+            || DoEnd::can_cast(rule) || DoHead::can_cast(rule)
+            || ElseBranch::can_cast(rule) || ElseHead::can_cast(rule)
+            || ElseIfBranch::can_cast(rule) || ElseIfHead::can_cast(rule)
+            || ErrorNode::can_cast(rule) || EventModifierAttribute::can_cast(rule)
+            || ExpressionList::can_cast(rule) || File::can_cast(rule)
+            || ForCounter::can_cast(rule) || ForEnd::can_cast(rule)
+            || ForHead::can_cast(rule) || ForLimit::can_cast(rule)
+            || ForStart::can_cast(rule) || ForStep::can_cast(rule)
+            || FormString::can_cast(rule) || Function::can_cast(rule)
+            || FunctionBody::can_cast(rule) || FunctionCall::can_cast(rule)
+            || IfBranch::can_cast(rule) || IfEnd::can_cast(rule)
+            || IfHead::can_cast(rule) || LocalSizeAttribute::can_cast(rule)
+            || MarkedLine::can_cast(rule) || MissingIndexTerm::can_cast(rule)
+            || Name::can_cast(rule) || NameRef::can_cast(rule)
+            || NumericLiteral::can_cast(rule) || ParenExpr::can_cast(rule)
+            || PostfixExpr::can_cast(rule) || PreProcessorArguments::can_cast(rule)
+            || RenameRef::can_cast(rule) || RepeatEnd::can_cast(rule)
+            || RepeatHead::can_cast(rule) || ReturnStatement::can_cast(rule)
+            || SelectCaseEnd::can_cast(rule) || SelectCaseHead::can_cast(rule)
+            || SingleLineIf::can_cast(rule) || SingleLineIfBody::can_cast(rule)
+            || StringLiteral::can_cast(rule) || StructureBody::can_cast(rule)
+            || TernaryExpr::can_cast(rule) || UnaryExpr::can_cast(rule)
+            || VariableAccess::can_cast(rule) || WhileEnd::can_cast(rule)
+            || WhileHead::can_cast(rule) || YenAtTernary::can_cast(rule)
     }
     fn cast(node: NodeRef, cst: &'t Cst<'t>) -> Option<Self> {
         Argument::cast(node, cst)
@@ -2884,6 +2921,7 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
             .or_else(|| BlockRepeat::cast(node, cst).map(AnyNode::BlockRepeat))
             .or_else(|| BlockSelectCase::cast(node, cst).map(AnyNode::BlockSelectCase))
             .or_else(|| BlockWhileWend::cast(node, cst).map(AnyNode::BlockWhileWend))
+            .or_else(|| CallArgs::cast(node, cst).map(AnyNode::CallArgs))
             .or_else(|| CaseBranch::cast(node, cst).map(AnyNode::CaseBranch))
             .or_else(|| CaseClauseIs::cast(node, cst).map(AnyNode::CaseClauseIs))
             .or_else(|| CaseClauseRange::cast(node, cst).map(AnyNode::CaseClauseRange))
@@ -2967,6 +3005,7 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
             AnyNode::BlockRepeat(n) => n.syntax(),
             AnyNode::BlockSelectCase(n) => n.syntax(),
             AnyNode::BlockWhileWend(n) => n.syntax(),
+            AnyNode::CallArgs(n) => n.syntax(),
             AnyNode::CaseBranch(n) => n.syntax(),
             AnyNode::CaseClauseIs(n) => n.syntax(),
             AnyNode::CaseClauseRange(n) => n.syntax(),
@@ -3043,6 +3082,7 @@ impl<'t> AstNode<'t> for AnyNode<'t> {
             AnyNode::BlockRepeat(n) => n.cst(),
             AnyNode::BlockSelectCase(n) => n.cst(),
             AnyNode::BlockWhileWend(n) => n.cst(),
+            AnyNode::CallArgs(n) => n.cst(),
             AnyNode::CaseBranch(n) => n.cst(),
             AnyNode::CaseClauseIs(n) => n.cst(),
             AnyNode::CaseClauseRange(n) => n.cst(),
@@ -3122,6 +3162,7 @@ impl<'t> AnyNode<'t> {
             AnyNode::BlockRepeat(_) => "BlockRepeat",
             AnyNode::BlockSelectCase(_) => "BlockSelectCase",
             AnyNode::BlockWhileWend(_) => "BlockWhileWend",
+            AnyNode::CallArgs(_) => "CallArgs",
             AnyNode::CaseBranch(_) => "CaseBranch",
             AnyNode::CaseClauseIs(_) => "CaseClauseIs",
             AnyNode::CaseClauseRange(_) => "CaseClauseRange",
@@ -3240,6 +3281,9 @@ impl<'t> AnyNode<'t> {
                 out.extend(n.body().map(AnyNode::from));
                 out.extend(n.end().map(AnyNode::from));
             }
+            AnyNode::CallArgs(n) => {
+                out.extend(n.slots().map(AnyNode::from));
+            }
             AnyNode::CaseBranch(n) => {
                 out.extend(n.head().map(AnyNode::from));
                 out.extend(n.body().map(AnyNode::from));
@@ -3332,6 +3376,7 @@ impl<'t> AnyNode<'t> {
             }
             AnyNode::FunctionCall(n) => {
                 out.extend(n.name_ref().map(AnyNode::from));
+                out.extend(n.args().map(AnyNode::from));
             }
             AnyNode::IfBranch(n) => {
                 out.extend(n.head().map(AnyNode::from));
