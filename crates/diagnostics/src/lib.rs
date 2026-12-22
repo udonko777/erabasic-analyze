@@ -22,6 +22,7 @@ use codespan_reporting::diagnostic::Label;
 use codespan_reporting::files::SimpleFile;
 use codespan_reporting::term::termcolor::{ColorChoice, StandardStream};
 use codespan_reporting::term::{self, Config};
+use semantics::{SemanticError, SemanticErrorKind};
 use syntax::lexer::LexerError;
 use syntax::parser::ParseError;
 use syntax::syntax_error::SyntaxError;
@@ -113,6 +114,18 @@ impl ToDiagnostic for SyntaxError {
     }
 }
 
+impl ToDiagnostic for SemanticError {
+    fn to_diagnostic(&self, locale: Locale) -> Diagnostic {
+        Diagnostic {
+            severity: severity(self.severity()),
+            code: semantic_code(&self.kind),
+            message: messages::semantic(locale, &self.kind).to_owned(),
+            span: self.span.clone(),
+            labels: Vec::new(),
+        }
+    }
+}
+
 fn severity(severity: syntax::model::Severity) -> Severity {
     match severity {
         syntax::model::Severity::Error => Severity::Error,
@@ -124,7 +137,8 @@ fn severity(severity: syntax::model::Severity) -> Severity {
 //
 // Every diagnostic carries a stable, language-independent code such as
 // `EB1001`, so it can be looked up and grouped whatever language its message
-// is shown in. `EB1xxx` are lexer errors and `EB2xxx` parser errors.
+// is shown in. `EB1xxx` are lexer errors, `EB2xxx` parser errors and `EB3xxx`
+// semantic errors.
 //
 // A code never changes its meaning: never renumber or reuse one. A removed
 // diagnostic leaves its code unused, and a new one takes the next free code.
@@ -133,6 +147,15 @@ fn parse_code(err: &ParseError) -> &'static str {
     match err {
         ParseError::InvalidSyntax { .. } => "EB2001",
         ParseError::UnclosedBlock { .. } => "EB2002",
+    }
+}
+
+fn semantic_code(err: &SemanticErrorKind) -> &'static str {
+    match err {
+        SemanticErrorKind::BreakOutsideLoop => "EB3001",
+        SemanticErrorKind::ContinueOutsideLoop => "EB3002",
+        SemanticErrorKind::ReturnInMethod => "EB3003",
+        SemanticErrorKind::ReturnFOutsideMethod => "EB3004",
     }
 }
 

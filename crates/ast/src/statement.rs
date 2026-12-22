@@ -5,7 +5,7 @@ use crate::expression::find_operator;
 use crate::generated::{
     AssignmentTailCompound, AssignmentTailIncrement, AssignmentTailSimple, CommandOthers,
 };
-use crate::node::{AstNode, non_trivia_children};
+use crate::node::{AstNode, find_token};
 use crate::{BinaryOp, PostfixOp};
 
 impl<'t> AssignmentTailSimple<'t> {
@@ -63,12 +63,6 @@ impl<'t> CommandOthers<'t> {
     pub fn name_token(&self) -> Option<NodeRef> {
         find_token(self, Token::Identifier)
     }
-}
-
-/// The first direct child that is a `token`.
-fn find_token<'t>(node: &impl AstNode<'t>, token: Token) -> Option<NodeRef> {
-    let cst = node.cst();
-    non_trivia_children(cst, node.syntax()).find(|n| cst.match_token(*n, token).is_some())
 }
 
 /// The operator of an `assignment_tail_compound` node.

@@ -15,6 +15,8 @@ pub enum Stage {
     Lex,
     /// Run the lexer and the parser
     Parse,
+    /// Run the lexer, the parser and the semantic checks
+    Check,
 }
 
 impl From<Phase> for Stage {
@@ -110,5 +112,17 @@ pub fn diagnose(stage: Stage, source: &str) -> Vec<(Stage, Diagnostic)> {
             .into_iter()
             .map(|(phase, diag)| (phase.into(), diag))
             .collect(),
+        Stage::Check => {
+            let parse = erabasic_analyze::parse(source);
+            let syntax = parse
+                .diagnostics_by_phase(Locale::En)
+                .into_iter()
+                .map(|(phase, diag)| (phase.into(), diag));
+            let semantic = parse
+                .semantic_diagnostics(Locale::En)
+                .into_iter()
+                .map(|diag| (Stage::Check, diag));
+            syntax.chain(semantic).collect()
+        }
     }
 }

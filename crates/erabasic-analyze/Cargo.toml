@@ -9,6 +9,7 @@ authors.workspace = true
 ast = { workspace = true }
 diagnostics = { workspace = true }
 encoding-resolve = { workspace = true }
+semantics = { workspace = true }
 syntax = { workspace = true }
 
 [lints]

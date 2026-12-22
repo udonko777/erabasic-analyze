@@ -1,0 +1,53 @@
+@NG_TOP
+BREAK
+CONTINUE
+
+@NG_IN_BLOCKS
+IF 1
+    SIF 1
+        BREAK
+ENDIF
+SELECTCASE 1
+    CASE 1
+        CONTINUE
+ENDSELECT
+;!;BREAK
+
+@NG_BEFORE_LOOP
+BREAK
+WHILE 1
+WEND
+
+@OK
+REPEAT 3
+    BREAK
+REND
+@OK_FOR
+FOR LOCAL, 0, 3
+    IF 1
+        SIF 1
+            CONTINUE
+    ENDIF
+NEXT
+@OK_WHILE
+WHILE 1
+    BREAK
+WEND
+@OK_DO
+DO
+    BREAK
+LOOP 1
+
+; Emuera does not report these: it leaves the last block it matched
+@OK_AFTER_LOOP
+FOR LOCAL, 0, 3
+NEXT
+BREAK
+@OK_AFTER_CATCH
+TRYCCALL F
+CATCH
+ENDCATCH
+BREAK
+
+@OK_NOT_A_COMMAND
+BREAK = 1

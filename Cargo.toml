@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/syntax", "crates/diagnostics", "crates/fixture-tests", "crates/ast", "crates/encoding-resolve", "crates/erabasic-analyze", "crates/dump", "crates/ide", "xtask"]
+members = ["crates/syntax", "crates/diagnostics", "crates/fixture-tests", "crates/ast", "crates/encoding-resolve", "crates/erabasic-analyze", "crates/dump", "crates/ide", "crates/semantics", "xtask"]
 
 [workspace.lints.rust]
 unreachable_pub = "deny"
@@ -11,6 +11,7 @@ ast = { path = "crates/ast" }
 diagnostics = { path = "crates/diagnostics" }
 encoding-resolve = { path = "crates/encoding-resolve" }
 erabasic-analyze = { path = "crates/erabasic-analyze" }
+semantics = { path = "crates/semantics" }
 syntax = { path = "crates/syntax" }
 
 # external crates

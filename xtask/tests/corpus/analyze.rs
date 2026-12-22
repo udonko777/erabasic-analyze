@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use erabasic_analyze::line_index::LineIndex;
-use xtask::corpus::analyze::{Kind, Record, Stage, is_script};
+use xtask::corpus::analyze::{Kind, Record, Stage, diagnose, is_script};
 
 use crate::corpus::error;
 
@@ -17,12 +17,24 @@ fn script_extensions() {
 fn stage_and_kind_display() {
     assert_eq!(Stage::Lex.to_string(), "lex");
     assert_eq!(Stage::Parse.to_string(), "parse");
+    assert_eq!(Stage::Check.to_string(), "check");
     let kind = Kind {
         stage: Stage::Parse,
         code: "EB2001".into(),
         message: "oops".into(),
     };
     assert_eq!(kind.to_string(), "[parse] EB2001: oops");
+}
+
+#[test]
+fn check_stage_adds_semantic_diagnostics() {
+    let source = "@F\nBREAK\n@G\n)))\n";
+    let stages = |stage| -> Vec<Stage> {
+        let diags = diagnose(stage, source);
+        diags.into_iter().map(|(stage, _)| stage).collect()
+    };
+    assert_eq!(stages(Stage::Parse), [Stage::Parse]);
+    assert_eq!(stages(Stage::Check), [Stage::Parse, Stage::Check]);
 }
 
 #[test]

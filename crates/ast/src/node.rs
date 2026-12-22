@@ -64,3 +64,9 @@ pub(crate) fn non_trivia_children<'t>(
             Node::Rule(rule, _) => !is_trivia_rule(rule),
         })
 }
+
+/// The first direct child that is a `token`.
+pub(crate) fn find_token<'t>(node: &impl AstNode<'t>, token: Token) -> Option<NodeRef> {
+    let cst = node.cst();
+    non_trivia_children(cst, node.syntax()).find(|n| cst.match_token(*n, token).is_some())
+}

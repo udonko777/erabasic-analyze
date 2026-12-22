@@ -1,0 +1,40 @@
+---
+source: crates/fixture-tests/tests/semantics.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures-semantics/loops.erb
+---
+error[EB3001]: `BREAK` outside a loop
+  ┌─ fixture.erb:2:1
+  │
+2 │ BREAK
+  │ ^^^^^
+
+error[EB3002]: `CONTINUE` outside a loop
+  ┌─ fixture.erb:3:1
+  │
+3 │ CONTINUE
+  │ ^^^^^^^^
+
+error[EB3001]: `BREAK` outside a loop
+  ┌─ fixture.erb:8:9
+  │
+8 │         BREAK
+  │         ^^^^^
+
+error[EB3002]: `CONTINUE` outside a loop
+   ┌─ fixture.erb:12:9
+   │
+12 │         CONTINUE
+   │         ^^^^^^^^
+
+error[EB3001]: `BREAK` outside a loop
+   ┌─ fixture.erb:14:4
+   │
+14 │ ;!;BREAK
+   │    ^^^^^
+
+error[EB3001]: `BREAK` outside a loop
+   ┌─ fixture.erb:17:1
+   │
+17 │ BREAK
+   │ ^^^^^

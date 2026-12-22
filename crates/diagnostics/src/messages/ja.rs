@@ -1,5 +1,6 @@
 //! Japanese messages.
 
+use semantics::SemanticErrorKind;
 use syntax::lexer::LexerError;
 use syntax::parser::Found;
 
@@ -79,6 +80,19 @@ impl Messages for Ja {
             Found::Function => format!("`{close}` がないまま関数が終わっています"),
             Found::Close(_) => format!("`{close}` ではなく `{found_close}` があります"),
             Found::Other => format!("ここに `{close}` が必要です"),
+        }
+    }
+
+    fn semantic(err: &SemanticErrorKind) -> &'static str {
+        match err {
+            SemanticErrorKind::BreakOutsideLoop => "ループの外に `BREAK` があります",
+            SemanticErrorKind::ContinueOutsideLoop => "ループの外に `CONTINUE` があります",
+            SemanticErrorKind::ReturnInMethod => {
+                "`#FUNCTION` / `#FUNCTIONS` の関数では `RETURN` を使えません"
+            }
+            SemanticErrorKind::ReturnFOutsideMethod => {
+                "`RETURNF` は `#FUNCTION` / `#FUNCTIONS` の関数でしか使えません"
+            }
         }
     }
 }

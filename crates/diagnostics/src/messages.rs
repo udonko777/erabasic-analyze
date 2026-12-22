@@ -7,6 +7,7 @@ mod en;
 mod ja;
 mod zh_cn;
 
+use semantics::SemanticErrorKind;
 use syntax::lexer::LexerError;
 use syntax::parser::{BlockKind, Found, ParseError};
 
@@ -34,6 +35,9 @@ trait Messages {
     /// what came instead. `found_close` is the keyword found for
     /// [`Found::Close`].
     fn unclosed_block_found(found: Found, close: &str, found_close: &str) -> String;
+
+    /// The message of a semantic error.
+    fn semantic(err: &SemanticErrorKind) -> &'static str;
 }
 
 pub(crate) fn lexer(locale: Locale, err: &LexerError) -> &'static str {
@@ -80,6 +84,15 @@ pub(crate) fn unclosed_block_found(locale: Locale, block: BlockKind, found: Foun
         Locale::En => en::En::unclosed_block_found(found, close, found_close),
         Locale::Ja => ja::Ja::unclosed_block_found(found, close, found_close),
         Locale::ZhCn => zh_cn::ZhCn::unclosed_block_found(found, close, found_close),
+    }
+}
+
+/// The message of a semantic error, in `locale`.
+pub(crate) fn semantic(locale: Locale, err: &SemanticErrorKind) -> &'static str {
+    match locale {
+        Locale::En => en::En::semantic(err),
+        Locale::Ja => ja::Ja::semantic(err),
+        Locale::ZhCn => zh_cn::ZhCn::semantic(err),
     }
 }
 

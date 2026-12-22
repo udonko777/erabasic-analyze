@@ -1,0 +1,34 @@
+---
+source: crates/fixture-tests/tests/semantics.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures-semantics/return.erb
+---
+error[EB3004]: `RETURNF` can only be used in a `#FUNCTION` / `#FUNCTIONS` function
+  ┌─ fixture.erb:2:1
+  │
+2 │ RETURNF 1
+  │ ^^^^^^^
+
+error[EB3003]: `RETURN` cannot be used in a `#FUNCTION` / `#FUNCTIONS` function
+  ┌─ fixture.erb:7:5
+  │
+7 │     RETURN 1
+  │     ^^^^^^
+
+error[EB3003]: `RETURN` cannot be used in a `#FUNCTION` / `#FUNCTIONS` function
+  ┌─ fixture.erb:9:1
+  │
+9 │ RETURN
+  │ ^^^^^^
+
+error[EB3003]: `RETURN` cannot be used in a `#FUNCTION` / `#FUNCTIONS` function
+   ┌─ fixture.erb:14:1
+   │
+14 │ RETURN 1
+   │ ^^^^^^
+
+error[EB3003]: `RETURN` cannot be used in a `#FUNCTION` / `#FUNCTIONS` function
+   ┌─ fixture.erb:18:1
+   │
+18 │ RETURN 1
+   │ ^^^^^^

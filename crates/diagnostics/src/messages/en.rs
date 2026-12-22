@@ -1,5 +1,6 @@
 //! English messages, the fallback for other languages.
 
+use semantics::SemanticErrorKind;
 use syntax::lexer::LexerError;
 use syntax::parser::Found;
 
@@ -76,6 +77,19 @@ impl Messages for En {
             Found::Function => format!("the function ends here without `{close}`"),
             Found::Close(_) => format!("`{found_close}` found here instead of `{close}`"),
             Found::Other => format!("`{close}` expected here"),
+        }
+    }
+
+    fn semantic(err: &SemanticErrorKind) -> &'static str {
+        match err {
+            SemanticErrorKind::BreakOutsideLoop => "`BREAK` outside a loop",
+            SemanticErrorKind::ContinueOutsideLoop => "`CONTINUE` outside a loop",
+            SemanticErrorKind::ReturnInMethod => {
+                "`RETURN` cannot be used in a `#FUNCTION` / `#FUNCTIONS` function"
+            }
+            SemanticErrorKind::ReturnFOutsideMethod => {
+                "`RETURNF` can only be used in a `#FUNCTION` / `#FUNCTIONS` function"
+            }
         }
     }
 }
