@@ -1,0 +1,20 @@
+@F
+; operator at the end of a line
+{
+IF A == 1 &&
+B == 2 &&
+!C
+}
+ENDIF
+; operator at the start of a line
+{
+IF A == 1
+&& B == 2
+}
+ENDIF
+; break around every part of a ternary
+{
+RETURN A ?
+1 #
+2
+}
