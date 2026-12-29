@@ -1,0 +1,32 @@
+---
+source: crates/fixture-tests/tests/semantics.rs
+expression: render(&source)
+input_file: crates/fixture-tests/fixtures-semantics/syntax_error.erb
+---
+error[EB2001]: invalid syntax, expected one of: '@', <callform command>, <comment>, ';#;', 'DO', '$', <end of file>, 'FOR', <form command>, <goto command>, '#DEFINE', '#DIM(S)', <event modifier>, '#LOCAL(S)SIZE', <identifier>, 'IF', <line terminator>, ';!;', <raw string command>, 'REPEAT', 'RETURN', 'RETURNF', 'RETURNFORM', 'SIF', <single quote literal command>, 'SELECTCASE', 'WHILE'
+  ┌─ fixture.erb:4:1
+  │
+4 │ )))
+  │ ^
+
+error[EB2002]: `IF` is not closed: missing `ENDIF`
+  ┌─ fixture.erb:7:1
+  │
+7 │ IF 1
+  │ ^^
+8 │ @CHECKED
+  │ - the function ends here without `ENDIF`
+
+error[EB2002]: `WHILE` is not closed: missing `WEND`
+   ┌─ fixture.erb:14:1
+   │
+14 │ WHILE 1
+   │ ^^^^^
+15 │ 
+   │ - the file ends here without `WEND`
+
+error[EB3001]: `BREAK` outside a loop
+   ┌─ fixture.erb:11:1
+   │
+11 │ BREAK
+   │ ^^^^^

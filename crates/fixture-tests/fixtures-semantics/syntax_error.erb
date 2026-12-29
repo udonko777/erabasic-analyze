@@ -1,0 +1,14 @@
+; Functions with a syntax error are not checked
+@BROKEN
+BREAK
+)))
+@UNCLOSED
+BREAK
+IF 1
+@CHECKED
+RETURN 1
+@CHECKED_2
+BREAK
+@UNCLOSED_AT_END
+BREAK
+WHILE 1

@@ -8,6 +8,22 @@ the body of the GitHub Release (`###` becomes `##` there). Japanese first, then 
 
 ## Unreleased
 
+### 変わったこと
+
+- 構文としては正しくても意味の通らないコードを診断するようになりました
+  - ループの外の `BREAK` / `CONTINUE`
+  - `#FUNCTION` 内の `RETURN`
+  - `#FUNCTION` 外の `RETURNF`
+
+===
+
+### Changes
+
+- Report code that parses but makes no sense
+  - `BREAK` / `CONTINUE` outside a loop
+  - `RETURN` inside a `#FUNCTION`
+  - `RETURNF` outside a `#FUNCTION`
+
 ## 0.1.6
 
 ### 変わったこと

@@ -3,6 +3,7 @@
 //! Nobody checks the quality of these messages: they may read unnaturally or
 //! be wrong. Corrections are welcome.
 
+use semantics::SemanticErrorKind;
 use syntax::lexer::LexerError;
 use syntax::parser::Found;
 
@@ -65,6 +66,19 @@ impl Messages for ZhCn {
             Found::Function => format!("函数在此结束，缺少 `{close}`"),
             Found::Close(_) => format!("此处应为 `{close}`，却出现了 `{found_close}`"),
             Found::Other => format!("此处应为 `{close}`"),
+        }
+    }
+
+    fn semantic(err: &SemanticErrorKind) -> &'static str {
+        match err {
+            SemanticErrorKind::BreakOutsideLoop => "循环之外出现了 `BREAK`",
+            SemanticErrorKind::ContinueOutsideLoop => "循环之外出现了 `CONTINUE`",
+            SemanticErrorKind::ReturnInMethod => {
+                "`#FUNCTION` / `#FUNCTIONS` 函数中不能使用 `RETURN`"
+            }
+            SemanticErrorKind::ReturnFOutsideMethod => {
+                "`RETURNF` 只能在 `#FUNCTION` / `#FUNCTIONS` 函数中使用"
+            }
         }
     }
 }

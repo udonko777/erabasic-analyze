@@ -7,6 +7,7 @@ authors.workspace = true
 publish = false
 
 [dependencies]
+semantics = { workspace = true }
 syntax = { workspace = true }
 codespan-reporting = { workspace = true }
 

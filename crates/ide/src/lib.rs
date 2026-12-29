@@ -2,7 +2,7 @@
 //!
 //! The client sends the full text of a document on every change
 //! (`TextDocumentSyncKind::FULL`). The server re-parses it from scratch and
-//! publishes the resulting syntax errors, and keeps the latest text of each
+//! publishes the syntax and semantic errors it finds, and keeps the latest text of each
 //! open document so that requests such as `documentSymbol`, which carry only
 //! the URI, can parse it again. No parse results are cached.
 //!
@@ -74,16 +74,17 @@ impl Backend {
 
     async fn check(&self, uri: Uri, version: i32, text: &str) {
         let locale = self.locale();
-        let diags = match catch_unwind(AssertUnwindSafe(|| syntax_diagnostics(&uri, text, locale)))
-        {
+        let diags = match catch_unwind(AssertUnwindSafe(|| {
+            document_diagnostics(&uri, text, locale)
+        })) {
             Ok(diags) => diags,
             Err(_) => {
-                // Keep the server alive: a parser bug should not take down the
+                // Keep the server alive: an analysis bug should not take down the
                 // whole session. The panic message itself went to stderr.
                 self.client
                     .log_message(
                         MessageType::ERROR,
-                        format!("parser panicked on {}", uri.as_str()),
+                        format!("analysis panicked on {}", uri.as_str()),
                     )
                     .await;
                 return;
@@ -227,10 +228,12 @@ fn option_locale(params: &InitializeParams) -> Option<&str> {
         .and_then(|locale| locale.as_str())
 }
 
-/// Parses `text`, the document `uri`, and converts its syntax errors into LSP
-/// diagnostics, with their messages in `locale`.
-fn syntax_diagnostics(uri: &Uri, text: &str, locale: Locale) -> Vec<lsp::Diagnostic> {
-    let diags = erabasic_analyze::parse(text).diagnostics(locale);
+/// Parses and checks `text`, the document `uri`, and converts the errors found
+/// into LSP diagnostics, with their messages in `locale`.
+fn document_diagnostics(uri: &Uri, text: &str, locale: Locale) -> Vec<lsp::Diagnostic> {
+    let parse = erabasic_analyze::parse(text);
+    let mut diags = parse.diagnostics(locale);
+    diags.extend(parse.semantic_diagnostics(locale));
     let index = LineIndex::new(text);
     diags.iter().map(|d| to_lsp(uri, &index, d)).collect()
 }
@@ -268,15 +271,15 @@ fn to_lsp(uri: &Uri, index: &LineIndex<'_>, diag: &Diagnostic) -> lsp::Diagnosti
 mod tests {
     use super::*;
 
-    fn syntax_diagnostics(text: &str, locale: Locale) -> Vec<lsp::Diagnostic> {
+    fn document_diagnostics(text: &str, locale: Locale) -> Vec<lsp::Diagnostic> {
         let uri: Uri = "file:///test.erb".parse().unwrap();
-        super::syntax_diagnostics(&uri, text, locale)
+        super::document_diagnostics(&uri, text, locale)
     }
 
     #[test]
     fn reports_syntax_error_position() {
         // A function header followed by a line that cannot start a statement.
-        let diags = syntax_diagnostics("@F\r\n)))\r\n", Locale::En);
+        let diags = document_diagnostics("@F\r\n)))\r\n", Locale::En);
         assert_eq!(diags.len(), 1, "{diags:#?}");
         assert_eq!(diags[0].range.start, lsp::Position::new(1, 0));
         assert_eq!(diags[0].severity, Some(lsp::DiagnosticSeverity::ERROR));
@@ -289,14 +292,14 @@ mod tests {
     #[test]
     fn valid_source_has_no_diagnostics() {
         assert_eq!(
-            syntax_diagnostics("@F\r\nA = 1\r\n", Locale::En),
+            document_diagnostics("@F\r\nA = 1\r\n", Locale::En),
             Vec::new()
         );
     }
 
     #[test]
     fn unclosed_block_points_at_its_end() {
-        let diags = syntax_diagnostics("@F\r\nIF 1\r\n@G\r\n", Locale::En);
+        let diags = document_diagnostics("@F\r\nIF 1\r\n@G\r\n", Locale::En);
         assert_eq!(diags.len(), 1, "{diags:#?}");
         assert_eq!(
             diags[0].code,
@@ -312,8 +315,22 @@ mod tests {
     }
 
     #[test]
+    fn reports_semantic_errors() {
+        let diags = document_diagnostics("@F\r\nBREAK\r\n", Locale::En);
+        assert_eq!(diags.len(), 1, "{diags:#?}");
+        assert_eq!(
+            diags[0].code,
+            Some(lsp::NumberOrString::String("EB3001".to_owned()))
+        );
+        assert_eq!(
+            diags[0].range,
+            lsp::Range::new(lsp::Position::new(1, 0), lsp::Position::new(1, 5))
+        );
+    }
+
+    #[test]
     fn messages_in_locale() {
-        let diags = syntax_diagnostics("@F\r\n)))\r\n", Locale::Ja);
+        let diags = document_diagnostics("@F\r\n)))\r\n", Locale::Ja);
         assert!(diags[0].message.starts_with("構文エラー"), "{diags:#?}");
     }
 

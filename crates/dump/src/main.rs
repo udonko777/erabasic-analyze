@@ -104,7 +104,8 @@ fn main() -> std::io::Result<()> {
         other => other?,
     }
     let locale = cli.lang.unwrap_or_else(Locale::from_env);
-    let diags = parse.diagnostics(locale);
+    let mut diags = parse.diagnostics(locale);
+    diags.extend(parse.semantic_diagnostics(locale));
     erabasic_analyze::diagnostics::eprint(name, &source.text, &diags);
 
     Ok(())

@@ -19,6 +19,7 @@ use syntax::parser::{Cst, Parser};
 use syntax::syntax_error::SyntaxError;
 
 pub use ast;
+use ast::File;
 pub use encoding_resolve::{Decoded, SourceEncoding, decode};
 
 /// Reads the file at `path` and decodes it into UTF-8.
@@ -41,6 +42,17 @@ impl<'a> Parse<'a> {
     /// The syntax errors as diagnostics, with their messages in `locale`.
     pub fn diagnostics(&self, locale: Locale) -> Vec<Diagnostic> {
         self.errors
+            .iter()
+            .map(|e| e.to_diagnostic(locale))
+            .collect()
+    }
+
+    /// The code that parses but cannot mean anything, as diagnostics with
+    /// their messages in `locale`.
+    ///
+    /// Not part of [`Parse::diagnostics`], which only has the syntax errors.
+    pub fn semantic_diagnostics(&self, locale: Locale) -> Vec<Diagnostic> {
+        semantics::check(File::root(&self.cst), &self.errors)
             .iter()
             .map(|e| e.to_diagnostic(locale))
             .collect()

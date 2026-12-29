@@ -1,8 +1,8 @@
 use syntax::lexer::Token;
-use syntax::parser::Span;
+use syntax::parser::{NodeRef, Span};
 
 use crate::generated::{Argument, Expression, FunctionBody, MarkedLine, ReturnStatement};
-use crate::node::{AstNode, non_trivia_children};
+use crate::node::{AstNode, find_token, non_trivia_children};
 
 impl<'t> Argument<'t> {
     /// The variable name (`ARG`, `ARGS`, a `#DIM`-ed local, ...).
@@ -54,6 +54,11 @@ impl<'t> ReturnStatement<'t> {
         } else {
             None
         }
+    }
+
+    /// The keyword token, for its span.
+    pub fn keyword_token(&self) -> Option<NodeRef> {
+        find_token(self, Token::Return).or_else(|| find_token(self, Token::ReturnF))
     }
 }
 

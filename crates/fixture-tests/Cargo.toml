@@ -10,6 +10,7 @@ publish = false
 syntax = { workspace = true }
 ast = { workspace = true, features = ["debug"] }
 diagnostics = { workspace = true }
+erabasic-analyze = { workspace = true }
 insta = { workspace = true }
 
 [lints]

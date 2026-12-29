@@ -1,4 +1,4 @@
-//! `cargo xtask corpus`: run the lexer (and optionally the parser) over a real-world
+//! `cargo xtask corpus`: run the lexer (and optionally the parser and the semantic checks) over a real-world
 //! corpus of erabasic scripts and summarize which diagnostics show up.
 //!
 //! Each file is decoded with [`erabasic_analyze::decode`] (which also strips any BOM), and

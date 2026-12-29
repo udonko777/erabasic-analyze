@@ -25,7 +25,7 @@
   - "大文字小文字を無視する" 等、設定によって変化する挙動は再現していません
 - 型付き AST（`crates/ast`）は形だけ存在しています
 - ユーザーが開いたファイルの全文を、変更のたびに全て受け取って再パース
-- 意味解釈はせず、構文エラーを診断として表示
+- 構文エラーと、構文としては正しくても意味の通らないコードの一部（ループの外の `BREAK` など）を診断として表示
   - 診断には言語に依存しないコード（`EB1001` など）が付き、メッセージは英語・日本語・簡体字中国語で表示できます
   - 簡体字中国語の訳は品質を確認できる人がいないため、不自然な表現や誤りがあるかもしれません
 
@@ -41,11 +41,12 @@ LSP で必要になった機能を起点に、AST と意味解析を拡充して
 | --- | --- |
 | `crates/syntax` | 字句解析器・構文解析器（CST） |
 | `crates/ast` | CST 上の型付き AST |
+| `crates/semantics` | AST 上の意味検査 |
 | `crates/encoding-resolve` | 文字コード判定（UTF-8 / Shift_JIS / UTF-16）とデコード |
 | `crates/erabasic-analyze` | 各 crate を束ねるアプリケーション向けの入口 |
 | `crates/ide` | 言語サーバー（`erabasic-ls`、tower-lsp-server ベース） |
 | `crates/dump` | CST / AST を表示する開発用 CLI |
-| `crates/fixture-tests` | fixture に対する CST / AST のスナップショットテスト |
+| `crates/fixture-tests` | fixture に対する CST / AST / 意味検査のスナップショットテスト |
 | `xtask` | コーパステストなどの開発タスク |
 | `clients/vscode` | VSCode 拡張（`erabasic-ls` を起動する LSP クライアント） |
 | `doc` | 設計メモ・言語仕様の資料 (非公開) |
@@ -53,7 +54,7 @@ LSP で必要になった機能を起点に、AST と意味解析を拡充して
 ## 開発
 
 ```sh
-cargo xtask corpus --stage parse      # コーパステスト（結果は target/corpus/ に出力）
+cargo xtask corpus --stage parse      # コーパステスト（結果は target/corpus/ に出力。--stage check で意味検査も行う）
 cargo dump <file> --hide-skip         # CST を表示（--tree ast で AST を表示）
 cargo insta test -p fixture-tests     # スナップショットテスト
 ```
